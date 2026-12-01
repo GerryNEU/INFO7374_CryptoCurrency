@@ -45,27 +45,32 @@ class SpyForecaster(_NaiveRule):
     """Naive rule that records every frame it is given.
 
     The log is a class attribute, so it survives the runner's ``deepcopy``; call ``reset()`` first.
-    Each entry is ``(method, frame copy, instance id)``.
+    Each entry is ``(method, frame copy, instance id)``. Recorded instances are kept alive in
+    ``_seen`` so CPython cannot reuse a freed instance's id for a later fold's model.
     """
 
     name = "spy"
     calls: ClassVar[list[tuple[str, pd.DataFrame, int]]] = []
+    _seen: ClassVar[list["SpyForecaster"]] = []
 
     @classmethod
     def reset(cls) -> None:
         cls.calls = []
+        cls._seen = []
 
     @classmethod
     def frames(cls, method: str) -> list[pd.DataFrame]:
         return [f for m, f, _ in cls.calls if m == method]
 
     def fit(self, train_df: pd.DataFrame) -> "SpyForecaster":
+        type(self)._seen.append(self)
         type(self).calls.append(("fit", train_df.copy(deep=True), id(self)))
         super().fit(train_df)
         train_df.iloc[:, 0] = -1.0  # mutate the frame we were given: the caller's df must not change
         return self
 
     def predict(self, test_df: pd.DataFrame) -> pd.DataFrame:
+        type(self)._seen.append(self)
         type(self).calls.append(("predict", test_df.copy(deep=True), id(self)))
         out = super().predict(test_df)
         test_df.iloc[:, 0] = -1.0
