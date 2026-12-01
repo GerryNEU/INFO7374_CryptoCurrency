@@ -1,50 +1,199 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+# INFO7374 Crypto/FX Forecasting & Trading Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Guideline Fidelity
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+The course guideline (`docs/Final Project Guideline_FX_Cryptocurrency.pdf`) is the source of truth
+for scope.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+- The system MUST support all four model families: GARCH, Kalman Filter, RNN and LSTM.
+- Every model MUST support both targets: price and log return
+  (`r_t = diff(log(Close))`).
+- Every ticker in the guideline's asset universe MUST be selectable. That universe is BTC-USD,
+  GC=F, CL=F and the seven major FX pairs. The canonical list lives in
+  `configs/assets.yaml`.
+- The Streamlit UI MUST let the user choose an asset, start date, end date, model and target.
+- Work beyond the guideline, such as backtesting and BTC-focused analysis, MUST NOT replace or
+  weaken any required capability.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+Rationale: this is a graded course project, and every required capability is part of the
+assessment.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### II. Leakage Prevention & Data Partitioning (NON-NEGOTIABLE)
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+No forecast, evaluation or backtest may use information that would not have been available at the
+decision time.
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+- **Train-window-only fitting.** Scalers, normalizers and every other feature transform MUST be
+  fit only on the current training window.
+  - Rolling statistics, lag features and target transforms are all covered by this rule.
+  - A fitted transform MAY be applied to the test window. It MUST NOT be refit on test data,
+    validation data or the full series.
+- **Chronological order.** Splits MUST be chronological, and time-series data MUST never be
+  shuffled.
+- **Purge gap.** Every walk-forward fold MUST leave a purge gap between the last training
+  observation and the first test observation.
+  - The gap, measured in bars, MUST be at least the forecast horizon `h`.
+  - The gap length MUST come from configuration.
+  - The splitter MUST raise an error if the configured gap is smaller than `h`.
+- **Locked final holdout.** The most recent 6 months of each asset's data form the final holdout
+  set.
+  - The holdout cutoff date MUST be fixed in `configs/`, so the holdout doesn't shift as new data
+    arrives.
+  - During development and hyperparameter tuning, no code path may read holdout data. That
+    includes data loading, EDA, feature engineering, model selection and notebooks.
+  - The data loader MUST exclude the holdout by default. It MAY load the holdout only through an
+    explicit final-evaluation switch.
+  - The holdout MAY be evaluated only after the model and its configuration are frozen, and the
+    run MUST be recorded.
+- **No look-ahead in trading.** A signal generated from data up to bar *t* MUST execute no earlier
+  than bar *t+1*.
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+Rationale: leakage silently inflates both forecast accuracy and backtest returns. The purge gap
+stops overlapping forecast horizons from leaking labels across folds. An untouched holdout is the
+only unbiased estimate of performance once model selection is done.
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+### III. Unified Model Interface (NON-NEGOTIABLE)
+
+Every model in `src/models/` MUST implement the same interface, defined once in a shared base
+class:
+
+- `fit(train_df) -> self`
+- `predict(test_df) -> pd.DataFrame`
+
+The output of `predict` MUST follow one standard schema:
+
+- It MUST use a `DatetimeIndex` that matches the forecast timestamps for `test_df`.
+- It MUST include a `y_pred` column.
+- Optional columns, such as `sigma` and prediction-interval bounds, MUST have names declared in
+  the base class.
+- Model-specific output columns are not allowed.
+
+Other rules for models:
+
+- Each model MUST declare its `target`, either `"price"` or `"log_return"`.
+- Models that work natively on returns, such as GARCH, MUST rebuild the price path when the
+  target is price.
+- RNN and LSTM regressors MUST use a linear output layer and MSE loss. A softmax output is
+  reserved for an explicit direction-classification extension.
+- The UI, validation code and backtester MUST depend only on this interface and schema.
+
+Rationale: a single contract lets the four models be swapped, compared fairly and backtested by
+the same code paths.
+
+### IV. Realistic Backtesting with Transaction Costs (NON-NEGOTIABLE)
+
+Every backtest MUST include transaction costs.
+
+- The default cost is **0.1% per side** (10 bps), charged on the notional of every entry and every
+  exit.
+- The cost rate MUST be set in `configs/`.
+- A zero-cost run MAY be shown only as a labelled comparison, alongside the net-of-cost result.
+- Reported backtest results MUST state the following:
+  - the asset
+  - the date range
+  - the validation scheme
+  - the cost assumption
+  - both gross and net performance
+
+Rationale: strategies built on short-horizon forecasts trade often, so ignoring costs can turn a
+losing strategy into an apparent winner.
+
+### V. Reproducibility & Configuration (NON-NEGOTIABLE)
+
+Every experiment MUST be reproducible from code plus configuration.
+
+- Random seeds MUST be fixed for Python `random`, NumPy and PyTorch. The seed comes from
+  configuration.
+- All of the following MUST live in YAML files under `configs/`, never as literals in code:
+  - hyperparameters
+  - forecast horizon
+  - purge gap
+  - holdout cutoff
+  - cost rate
+  - asset metadata
+  - backtest settings
+- Annualization factors MUST come from each asset's class: BTC trades 7 days a week, FX 5 days a
+  week, and futures follow exchange calendars. They MUST NOT be hard-coded.
+- Downloaded data MUST be cached under `data/raw/`, and that directory MUST stay out of git.
+
+Rationale: reported metrics have to be reproducible for grading and for honest comparison between
+models.
+
+### VI. Code Organization: Logic in `src/`, Notebooks for Exploration
+
+- All production logic MUST live in `.py` modules under `src/`. That includes data loading,
+  transforms, splitting, models, validation, strategies, backtesting and the UI.
+- Notebooks under `notebooks/` are limited to exploration and plotting.
+- Notebooks MUST import from `src/`.
+- Notebooks MUST NOT define logic that a result or the app depends on.
+
+Rationale: code in notebooks cannot be tested, reused or reviewed reliably.
+
+### VII. Test Coverage & Leakage Tests (NON-NEGOTIABLE)
+
+- Every module in `src/` MUST have pytest tests under `tests/`, organized to mirror `src/`.
+- Any code that splits or windows data by time MUST have dedicated leakage tests. That includes
+  splitters, transform pipelines, feature builders, walk-forward loops and signal generation.
+  These tests MUST prove all of the following:
+  - no test-window data influences a fitted transform or a fitted model
+  - the purge gap is at least the horizon
+  - default data loading cannot reach the holdout
+  - signals at *t* use only data up to *t*
+- Unit tests MUST run offline on synthetic or fixture data.
+- Any test that downloads from yfinance MUST be marked `@pytest.mark.network`.
+- Model tests MUST check that known parameters are recovered from simulated processes.
+- Neural-network tests MUST stay fast: tiny models, few epochs, CPU only.
+
+Rationale: leakage bugs leave no visible trace in the results, so the only reliable guard is a
+test written specifically to catch them.
+
+## Technology & Data Constraints
+
+- Language: Python 3.11+, with the virtualenv in `.venv/`.
+- Data: `yfinance` daily bars, downloaded with
+  `yf.download(ticker, start, end, interval="1d", auto_adjust=False)`. `end` is exclusive, and
+  the `Close` column is the series to model.
+- Libraries: `arch` for GARCH, `statsmodels` for state-space models and diagnostics, `PyTorch`
+  for RNN and LSTM, `Streamlit` for the UI, and `pandas`/`NumPy` for data handling.
+- New core dependencies MUST be justified in the relevant plan.
+- Layout: `configs/`, `data/`, `src/{data,models,validation,strategy,app}/`, `notebooks/` and
+  `tests/`, as described in `CLAUDE.md`.
+- Streamlit data loading MUST be cached (`st.cache_data`) so the app does not re-download on
+  every interaction.
+
+## Development Workflow & Quality Gates
+
+- Features follow the Spec Kit flow: `/speckit-specify` → `/speckit-plan` → `/speckit-tasks` →
+  `/speckit-implement`.
+- Each plan MUST include a Constitution Check against Principles I–VII.
+- Before merging, `pytest -m "not network"` MUST pass.
+- Any change that touches time splitting, transforms, models, validation or strategy code MUST
+  include or update the tests that Principle VII requires.
+- Work happens on feature branches, which are merged into `main`.
+- Reported forecast metrics MUST state:
+  - the asset
+  - the date range
+  - the target
+  - the horizon
+  - the validation scheme
+  - whether the metrics come from walk-forward or from the final holdout
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+- This constitution takes precedence over other project conventions. `CLAUDE.md` provides
+  runtime development guidance and MUST stay consistent with it.
+- If either document conflicts with the course guideline PDF, the guideline wins, and this
+  constitution MUST be amended to match.
+- Principles marked NON-NEGOTIABLE MUST NOT be waived through Complexity Tracking. They can change
+  only through an amendment.
+- An amendment MUST update this file, record a Sync Impact Report and bump the version:
+  - MAJOR: a principle is removed or redefined.
+  - MINOR: a principle or section is added, or guidance is materially expanded.
+  - PATCH: wording is clarified.
+- Every spec, plan and review MUST verify compliance.
+- Deviations from principles that are not NON-NEGOTIABLE MUST be justified in the plan's
+  Complexity Tracking section.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+**Version**: 2.0.0 | **Ratified**: 2026-11-30 | **Last Amended**: 2026-11-30
