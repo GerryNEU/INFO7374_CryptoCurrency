@@ -20,6 +20,18 @@ at t+1, charge 0.1% per side, report gross and net performance, annualize from t
   holding 1/h of capital. Every day one sleeve is reset to the direction of that day's forecast and
   held for h days. The strategy position is the sum of the sleeves, so it can be fractional. For
   h = 1 this is the plain daily rule.
+- Q: When a forecast is missing for a day, does its sleeve go flat or keep its previous position? →
+  A: Go flat for that sleeve's *h* days by default; "hold" is available as a configuration option.
+  Affected days are counted in the report.
+- Q: Are strategy returns built from simple or log asset returns? → A: Simple. Daily return =
+  position × the asset's simple return − cost; equity compounds multiplicatively.
+- Q: In what unit is the dead band measured? → A: The implied log return for both targets (for a
+  price forecast, log(predicted price / last known price)); one configured value, default 0.
+- Q: Does the engine accept final-holdout evaluation results as well as walk-forward results? → A:
+  Yes. Both are accepted; the report states which evaluation produced the forecasts.
+- Q: How are annualized return, Sharpe and Calmar computed? → A: Geometric annualized return
+  (final equity ^ (factor / days) − 1); Sharpe = mean daily excess return ÷ its standard deviation ×
+  √factor; Calmar = annualized return ÷ |max drawdown|.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -142,11 +154,12 @@ dates, and that each row equals the single-model backtest of the same input.
   reopening the position across the gap is charged.
 - **First and last day.** The first position entry is charged; a position still open on the last
   day is closed and charged on that day, so net results never omit an exit.
-- **Forecast exactly equal to the reference price (or a zero return forecast).** The position is
-  flat, unless a configured dead band says otherwise.
-- **Missing forecasts or prices.** Days with an unscored or missing value are never traded on;
-  the engine either stays flat or holds the previous position as configured, and reports how many
-  days were affected. It never fills a forecast from a later day.
+- **Forecast exactly equal to the reference price (or a zero return forecast).** The implied move is
+  0, so the position is flat for any dead band, including the default 0.
+- **Missing forecasts.** A day with no forecast is never traded on: the sleeve that would be reset
+  that day goes flat for its *h* days (default) or, if configured to "hold", keeps its previous
+  direction for another *h* days. The report counts the affected days. A forecast is never filled
+  from a later day.
 - **Too few days.** If fewer usable days remain than a configured minimum, the engine refuses with a
   clear message rather than reporting an annualized figure from a handful of returns.
 - **Zero volatility or no trades.** Risk-adjusted measures that would divide by zero are reported as
@@ -156,7 +169,8 @@ dates, and that each row equals the single-model backtest of the same input.
 - **Open fill with a missing or suspicious open.** If the open price for a fill day is missing, the
   engine falls back to that day's close for the fill and counts the affected days in the report.
 - **Holdout.** The engine reads only the forecasts and prices it is given. It never loads data on its
-  own and so cannot reach the locked holdout.
+  own and so cannot reach the locked holdout; holdout forecasts arrive only through a final-holdout
+  evaluation result, which the validation layer already gates and logs.
 
 ## Requirements *(mandatory)*
 
@@ -165,15 +179,17 @@ dates, and that each row equals the single-model backtest of the same input.
 **Signals and execution**
 
 - **FR-001**: The engine MUST accept the out-of-sample forecasts produced by the existing validation
-  layer for any model that follows the shared model interface, plus the asset's price series. It
-  MUST NOT depend on which model produced the forecasts.
+  layer, from either a walk-forward run or the one-time final-holdout evaluation, for any model that
+  follows the shared model interface, plus the asset's price series. It MUST NOT depend on which
+  model produced the forecasts, and it MUST NOT itself load data or switch the holdout mode.
 - **FR-002**: The engine MUST turn each forecast into a target position of long (+1), short (−1) or
-  flat (0). A forecast implies a rise when the predicted log return is positive, or when the
-  predicted price is above the last price known at decision time; it implies a fall in the opposite
-  case.
+  flat (0) from its **implied move**: the predicted log return for log-return models, or
+  log(predicted price / last close known at decision time) for price models. A positive implied move
+  is a rise, a negative one a fall.
 - **FR-003**: The signal rule MUST support a long-short mode and a long-only mode (short signals
-  become flat), and an optional dead band (forecasts whose implied move is smaller than the band give
-  flat). The mode and band MUST come from configuration; the default is long-short with no dead band.
+  become flat), and an optional dead band: a forecast whose absolute implied move is not greater than
+  the band gives flat. The band is a single non-negative value in log-return units, shared by both
+  targets. The mode and band MUST come from configuration; the default is long-short with band 0.
 - **FR-004**: A position decided from data up to day *t* MUST NOT earn any return on or before day
   *t*. The fill price MUST be configurable:
   - **close of t+1** (default): the new position earns returns from the close of day *t+1* onward;
@@ -201,8 +217,10 @@ dates, and that each row equals the single-model backtest of the same input.
   Cost is charged on the absolute change in the total strategy position (sleeves netted against each
   other), so a full long-to-short flip costs 2 × the rate, and a change from +0.4 to +0.6 costs
   0.2 × the rate.
-- **FR-009**: Each day's net return MUST equal its gross return minus that day's cost charge, and the
-  record MUST show gross return, cost and net return separately.
+- **FR-009**: Each day's gross return MUST equal the position held over that day times the asset's
+  simple return for that day (open-to-close for a fraction newly filled at the open), and its net
+  return MUST equal the gross return minus that day's cost charge. Gross and net equity MUST compound
+  multiplicatively from 1. The record MUST show gross return, cost and net return separately.
 - **FR-010**: A zero-cost run MAY be produced only as a labelled comparison shown next to the net
   result.
 
@@ -210,7 +228,14 @@ dates, and that each row equals the single-model backtest of the same input.
 
 - **FR-011**: The summary MUST report, each both gross and net: total return, annualized return,
   annualized volatility, Sharpe ratio (risk-free rate from configuration, default zero), maximum
-  drawdown, and Calmar ratio. It MUST also report turnover (sum of absolute position changes),
+  drawdown, and Calmar ratio, defined as follows, with *N* the annualization factor and *n* the
+  number of backtest days:
+  - annualized return = final equity^(N / n) − 1 (geometric);
+  - annualized volatility = standard deviation of daily returns × √N;
+  - Sharpe = mean daily excess return ÷ standard deviation of daily returns × √N, where the daily
+    risk-free rate is the configured annual rate ÷ N;
+  - maximum drawdown = largest peak-to-trough fall of equity, as a fraction of the peak;
+  - Calmar = annualized return ÷ |maximum drawdown|. It MUST also report turnover (sum of absolute position changes),
   number of days with a position change, share of days with non-zero exposure, average absolute
   exposure, hit rate (share of non-zero-exposure days with a positive gross return), and total cost
   paid.
@@ -225,7 +250,7 @@ dates, and that each row equals the single-model backtest of the same input.
 **Reporting and comparison**
 
 - **FR-015**: Each result MUST carry a description stating asset, model, target, horizon, date
-  range, validation scheme, signal mode and dead band, execution rule, cost rate and annualization
+  range, validation scheme, evaluation (walk-forward or final holdout, taken from the input), signal mode and dead band, execution rule, cost rate and annualization
   factor.
 - **FR-016**: The engine MUST return a day-by-day record with at least: price, forecast, target
   position, executed position, trade size, gross return, cost, net return, gross equity and net
@@ -238,7 +263,8 @@ dates, and that each row equals the single-model backtest of the same input.
 - **FR-019**: Results MUST be deterministic: the same forecasts, prices and configuration always
   give identical numbers.
 - **FR-020**: All backtest settings (cost rate, signal mode, dead band, risk-free rate, minimum days,
-  annualization mapping, handling of missing days) MUST live in a backtest configuration file.
+  annualization mapping, missing-forecast policy) MUST live in a backtest configuration file. The
+  missing-forecast policy MUST support "flat" (default) and "hold" (see Edge Cases).
 
 ### Key Entities
 
