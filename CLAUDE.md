@@ -46,17 +46,28 @@ The source guideline is `docs/Final Project Guideline_FX_Cryptocurrency.pdf`. If
   `r_t = μ + σ_t ε_t`,
   `σ_t² = ω + α (r_{t-1} − μ)² + β σ_{t-1}²`,
   with initial value `σ_1² = ω / (1 − α)`.
-  Implement with `arch`. **Decision:** the initial variance must follow the guideline, `σ_1² = ω / (1 − α)`, not `arch`'s default backcast. Cover it with a test. GARCH models returns and volatility natively. For price targets, rebuild the price path from the forecast returns.
+  Implement with `arch`. GARCH models returns and volatility natively. For price targets, rebuild the price path from the forecast returns.
+  **Decision (initial variance):** the guideline's `ω / (1 − α)` is the unconditional variance of **ARCH(1)**. For GARCH(1,1) the unconditional variance is `ω / (1 − α − β)`. With BTC's typical β ≈ 0.8–0.9, the two differ by a large factor. Support both through a config option (`configs/models/garch.yaml`):
+  - `init_variance: unconditional` (**default**) uses `ω / (1 − α − β)`;
+  - `init_variance: guideline` uses `ω / (1 − α)`.
+  Set it via `arch`'s `backcast` (see research in 003). Cover both with tests, and explain the difference in the report.
+  **Expectation (price target):** the mean equation is the constant `μ`, so the rebuilt price path is basically a straight line with drift. That is expected behaviour, not a bug. GARCH's value is in `sigma` and the prediction intervals.
 - **Kalman Filter** (linear Gaussian state space):
   measurement `y_t = Z α_t + ε_t` with `ε_t ~ N(0, H)`,
   transition `α_t = T α_{t-1} + η_t` with `η_t ~ N(0, Q)`.
   Implement with `statsmodels` (e.g. `UnobservedComponents` / `MLEModel`) or a small NumPy filter.
+  - **Filtered only, never smoothed (NON-NEGOTIABLE).** The Kalman smoother uses the whole sample, future rows included. Forecasts and signals must come from filtered or predicted states only (`filtered_state`, `forecast`). They must never come from `smoothed_state`. `statsmodels` returns both, so the spec and the tests must guard against this.
+  - **Parameters by maximum likelihood.** `Q`, `H` and other variances are estimated by MLE on the training window. They are not hard-coded constants. Fixed values are allowed only in tests.
+  - **Standardized innovations.** Expose the one-step standardized innovations `v_t / √F_t` from the filter. The constitution forbids model-specific `predict` columns, so expose them through a separate method on the Kalman forecaster, not through `predict`. Later features (gain switching, deviation signals) build on them.
 - **RNN**:
   `a(t) = b + W h(t−1) + U x(t)`,
   `h(t) = f(a(t))`,
   `o(t) = c + V h(t)`.
 - **LSTM**: input, forget and output gates; candidate memory `C̃(t)`; cell update `c(t) = f∘c(t−1) + i∘C̃(t)`; hidden state `h(t) = o∘tanh(c(t))`; output `y(t) = h(t) W_y + b_y`.
-- The guideline writes `softmax` on the RNN and LSTM output. That applies to classification, for example predicting up or down. For **regression** (price or return), use a **linear output** and MSE loss. A direction classifier is an optional extension.
+- The guideline writes `softmax` on the RNN and LSTM output. That applies to classification. For **regression** (price or return), use a **linear output** and MSE loss. Feature 005 covers regression only, on purpose. The softmax **three-class** classifier (down / flat / up, flat band set in config) is feature 010. It is a source of trading signals.
+- **RNN/LSTM price target.** A network trained directly on price almost always learns "tomorrow ≈ today". Its error looks small but it has no predictive power. For `target="price"`, predict log returns internally and rebuild the price, as GARCH does. Always compare against the naive "tomorrow = today" baseline.
+- **RNN/LSTM size and early stopping.** 2–3 layers, about 16 hidden units (in `configs/models/<name>.yaml`). The early-stopping validation set is cut chronologically from the **end** of the training window, never sampled at random.
+- **Multi-step horizons.** Strategies use T+5 and T+10, so every model must support `horizon ∈ {1, 5, 10}` (h-step-ahead forecasts, purge gap ≥ h), not only `horizon: 1`.
 
 ### Additions beyond the guideline (this project)
 - Backtesting engine and trading strategies (`src/strategy/`).
@@ -69,15 +80,15 @@ Each feature maps to one `/speckit-specify` → `/speckit-plan` → `/speckit-ta
 | #   | Feature                     | Scope                                                                                                                                                          | Depends on            | Type  | Status   |
 |-----|-----------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------|-----------------------|-------|----------|
 | 001 | data-layer-model-interface  | Download and cache data, clean it, price→log-return, lock the holdout. Defines `BaseForecaster`, `check_conformance` and the naive baseline.                    | —                     | Must  | Merged   |
-| 002 | walk-forward-validation     | Purged walk-forward folds, error metrics, multi-model comparison, one-time final holdout evaluation.                                                           | 001                   | Must  | Done     |
-| 003 | garch-forecaster            | GARCH(1,1) for both targets, using the guideline's initial variance `σ_1² = ω/(1−α)`. Rebuilds the price path from forecast returns. Outputs `sigma` and intervals. | 001                   | Must  | —        |
-| 004 | kalman-forecaster           | Linear Gaussian state space (local level or local linear trend) for both targets. Tests recover known parameters on a random walk plus noise.                   | 001                   | Must  | —        |
-| 005 | rnn-lstm-forecasters        | Shared sequence windowing, a scaler fit on the training window only, and a PyTorch trainer. RNN and LSTM with linear output and MSE loss.                      | 001                   | Must  | —        |
+| 002 | walk-forward-validation     | Purged walk-forward folds, error metrics, multi-model comparison, one-time final holdout evaluation.                                                           | 001                   | Must  | Merged   |
+| 003 | garch-forecaster            | GARCH(1,1) for both targets. Initial variance `ω/(1−α−β)` by default, with an option for the guideline's `ω/(1−α)`. Multi-step h ∈ {1,5,10}. Rebuilds the price path from forecast returns (a drift line is expected). Outputs `sigma` and intervals. | 001                   | Must  | —        |
+| 004 | kalman-forecaster           | Linear Gaussian state space (local level or local linear trend) for both targets. Filtered only (no smoother). Q/H by MLE. Exposes standardized innovations. Multi-step h ∈ {1,5,10}. Tests recover known parameters on a random walk plus noise. | 001                   | Must  | —        |
+| 005 | rnn-lstm-forecasters        | Shared sequence windowing, a scaler fit on the training window only, and a PyTorch trainer. RNN and LSTM with linear output and MSE loss. 2–3 layers, ~16 units. Chronological early stopping. Price target = return then rebuild, checked against the naive baseline. Multi-step h ∈ {1,5,10}. | 001                   | Must  | —        |
 | 006 | streamlit-forecast-ui       | User picks asset, dates, model and target. Shows the forecast chart, metrics and report metadata. Builds the model registry. Adds `CNY=X` to `assets.yaml`.     | 001, 002, ≥1 model    | Must  | —        |
 | 007 | backtest-engine             | Turns forecasts into signals traded at t+1. Charges 0.1% per side. Reports gross and net stats. Annualization comes from the asset class.                       | 001, 002              | Bonus | —        |
 | 008 | ui-backtest-comparison      | Adds a backtest tab (equity curve, gross vs net) and a multi-model leaderboard to the UI.                                                                      | 006, 007              | Bonus | —        |
 | 009 | btc-analysis-report         | BTC EDA and diagnostics notebooks (ADF, Ljung-Box), the frozen-model holdout run and the final report. Imports from `src/` only.                               | 002–005 (008 optional) | Bonus | —        |
-| 010 | direction-classifier        | Softmax up/down classifier, an extension of the RNN/LSTM in 005.                                                                                               | 002, 005              | Bonus | —        |
+| 010 | direction-classifier        | Softmax three-class (down / flat / up) classifier, an extension of the RNN/LSTM in 005. A source of trading signals.                                            | 002, 005              | Bonus | —        |
 
 **Parallel work (git worktrees).** 003, 004 and 005 depend only on 001, so they can run alongside 002. Once 002 is merged, 006 and 007 can run in parallel. 008 and 010 can run in parallel after that. 009 comes last.
 - To avoid merge conflicts, each model keeps its own config file at `configs/models/<name>.yaml`. Model features do not touch shared files; the model registry is built in 006.
