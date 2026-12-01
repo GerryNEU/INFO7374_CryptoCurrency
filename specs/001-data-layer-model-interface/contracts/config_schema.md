@@ -44,7 +44,7 @@ horizon: 1
 
 ## Validation rules
 
-- **Assets.** Exactly 10 assets. Tickers, aliases and factor keys are unique.
+- **Assets.** Exactly 11 assets (10 at first; USD/CNY `CNY=X` added by spec 006). Tickers, aliases and factor keys are unique.
 - **Value ranges.**
   - `lag ≥ 0`
   - `horizon ≥ 1`

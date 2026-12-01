@@ -54,7 +54,7 @@ def test_invalid_ranges_and_tickers(fake_fetcher):
     with pytest.raises(InvalidDateRangeError):
         load_series("BTC-USD", "not-a-date", "2023-01-01", fetcher=fake_fetcher)
     with pytest.raises(UnknownAssetError):
-        load_series("CNY=X", "2023-01-01", "2023-02-01", fetcher=fake_fetcher)
+        load_series("XAU=X", "2023-01-01", "2023-02-01", fetcher=fake_fetcher)
     with pytest.raises(ValueError):
         load_series("BTC-USD", "2023-01-01", "2023-02-01", price_source="adj", fetcher=fake_fetcher)
 

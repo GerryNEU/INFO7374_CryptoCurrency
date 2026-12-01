@@ -1,3 +1,13 @@
+<!--
+Sync Impact Report
+- Version: 2.0.0 → 2.0.1 (PATCH: wording clarification, no rule added or removed)
+- Modified principle: I. Guideline Fidelity — the asset universe now names USD/CNY (CNY=X), which
+  guideline page 3 lists; the guideline takes precedence (Governance).
+- Added/removed sections: none
+- Templates: .specify/templates/* — no change needed
+- Follow-up: configs/assets.yaml, src/config.py (N_ASSETS = 11), CLAUDE.md asset table and the 001
+  config-schema contract updated in the same change (spec 006, T003–T005).
+-->
 # INFO7374 Crypto/FX Forecasting & Trading Constitution
 
 ## Core Principles
@@ -11,8 +21,8 @@ for scope.
 - Every model MUST support both targets: price and log return
   (`r_t = diff(log(Close))`).
 - Every ticker in the guideline's asset universe MUST be selectable. That universe is BTC-USD,
-  GC=F, CL=F and the seven major FX pairs. The canonical list lives in
-  `configs/assets.yaml`.
+  GC=F, CL=F, the seven major FX pairs and USD/CNY (`CNY=X`, listed on page 3 of the guideline).
+  The canonical list lives in `configs/assets.yaml`.
 - The Streamlit UI MUST let the user choose an asset, start date, end date, model and target.
 - Work beyond the guideline, such as backtesting and BTC-focused analysis, MUST NOT replace or
   weaken any required capability.
@@ -196,4 +206,4 @@ test written specifically to catch them.
 - Deviations from principles that are not NON-NEGOTIABLE MUST be justified in the plan's
   Complexity Tracking section.
 
-**Version**: 2.0.0 | **Ratified**: 2026-11-30 | **Last Amended**: 2026-11-30
+**Version**: 2.0.1 | **Ratified**: 2026-11-30 | **Last Amended**: 2026-12-01

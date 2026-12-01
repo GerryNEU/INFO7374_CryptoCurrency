@@ -4,6 +4,7 @@ CONTRACT = [
     "FoldSpec", "Fold", "FoldPlan", "make_fold_spec", "make_folds",
     "walk_forward", "compare_models", "final_evaluation", "check_walk_forward_leakage",
     "WalkForwardResult", "ComparisonResult", "RunDescription",
+    "FoldProgress", "OnFold",  # spec 006 progress callback
     "rmse", "mae", "mape", "directional_accuracy", "compute_metrics",
     "FoldConfigError", "WalkForwardError", "HoldoutModeError", "HoldoutReuseWarning",
 ]

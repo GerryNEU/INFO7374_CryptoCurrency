@@ -20,7 +20,7 @@ from src.seed import set_seed
 from src.validation.errors import WalkForwardError
 from src.validation.folds import Fold, FoldPlan, make_fold_spec, make_folds
 from src.validation.metrics import compute_metrics
-from src.validation.results import RunDescription, WalkForwardResult
+from src.validation.results import FoldProgress, OnFold, RunDescription, WalkForwardResult
 
 __all__ = ["walk_forward"]
 
@@ -130,8 +130,13 @@ def _assemble(template: BaseForecaster, df: pd.DataFrame, plan: FoldPlan, record
 
 
 def walk_forward(template: BaseForecaster, df: pd.DataFrame, *, asset: str, label: str | None = None,
-                 plan: FoldPlan | None = None, **overrides: Any) -> WalkForwardResult:
-    """Run ``template`` through walk-forward folds on ``df`` (contracts/validation_api.md)."""
+                 plan: FoldPlan | None = None, on_fold: OnFold | None = None,
+                 **overrides: Any) -> WalkForwardResult:
+    """Run ``template`` through walk-forward folds on ``df`` (contracts/validation_api.md).
+
+    ``on_fold``, if given, is called after each fold with a ``FoldProgress`` (spec 006). An
+    exception it raises propagates unchanged and no result is returned.
+    """
     _check_inputs(template, df)
     if plan is None:
         plan = make_folds(df.index, make_fold_spec(template.horizon, **overrides))
@@ -145,6 +150,12 @@ def walk_forward(template: BaseForecaster, df: pd.DataFrame, *, asset: str, labe
                              f"horizon={template.horizon}")
     label = label or template.name
     seed = load_config().experiment.seed
-    records = pd.concat([_run_fold(template, df, f, label=label, seed=seed) for f in plan.folds])
+    parts = []
+    total = len(plan.folds)
+    for done, fold in enumerate(plan.folds, start=1):
+        parts.append(_run_fold(template, df, fold, label=label, seed=seed))
+        if on_fold is not None:
+            on_fold(FoldProgress(label=label, fold=fold.number, done=done, total=total))
+    records = pd.concat(parts)
     return _assemble(template, df, plan, records, asset=asset, label=label, seed=seed,
                      evaluation="walk_forward")

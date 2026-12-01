@@ -10,7 +10,7 @@ from tests.conftest import ROOT
 
 def test_real_configs_load():
     cfg = load_config(ROOT / "configs")
-    assert len(cfg.assets) == 10
+    assert len(cfg.assets) == 11
     assert [f.key for f in cfg.factors] == ["dxy", "vix", "spx", "eth"]
     assert cfg.data.holdout.cutoff == date(2026, 6, 1)
     assert cfg.data.holdout.mode == "dev"

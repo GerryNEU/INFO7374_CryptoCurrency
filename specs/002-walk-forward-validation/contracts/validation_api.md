@@ -34,6 +34,10 @@ def make_folds(index: pd.DatetimeIndex, spec: FoldSpec) -> FoldPlan:
 
 ## Walk-forward run (`runner.py`)
 
+> **Amended by spec 006:** `walk_forward` and `compare_models` also accept a keyword-only
+> `on_fold: OnFold | None = None` progress callback (`FoldProgress(label, fold, done, total)`), with
+> identical results when it is `None`. See `specs/006-streamlit-forecast-ui/contracts/validation_progress.md`.
+
 ```python
 def walk_forward(
     template: BaseForecaster,       # unfitted; deep-copied per fold (R3)

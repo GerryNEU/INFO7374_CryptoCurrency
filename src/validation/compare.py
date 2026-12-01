@@ -9,7 +9,7 @@ import pandas as pd
 from src.models.base import BaseForecaster
 from src.models.naive import NaiveForecaster
 from src.validation.folds import make_fold_spec, make_folds
-from src.validation.results import ComparisonResult
+from src.validation.results import ComparisonResult, FoldProgress, OnFold
 from src.validation.runner import walk_forward
 
 __all__ = ["BASELINE_LABEL", "compare_models"]
@@ -29,7 +29,7 @@ def _label(models: Sequence[BaseForecaster] | Mapping[str, BaseForecaster]) -> d
 
 
 def compare_models(models: Sequence[BaseForecaster] | Mapping[str, BaseForecaster], df: pd.DataFrame,
-                   *, asset: str, **overrides: Any) -> ComparisonResult:
+                   *, asset: str, on_fold: OnFold | None = None, **overrides: Any) -> ComparisonResult:
     """Run every model on one shared fold plan; always add the naive baseline (FR-014, FR-015)."""
     labelled = _label(models)
     if not labelled:
@@ -44,8 +44,16 @@ def compare_models(models: Sequence[BaseForecaster] | Mapping[str, BaseForecaste
     labelled[BASELINE_LABEL] = NaiveForecaster(target, horizon)
 
     plan = make_folds(df.index, make_fold_spec(horizon, **overrides))
-    results = {label: walk_forward(m, df, asset=asset, label=label, plan=plan)
-               for label, m in labelled.items()}
+    results = {}
+    total = len(plan.folds) * len(labelled)
+    for offset, (label, m) in enumerate(labelled.items()):
+        cb = None
+        if on_fold is not None:
+            base = offset * len(plan.folds)
+
+            def cb(p: FoldProgress, base: int = base) -> None:  # counts across all models
+                on_fold(FoldProgress(label=p.label, fold=p.fold, done=base + p.done, total=total))
+        results[label] = walk_forward(m, df, asset=asset, label=label, plan=plan, on_fold=cb)
 
     table = pd.DataFrame({label: r.aggregate for label, r in results.items()}).T
     table.index.name = "label"

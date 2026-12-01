@@ -4,10 +4,16 @@ from src.data.assets import list_assets, resolve_asset
 from src.data.errors import UnknownAssetError
 
 
-def test_list_assets_has_the_ten_guideline_assets():
+def test_list_assets_has_the_eleven_guideline_assets():
     tickers = [a.ticker for a in list_assets()]
     assert tickers == ["BTC-USD", "GC=F", "CL=F", "EURUSD=X", "GBPUSD=X", "USDJPY=X",
-                       "USDCHF=X", "AUDUSD=X", "USDCAD=X", "NZDUSD=X"]
+                       "USDCHF=X", "AUDUSD=X", "USDCAD=X", "NZDUSD=X", "CNY=X"]
+
+
+def test_usd_cny_is_a_weekday_fx_asset():
+    a = resolve_asset("CNY=X")
+    assert (a.ticker, a.name, a.asset_class, a.calendar, a.has_volume) == \
+        ("CNY=X", "USD/CNY", "fx", "weekday", False)
 
 
 @pytest.mark.parametrize("alias,canonical", [("JPY=X", "USDJPY=X"), ("CAD=X", "USDCAD=X"),
@@ -16,7 +22,7 @@ def test_resolve_asset_aliases(alias, canonical):
     assert resolve_asset(alias).ticker == canonical
 
 
-@pytest.mark.parametrize("bad", ["CNY=X", "AAPL", ""])
+@pytest.mark.parametrize("bad", ["XAU=X", "AAPL", ""])
 def test_unknown_asset_raises(bad):
     with pytest.raises(UnknownAssetError):
         resolve_asset(bad)
