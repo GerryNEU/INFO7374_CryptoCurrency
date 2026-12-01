@@ -1,0 +1,135 @@
+"""UI settings from ``configs/app.yaml`` (spec 006, contracts/config_schema.md).
+
+Model hyperparameters are not here: they stay in ``configs/models/*.yaml`` (FR-007).
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from datetime import date, timedelta
+from pathlib import Path
+from typing import Any
+
+import yaml
+
+from src.config import load_config, resolve_config_dir
+from src.data.errors import ConfigError
+
+CONFIG_FILE = "app.yaml"
+SCHEMES: tuple[str, ...] = ("walk_forward", "quick_split")
+_KEYS = ("default_asset", "default_years", "allowed_horizons", "default_scheme", "quick_split",
+         "slow_models")
+_QUICK_KEYS = ("test_fraction", "min_test_rows", "min_train_rows")
+
+
+@dataclass(frozen=True)
+class QuickSplitSettings:
+    test_fraction: float
+    min_test_rows: int
+    min_train_rows: int
+
+
+@dataclass(frozen=True)
+class AppSettings:
+    """Validated ``app.yaml`` (data-model.md AppSettings)."""
+
+    default_asset: str
+    default_years: int
+    allowed_horizons: tuple[int, ...]
+    default_scheme: str
+    quick_split: QuickSplitSettings
+    slow_models: tuple[str, ...]
+
+
+def _fail(key: str, reason: str) -> ConfigError:
+    return ConfigError(f"{CONFIG_FILE}: {key}: {reason}")
+
+
+def _int(key: str, value: Any, minimum: int) -> int:
+    if isinstance(value, bool) or not isinstance(value, int) or value < minimum:
+        raise _fail(key, f"must be an integer >= {minimum}, got {value!r}")
+    return value
+
+
+def _mapping(content: Any, keys: tuple[str, ...], prefix: str = "") -> dict[str, Any]:
+    if not isinstance(content, dict):
+        raise _fail(prefix.rstrip(".") or "(top level)", "expected a mapping of settings")
+    for key in content:
+        if key not in keys:
+            raise _fail(f"{prefix}{key}", f"unknown key; allowed keys are {list(keys)}")
+    for key in keys:
+        if key not in content:
+            raise _fail(f"{prefix}{key}", "missing required key")
+    return content
+
+
+def load_app_settings(config_dir: str | Path | None = None) -> AppSettings:
+    """Load and validate ``configs/app.yaml``; ``ConfigError`` names the file and key."""
+    root = resolve_config_dir(config_dir)
+    path = root / CONFIG_FILE
+    if not path.is_file():
+        raise ConfigError(f"{CONFIG_FILE}: file not found at {path}")
+    try:
+        content = yaml.safe_load(path.read_text())
+    except yaml.YAMLError as exc:
+        raise ConfigError(f"{CONFIG_FILE}: invalid YAML: {exc}") from exc
+    raw = _mapping(content, _KEYS)
+    cfg = load_config(root)
+
+    # Imported here: the registry imports every model (torch etc.), the settings loader should not
+    # pay that cost at import time.
+    from src.data.assets import resolve_asset
+    from src.data.errors import UnknownAssetError
+    from src.models import registry
+
+    asset = raw["default_asset"]
+    try:
+        asset = resolve_asset(str(asset), cfg).ticker
+    except UnknownAssetError:
+        raise _fail("default_asset", f"unknown ticker {asset!r}") from None
+
+    years = _int("default_years", raw["default_years"], 1)
+
+    horizons = raw["allowed_horizons"]
+    if not isinstance(horizons, list) or not horizons:
+        raise _fail("allowed_horizons", "must be a non-empty list of integers >= 1")
+    horizons = tuple(_int("allowed_horizons", h, 1) for h in horizons)
+    if cfg.experiment.horizon not in horizons:
+        raise _fail("allowed_horizons", f"must contain the experiment horizon {cfg.experiment.horizon}")
+
+    scheme = raw["default_scheme"]
+    if scheme not in SCHEMES:
+        raise _fail("default_scheme", f"must be one of {list(SCHEMES)}, got {scheme!r}")
+
+    q = _mapping(raw["quick_split"], _QUICK_KEYS, "quick_split.")
+    frac = q["test_fraction"]
+    if isinstance(frac, bool) or not isinstance(frac, (int, float)) or not 0 < frac < 1:
+        raise _fail("quick_split.test_fraction", f"must satisfy 0 < x < 1, got {frac!r}")
+    min_test = _int("quick_split.min_test_rows", q["min_test_rows"], max(horizons))
+    min_train = _int("quick_split.min_train_rows", q["min_train_rows"], 1)
+
+    slow = raw["slow_models"]
+    if not isinstance(slow, list):
+        raise _fail("slow_models", "must be a list of model keys")
+    for key in slow:
+        if key not in registry.REGISTRY:
+            raise _fail("slow_models", f"unknown model {key!r}; known: {', '.join(registry.REGISTRY)}")
+
+    return AppSettings(default_asset=asset, default_years=years, allowed_horizons=horizons,
+                       default_scheme=scheme,
+                       quick_split=QuickSplitSettings(float(frac), min_test, min_train),
+                       slow_models=tuple(slow))
+
+
+def _years_before(d: date, years: int) -> date:
+    try:
+        return d.replace(year=d.year - years)
+    except ValueError:  # 29 February
+        return d.replace(year=d.year - years, day=28)
+
+
+def default_dates(settings: AppSettings, *, today: date | None = None) -> tuple[date, date]:
+    """(start, end) shown when the page opens: the N years before the holdout cutoff in dev mode."""
+    holdout = load_config().data.holdout
+    end = holdout.cutoff - timedelta(days=1) if holdout.mode == "dev" else (today or date.today())
+    return _years_before(end, settings.default_years), end

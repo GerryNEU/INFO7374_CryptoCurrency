@@ -3,13 +3,29 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, fields
-from typing import Any
+from typing import Any, Callable
 
 import pandas as pd
 
 from src.validation.folds import FoldPlan
 
 __all__ = ["RunDescription", "WalkForwardResult", "ComparisonResult"]
+
+
+@dataclass(frozen=True)
+class FoldProgress:
+    """Counters passed to an ``on_fold`` callback after each fold (spec 006, validation_progress.md).
+
+    Only counters, never data: a callback cannot leak into or alter results.
+    """
+
+    label: str  # model label being run
+    fold: int   # fold number just finished
+    done: int   # folds finished so far in this call
+    total: int  # total folds in this call
+
+
+OnFold = Callable[[FoldProgress], None]
 
 
 @dataclass(frozen=True)
