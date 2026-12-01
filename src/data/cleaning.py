@@ -14,6 +14,8 @@ Rules, in order:
    is only flagged. The last bar of a series is never corrected (it has no *t+1*).
 6. ``close_raw`` always keeps the provider close; ``log_return`` is recomputed on the selected
    ``close``.
+7. ``open_raw`` passes the provider open through unchanged (not spike-corrected). It exists only for
+   the backtest's open-of-t+1 fill rule (spec 007, research R7); models never read it.
 """
 
 from __future__ import annotations
@@ -148,6 +150,8 @@ def clean_series(
     out = pd.DataFrame(index=df.index)
     out["close"] = close
     out["close_raw"] = close_raw
+    if "open" in df.columns:
+        out["open_raw"] = df["open"].astype("float64")
     out["log_return"] = _log_returns(close).where(~undefined)
     if "volume" in df.columns:
         out["volume"] = df["volume"].astype("float64")

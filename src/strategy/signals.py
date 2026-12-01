@@ -1,0 +1,85 @@
+"""Forecasts -> implied moves -> directions -> staggered-sleeve exposure (spec 007, research R2, R3, R6).
+
+All series here are indexed by **row position** of the price frame. A forecast for target row ``d``
+with horizon ``h`` is decided at row ``k = d − h`` (``src/models/base.py``: a forecast at row *i*
+uses rows ``<= i − h``).
+"""
+
+from __future__ import annotations
+
+import numpy as np
+import pandas as pd
+
+from src.strategy.errors import BacktestError
+from src.strategy.settings import BacktestSettings
+
+__all__ = ["decision_rows", "implied_move", "directions", "sleeve_exposure"]
+
+
+def decision_rows(forecast: pd.Series, prices: pd.DataFrame, horizon: int) -> np.ndarray:
+    """Row position of the decision behind each forecast (``position(target) − horizon``)."""
+    pos = prices.index.get_indexer(forecast.index)
+    if (pos < 0).any():
+        missing = forecast.index[pos < 0]
+        raise BacktestError(f"{len(missing)} forecast date(s) are not in the price frame, "
+                            f"first {missing[0].date()}")
+    k = pos - horizon
+    if (k < 0).any():
+        first = forecast.index[np.argmax(k < 0)]
+        raise BacktestError(f"the forecast for {first.date()} was decided {horizon} rows earlier, "
+                            f"before the first price row {prices.index[0].date()}")
+    return k
+
+
+def implied_move(forecast: pd.Series, prices: pd.DataFrame, target: str, horizon: int) -> np.ndarray:
+    """Implied log-return move per price row, NaN where no (usable) decision was made (R2).
+
+    ``log_return`` target: the forecast itself. ``price`` target: ``log(y_pred / C_k)`` with ``C_k``
+    the close at the decision row; a non-positive forecast or close makes the decision missing.
+    """
+    if target not in ("price", "log_return"):
+        raise BacktestError(f"target must be 'price' or 'log_return', got {target!r}")
+    k = decision_rows(forecast, prices, horizon)
+    y = forecast.to_numpy(dtype="float64")
+    if target == "log_return":
+        m = y
+    else:
+        ref = prices["close"].to_numpy(dtype="float64")[k]
+        ok = (y > 0) & (ref > 0)
+        m = np.full(len(y), np.nan)
+        with np.errstate(divide="ignore", invalid="ignore"):
+            m[ok] = np.log(y[ok] / ref[ok])
+    out = np.full(len(prices), np.nan)
+    out[k] = m
+    return out
+
+
+def directions(move: np.ndarray, settings: BacktestSettings, *, horizon: int, first: int) -> np.ndarray:
+    """Directions ``s_k`` in {−1, 0, +1} per row; rows before ``first`` are 0 (R2, R6).
+
+    Missing decisions (NaN) at or after ``first`` follow ``settings.missing_forecast``: ``flat`` → 0,
+    ``hold`` → the same sleeve's previous direction ``s_{k−h}`` (0 if it never had one).
+    """
+    s = np.where(np.abs(move) > settings.dead_band, np.sign(move), 0.0)
+    s = np.where(np.isnan(move), np.nan, s)
+    if settings.signal_mode == "long_only":
+        s = np.where(s < 0, 0.0, s)
+    s[:first] = 0.0
+    if settings.missing_forecast == "hold":
+        tail = pd.Series(s[first:])
+        sleeve = np.arange(len(tail)) % horizon
+        s[first:] = tail.groupby(sleeve).ffill().to_numpy()
+    return np.nan_to_num(s, nan=0.0)
+
+
+def sleeve_exposure(s: np.ndarray, horizon: int, fill: str) -> np.ndarray:
+    """Exposure from ``h`` staggered 1/h sleeves (R3).
+
+    ``close_next``: exposure over row *t*'s close-to-close return is ``mean(s_{t−h−1} .. s_{t−2})``.
+    ``open_next``: exposure from the open of *t* is ``mean(s_{t−h} .. s_{t−1})``.
+    """
+    window = pd.Series(s).rolling(horizon, min_periods=1).sum().to_numpy() / horizon
+    lag = 2 if fill == "close_next" else 1
+    out = np.zeros(len(s))
+    out[lag:] = window[:-lag]
+    return out

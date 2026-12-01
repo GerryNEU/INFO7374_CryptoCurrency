@@ -10,7 +10,7 @@ from src.data.errors import InvalidDateRangeError, UnknownAssetError
 from src.data.loader import load_series
 from tests.conftest import load_fixture
 
-BASE = ["close", "close_raw", "log_return", "flag_jump", "flag_corrected"]
+BASE = ["close", "close_raw", "open_raw", "log_return", "flag_jump", "flag_corrected"]
 
 
 def test_btc_columns_and_raw_close(fake_fetcher):
@@ -18,6 +18,8 @@ def test_btc_columns_and_raw_close(fake_fetcher):
     assert set(df.columns) == set(BASE) | {"volume"}
     fixture = load_fixture("btc_7d")
     pd.testing.assert_series_equal(df["close_raw"], fixture["close"], check_names=False)
+    # open_raw is the provider open, passed through uncleaned (spec 007, research R7)
+    pd.testing.assert_series_equal(df["open_raw"], fixture["open"], check_names=False)
     assert rep.ticker == "BTC-USD"
     assert rep.n_rows == 120
     assert len(pd.date_range("2023-01-01", "2023-04-30")) == len(df)   # one row per calendar day
