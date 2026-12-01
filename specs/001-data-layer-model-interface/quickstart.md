@@ -23,7 +23,7 @@ All tests must pass. These are the scenarios with dedicated tests:
 | No forward-fill of the target close; `close ≤ 0` gives NaN log returns | FR-007, Edge Cases |
 | `close_raw` is always present; `price_source="raw"` gives uncorrected `close`/`log_return` | FR-009a |
 | Second call is served from the cache with zero fetches; a wider range fetches only the missing tail | US2, SC-002 |
-| BTC weekend rows carry Friday's lagged factors with `__filled`; a gap longer than 4 days is `__unavailable` | US3, FR-013–015 |
+| BTC Sat/Sun/Mon rows carry Friday's lagged factors. Sun and Mon have `__filled`; Sat does not. A gap longer than 4 days is `__unavailable` | US3, FR-013–015 |
 | In dev mode, no row is dated on or after the cutoff and `truncated_by_holdout` is set; a range entirely inside the holdout raises; `final_eval` (set only in config) writes to the access log | US5, FR-018/019/019a |
 | Scaler parameters don't change when test data is perturbed | FR-020 |
 | `check_conformance(NaiveForecaster(...))` passes, including the perturbation leakage test | US4, SC-005 |

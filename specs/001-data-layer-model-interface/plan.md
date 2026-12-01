@@ -141,14 +141,19 @@ tests/
 ├── conftest.py          # FakeFetcher, synthetic OHLCV builders, tmp config/cache dirs
 ├── fixtures/            # small CSVs (BTC 7d, FX weekday, SPX with holiday, CL with ≤0)
 ├── test_config.py
+├── test_seed.py
 ├── data/
+│   ├── test_errors.py
 │   ├── test_assets.py
+│   ├── test_fetch.py        # offline: monkeypatched yfinance
 │   ├── test_cache.py
 │   ├── test_cleaning.py
 │   ├── test_holdout.py
 │   ├── test_factors.py      # leakage: lag, as-of, trailing windows
 │   ├── test_transforms.py   # leakage: scaler params invariant to test data
-│   ├── test_loader.py
+│   ├── test_loader_series.py
+│   ├── test_loader_cache.py
+│   ├── test_loader_panel.py
 │   └── test_live_download.py   # @pytest.mark.network
 └── models/
     ├── test_base.py         # conformance check catches a deliberately leaky model

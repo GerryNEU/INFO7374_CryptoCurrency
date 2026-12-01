@@ -47,6 +47,10 @@ Each entry is recorded as **Decision**, then **Rationale**, then **Alternatives 
 
   A `refresh=True` request ignores the cache.
 
+  In `dev` mode, the end of every fetch is clamped to `holdout.cutoff − 1 day`, so holdout bars
+  are never downloaded or cached (spec FR-018). After the switch to `final_eval`, the coverage
+  logic fetches the missing tail as usual.
+
   Rows dated on or after the current UTC date are never written, because today's bar is still
   forming.
 - **Rationale**:
@@ -130,6 +134,8 @@ Each entry is recorded as **Decision**, then **Rationale**, then **Alternatives 
     The correction sets `P_t := P_{t−1}`, sets the `corrected` flag and adds an entry to the
     report.
   - **Other jumps.** All other jumps get the `jump` flag and are left unchanged.
+  - **Last bar.** The last bar of a series has no *t+1*, so it is never corrected. It can only
+    be flagged as a jump (spec Edge Cases).
   - **Returns.** Log returns are recomputed after correction.
 - **Leakage note (Constitution II)**: the correction uses bar *t+1* to fix bar *t*. We classify
   this as repairing a **provider recording error**: the market never traded at the spike price.
@@ -171,6 +177,8 @@ Each entry is recorded as **Decision**, then **Rationale**, then **Alternatives 
   - The mode is read from configuration only, and there is no function argument to change it.
     The UI therefore cannot unlock the holdout by itself (clarification, FR-019a). Truncation
     is surfaced through `QualityReport.truncated_by_holdout`.
+  - `HoldoutPolicy.fetch_end(end)` clamps download ranges in `dev` mode (see R2). The holdout is
+    therefore enforced both at download time and at load time.
   - Every `final_eval` access appends a JSON line to `data/holdout_access.log` with the
     timestamp, ticker and range.
   - The policy sits inside the public loader and panel functions. Callers cannot get raw data

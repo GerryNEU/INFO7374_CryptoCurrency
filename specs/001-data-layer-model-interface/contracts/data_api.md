@@ -51,6 +51,7 @@ The access mode (`dev` or `final_eval`) is **not** a function argument. It is re
 
 | Error | Raised when |
 |---|---|
+| `DataLayerError` | This is the base class of every error below except `ConfigError`, which subclasses `ValueError`. |
 | `UnknownAssetError` | The ticker or alias is not in `assets.yaml`. |
 | `InvalidDateRangeError` | `start > end`. |
 | `HoldoutViolationError` | In `dev` mode, the whole requested range is on or after the holdout cutoff. |
@@ -60,7 +61,8 @@ The access mode (`dev` or `final_eval`) is **not** a function argument. It is re
 ## Guarantees
 
 1. **Holdout.** In `dev` mode, no returned row (target or factor source) is dated on or after
-   `holdout.cutoff`.
+   `holdout.cutoff`. In addition, no `Fetcher.fetch` call requests an end date on or after the
+   cutoff.
 2. **Factor timing.** Every factor value on row *t* comes from an observation dated on or before
    the reference date, which is the target date `lag` rows before *t*.
 3. **Rolling features.** Rolling features on row *t* use only rows dated on or before *t*.

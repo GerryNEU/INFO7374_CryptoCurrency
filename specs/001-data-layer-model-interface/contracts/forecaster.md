@@ -20,6 +20,11 @@ class BaseForecaster(ABC):
     @property
     def is_fitted(self) -> bool: ...
 
+    @classmethod
+    def from_config(cls, target: Target, exp_cfg: ExperimentCfg | None = None, **hyperparams) -> Self:
+        """Build the model with horizon = exp_cfg.horizon. When exp_cfg is None, load_config()
+        is used (FR-024)."""
+
 def check_conformance(model: BaseForecaster, train_df, test_df, *, n_probe: int = 5) -> None:
     """Raise AssertionError describing the first violation."""
 
@@ -54,6 +59,7 @@ that means train data only.
 1. `predict` before `fit` raises `NotFittedError`.
 2. The output index, columns and attrs follow the rules above.
 3. **Perturbation leakage test.** For `n_probe` sampled positions *i*, every `test_df` row at
-   position `i − horizon + 1` or later is replaced with random noise. After that,
-   `predict(...)["y_pred"].iloc[i]` must stay unchanged, within a tolerance of 1e-12.
+   position `i − horizon + 1` or later is replaced with random noise, seeded with
+   `ExperimentCfg.seed`. After that, `predict(...)["y_pred"].iloc[i]` must stay unchanged, within
+   a tolerance of 1e-12.
 4. `predict` does not mutate `test_df`.

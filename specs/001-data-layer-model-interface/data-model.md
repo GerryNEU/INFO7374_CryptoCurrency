@@ -97,6 +97,9 @@ SC-006 requires that every entry carries both the date and the rule that trigger
 | `mode` | enum `dev \| final_eval` | Read **only** from `data.yaml → holdout.mode`. The default is `dev`. Callers, including the UI, cannot override it (FR-019a). |
 | `access_log` | path | JSON-lines file. Each `final_eval` access appends `{ts, ticker, start, end}`. |
 
+In `dev` mode, downloads are also clamped: `fetch_end(end) = min(end, cutoff − 1 day)`, and the
+cache's `covered_end` stores the clamped date. Holdout bars are therefore never fetched.
+
 In `dev` mode, a request that falls entirely within the holdout raises `HoldoutViolationError`.
 A request that partially overlaps it is truncated, and the report shows
 `truncated_by_holdout=True`, so the UI can explain the truncation.

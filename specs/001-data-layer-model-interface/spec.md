@@ -113,7 +113,11 @@ prior value. No factor value comes from a date after the row's date.
 
 1. **Given** target BTC-USD, **When** the panel is built, **Then** with the default one-bar
    factor lag, the Saturday, Sunday and Monday rows all carry Friday's S&P 500, VIX and DXY
-   values, and the weekend rows are flagged as filled.
+   values.
+   - The Sunday and Monday rows are flagged as filled, because their reference dates (Saturday
+     and Sunday) have no observation.
+   - The Saturday row is **not** flagged, because its reference date (Friday) has an
+     observation.
 2. **Given** target EURUSD=X, **When** the panel is built, **Then** the panel follows the FX
    weekday calendar. ETH-USD weekend observations are not added as extra rows.
 3. **Given** a factor with a gap longer than the maximum forward-fill length, **When** the panel
@@ -190,6 +194,9 @@ identical results whether or not later data exists.
   the holdout in default mode, is rejected with a clear error.
 - **Too few observations**: a range with fewer than the minimum number of observations needed
   for rolling features gives missing values for those features and a warning.
+- **Last bar of a series**: spike-reversal needs the next bar, so the most recent bar can be
+  flagged as a jump but is never corrected. If a later request extends the range, that bar may
+  then be corrected. The quality report records this.
 - **Ticker aliases**: the guideline also mentions `JPY=X`, `CAD=X` and `CHF=X`. These resolve to
   the canonical tickers. `CNY=X` is not in the default asset universe.
 
@@ -307,6 +314,8 @@ identical results whether or not later data exists.
   factor.
   - The cutoff is **2026-06-01**. Changing it after development has started MUST be done
     through a recorded amendment, not a silent edit.
+  - In dev mode, provider downloads MUST also stop before the cutoff. Holdout data is therefore
+    never fetched or cached until final-evaluation mode is enabled.
 - **FR-019**: Holdout data MUST be retrievable only through an explicit final-evaluation mode,
   and every such access MUST be recorded with a timestamp.
 - **FR-019a**: The default access mode MUST come from configuration, with the default value
@@ -411,8 +420,11 @@ identical results whether or not later data exists.
   the provider's weekday bars.
 - **Rolling volatility windows**: default 20 and 60 trading bars, and they can be changed in
   configuration.
-- **Jump detection**: the default rule is |log return| above 8 times the rolling median absolute
-  deviation over the past 60 bars, and it can be changed in configuration.
+- **Jump detection**: the default rule is |log return| above 8 times the *scaled* rolling median
+  absolute deviation (MAD × 1.4826, a robust stand-in for the standard deviation) over the past
+  60 bars. The reversal tolerance uses the same unit. Both can be changed in configuration.
+- **Rate limits**: the provider's rate-limit and other errors are surfaced as
+  `DataUnavailableError`. There is no automatic retry.
 - **Holdout cutoff**: fixed at 2026-06-01, which is 6 months before development started on
   2026-12-01. It does not move with "today".
 - **Out of scope**: intraday data, assets outside the guideline, the models themselves, the
