@@ -141,3 +141,16 @@ def test_final_eval_mode_blocks_run(fetcher, tmp_config_dir):
     assert at.sidebar.button(key="run").disabled
     assert any("final holdout is unlocked" in e.value for e in at.error)
     assert fetcher.calls == []
+
+
+# ----------------------------------------------------------------------------- US2 report + downloads
+
+def test_report_expander_downloads_and_ratio_columns(fetcher):
+    at = _run(_page(**SHORT))
+    labels = [e.label for e in at.expander]
+    assert "Report" in labels
+    buttons = at.get("download_button")
+    assert len(buttons) == 2
+    cols = at.dataframe[0].value.columns
+    assert "RMSE / naive" in cols and "MAE / naive" in cols
+    assert list(at.dataframe[0].value.index) == ["Kalman Filter", "Naive (baseline)"]

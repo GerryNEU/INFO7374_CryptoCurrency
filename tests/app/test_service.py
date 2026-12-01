@@ -332,3 +332,15 @@ def test_run_with_preloaded_data_skips_download(fetcher):
 def test_page_hooks_defaults():
     assert service.get_fetcher() is None
     assert service.MODEL_OVERRIDES == {}
+
+
+# ----------------------------------------------------------------------------- T031 metrics table
+
+@pytest.mark.parametrize("scheme", ["quick_split", "walk_forward"])
+def test_metric_ratios_and_same_periods(btc, scheme):
+    m = service.run_scored(make_request(scheme=scheme, target="price"), btc).metrics
+    assert m.loc["naive", "rmse_ratio"] == pytest.approx(1.0)
+    assert m.loc["naive", "mae_ratio"] == pytest.approx(1.0)
+    assert m.loc["model", "rmse_ratio"] == pytest.approx(m.loc["model", "rmse"] / m.loc["naive", "rmse"])
+    assert m.loc["model", "mae_ratio"] == pytest.approx(m.loc["model", "mae"] / m.loc["naive", "mae"])
+    assert m.loc["model", "n_test"] == m.loc["naive", "n_test"]

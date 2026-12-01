@@ -18,7 +18,7 @@ import pandas as pd  # noqa: E402
 import plotly.graph_objects as go  # noqa: E402
 import streamlit as st  # noqa: E402
 
-from src.app import service  # noqa: E402
+from src.app import report, service  # noqa: E402
 from src.app.errors import UserFacingError  # noqa: E402
 from src.app.service import RunRequest, RunResult  # noqa: E402
 from src.app.settings import SCHEMES, default_dates, load_app_settings  # noqa: E402
@@ -94,6 +94,10 @@ def render_result(result: RunResult) -> None:
                  f"{SCHEME_LABELS[req.scheme]}")
     st.caption(f"Data used: {q.actual_start} to {q.actual_end} ({q.n_rows} rows). "
                f"Scored out of sample on {len(result.scored.plan.folds)} fold(s).")
+    if q.truncated_by_holdout:
+        st.info(f"The requested end date {req.end} is on or after the holdout cutoff, so the data were "
+                f"cut at {q.actual_end}, the last trading day before it. The final holdout stays locked "
+                "in development mode.")
     st.plotly_chart(scored_chart(result), key="scored_chart")
     st.markdown("**Error metrics** (same test rows for the model and the naive baseline)")
     st.dataframe(metrics_table(result), key="metrics")
@@ -107,6 +111,33 @@ def render_result(result: RunResult) -> None:
         st.caption(f"Model fit on {fw.fit_start.date()} to {fw.fit_end.date()}. No actual value "
                    "exists yet, so this forecast is not part of any metric.")
         st.plotly_chart(forward_chart(result), key="forward_chart")
+
+    # -- report block and downloads (US2: FR-020, FR-021)
+    with st.expander("Report", expanded=True):
+        st.json(result.report, expanded=1)
+    stem = f"{req.ticker}_{req.model}_{req.target}_h{req.horizon}_{req.scheme}".replace("=", "")
+    c1, c2 = st.columns(2)
+    c1.download_button("Forecasts (CSV)", report.forecasts_csv(result), file_name=f"{stem}.csv",
+                       mime="text/csv", key="dl_csv")
+    c2.download_button("Report (JSON)", report.report_json(result), file_name=f"{stem}.json",
+                       mime="application/json", key="dl_json")
+
+    # -- data behind the forecast (US3: FR-022)
+    dq = report.data_quality(q)
+    with st.expander("Data quality"):
+        st.markdown(f"Rows used: **{dq['n_rows']}** ({dq['actual_start']} to {dq['actual_end']}) · "
+                    f"corrected spikes: **{len(dq['corrected'])}** · dropped rows: "
+                    f"**{len(dq['dropped'])}** · flagged jumps: **{len(dq['jumps'])}**")
+        if dq["corrected"]:
+            st.markdown("Corrected one-day spikes")
+            st.dataframe(pd.DataFrame(dq["corrected"]), key="dq_corrected")
+        if dq["dropped"]:
+            st.markdown("Dropped rows")
+            st.dataframe(pd.DataFrame(dq["dropped"]), key="dq_dropped")
+    if result.notes:
+        st.markdown("**Notes**")
+        for note in result.notes:
+            st.markdown(f"- {note}")
 
 
 # ----------------------------------------------------------------------------- page
