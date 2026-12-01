@@ -28,16 +28,23 @@ def plan_summary(req: RunRequest, df: pd.DataFrame, *, settings=None) -> FoldPla
     # the exact fold plan the run will use (one fold for quick_split); FoldConfigError → step "input"
     # used by the page to show the fold count before running (FR-015a)
 
+ModelOverrides = Mapping[str, Mapping[str, Any]]   # keyed by registry key, e.g. {"rnn": {"hidden_size": 4}}
+
+def estimate_folds(req: RunRequest, *, settings=None) -> int | None: ...
+    # approximate fold count from the calendar, before any download (FR-015a); None if invalid
+
 def run_scored(req: RunRequest, df: pd.DataFrame, *, on_fold: OnFold | None = None,
-               settings=None, **model_overrides) -> ScoredForecast: ...
+               settings=None, model_overrides: ModelOverrides | None = None) -> ScoredForecast: ...
     # compare_models({req.model: registry.build(...)}, df, asset=req.ticker, on_fold=..., **fold_overrides)
 
 def run_forward(req: RunRequest, df: pd.DataFrame, *, calendar: str,
-                **model_overrides) -> ForwardForecast: ...
+                model_overrides: ModelOverrides | None = None) -> ForwardForecast: ...
     # fresh model fit on all of df; predict on h NaN placeholder rows; keep the last (research R6)
 
 def run(req: RunRequest, *, fetcher: Fetcher | None = None, on_fold: OnFold | None = None,
-        settings=None, **model_overrides) -> RunResult: ...
+        settings=None, model_overrides: ModelOverrides | None = None,
+        data: tuple[pd.DataFrame, QualityReport] | None = None) -> RunResult: ...
+    # data: the page passes the result of its st.cache_data loader, so run() does not download again
     # ensure_dev_mode → validate (issues → UserFacingError(step="input")) → load_data
     # → run_scored → run_forward → build report; model warnings captured into notes
 
@@ -46,6 +53,14 @@ def store_run(results: MutableMapping[RunRequest, RunResult], req: RunRequest,
     # calls run_fn() and writes results[req] only after it returns; on any exception (including a
     # Streamlit stop/rerun interrupt raised from on_fold) results is unchanged and the error re-raised
     # (FR-015b). The page passes st.session_state["results"].
+```
+
+Page hooks (module attributes the page reads on every script run; tests replace them, because
+Streamlit re-executes the page script and its own globals cannot be patched):
+
+```python
+MODEL_OVERRIDES: dict[str, dict[str, Any]] = {}
+def get_fetcher() -> Fetcher | None: ...   # None → the data layer's default (yfinance)
 ```
 
 Guarantees:

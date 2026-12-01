@@ -55,7 +55,7 @@ The user's selections; hashable, used as the session result key (FR-014a).
 
 | Field | Type | Meaning |
 |-------|------|---------|
-| `field` | `str` | Input it belongs to: `dates`, `start`, `end`, `model`, `horizon`, `scheme`. |
+| `field` | `str` | Input it belongs to: `dates`, `start`, `end`, `asset`, `model`, `target`, `horizon`, `scheme`. |
 | `message` | `str` | Plain-language problem and fix, e.g. "Needs at least 425 trading days for walk-forward; this range has about 300." |
 
 `validate_request(req) -> list[ValidationIssue]`; empty list = Run enabled (FR-008).
@@ -79,6 +79,7 @@ The out-of-sample part of a run.
 | `records` | `DataFrame` | Index `date`; columns `fold, y_true, y_pred, [sigma, lower, upper], baseline_pred, scored`. Rows are the selected model's test rows; `baseline_pred` is the naive forecast for the same date (FR-012a). |
 | `metrics` | `DataFrame` | Rows `model`, `naive`; columns `rmse, mae, mape (price only), dir_acc, n_test, n_scored, rmse_ratio, mae_ratio`. |
 | `plan` | `FoldPlan` | Shared fold plan (one fold for `quick_split`). |
+| `description` | `RunDescription` | The selected model's run description from 002 (fold spec, seed, range) for the report. |
 
 ## ForwardForecast
 
