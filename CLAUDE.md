@@ -65,7 +65,7 @@ The source guideline is `docs/Final Project Guideline_FX_Cryptocurrency.pdf`. If
 ## Directory Structure
 
 ```
-configs/                  # YAML configs: assets.yaml (assets + factors), data.yaml (cache, cleaning, panel, holdout), experiment.yaml (seed, horizon), later model/backtest configs
+configs/                  # YAML configs: assets.yaml (assets + factors), data.yaml (cache, cleaning, panel, holdout), experiment.yaml (seed, horizon), validation.yaml (walk-forward folds, purge gap, final-eval log), later model/backtest configs
 data/
   raw/                    # Cached yfinance downloads (gitignored)
   processed/              # Cleaned / feature datasets (gitignored)
