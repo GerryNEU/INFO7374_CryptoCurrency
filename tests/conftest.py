@@ -129,6 +129,7 @@ class TmpConfig:
         shutil.copytree(ROOT / "configs", self.dir)
         self.set("data.yaml", "cache_dir", str(root / "data" / "raw"))
         self.set("data.yaml", "holdout.access_log", str(root / "data" / "holdout_access.log"))
+        self.set("validation.yaml", "final_eval_log", str(root / "data" / "final_eval_runs.log"))
 
     @property
     def cache_dir(self) -> Path:
@@ -137,6 +138,10 @@ class TmpConfig:
     @property
     def access_log(self) -> Path:
         return self.root / "data" / "holdout_access.log"
+
+    @property
+    def final_eval_log(self) -> Path:
+        return self.root / "data" / "final_eval_runs.log"
 
     def read(self, file: str) -> dict[str, Any]:
         return yaml.safe_load((self.dir / file).read_text())

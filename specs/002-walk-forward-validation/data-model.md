@@ -69,7 +69,7 @@ When `step == test_size`, test ranges are pairwise disjoint.
 - **Too many folds.** The plan would exceed `max_folds`. The message gives both numbers.
 - **Unordered index.** The frame's index is not strictly increasing.
 
-## Out-of-Sample Records (`WalkForwardResult.records`, a DataFrame)
+## OutOfSampleRecords (`WalkForwardResult.records`, a DataFrame)
 
 The index is the test-row dates (`DatetimeIndex` named `date`). Each test date appears exactly
 once in a walk-forward run when `step == test_size`.
@@ -112,6 +112,7 @@ These are the fields FR-016 requires.
 | `n_folds` | int |
 | `seed` | int |
 | `evaluation` | `"walk_forward" \| "final_holdout"` |
+| `dropped_last` | `str \| None`: the date range of a short last test window that was dropped (spec Edge Cases); `None` when nothing was dropped |
 
 `RunDescription.to_dict()` and `__str__` give a one-line summary for notebooks and the UI.
 
@@ -146,6 +147,16 @@ holdout rows. `description.evaluation` is `"final_holdout"`.
 
 ## FinalEvaluationRecord (one JSON line in `validation.final_eval_log`)
 
+| Field | Type | Rule |
+|---|---|---|
+| `ts` | str | UTC ISO-8601 timestamp of the run |
+| `asset` | str | ticker; part of the duplicate key |
+| `model` | str | model label; part of the duplicate key |
+| `target` | `"price" \| "log_return"` | part of the duplicate key |
+| `horizon` | int ≥ 1 | part of the duplicate key |
+| `settings` | object | `start`, `end`, `cutoff`, `purge_gap`, `seed`, `hyperparams` |
+| `metrics` | object | the aggregate metrics, including `n_scored` |
+
 ```json
 {"ts": "2026-12-01T12:00:00+00:00", "asset": "BTC-USD", "model": "lstm", "target": "log_return",
  "horizon": 1, "settings": {"start": "2016-01-01", "end": "2026-11-30", "cutoff": "2026-06-01",
@@ -161,7 +172,7 @@ and the run still proceeds and is appended (FR-021).
 | Name | Base | Raised when |
 |---|---|---|
 | `FoldConfigError` | `ValueError` | the purge gap is smaller than the horizon, the series is too short, there are too many folds, a setting is invalid, or the index is unordered |
-| `WalkForwardError` | `RuntimeError` | `fit` or `predict` fails in a fold, there is a NaN forecast, or the holdout is empty |
+| `WalkForwardError` | `RuntimeError` | `fit` or `predict` fails in a fold, there is a NaN forecast, or the holdout is empty (including `end < holdout.cutoff`) |
 | `HoldoutModeError` | `HoldoutViolationError` (feature 001) | a final evaluation is requested in `dev` mode |
 | `HoldoutReuseWarning` | `UserWarning` | a final-evaluation log entry already exists for the same key |
 

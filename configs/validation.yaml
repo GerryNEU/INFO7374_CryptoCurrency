@@ -1,0 +1,10 @@
+# Walk-forward validation settings (spec 002). Sizes are counted in rows of the asset's own calendar.
+scheme: expanding            # expanding | rolling
+min_train_size: 365          # expanding: rows in the first training window
+train_window: 365            # rolling: fixed training-window length
+test_size: 30                # rows per test window
+step: null                   # rows between fold starts; null → test_size
+purge_gap: null              # rows between train and test; null → model horizon. Must be >= horizon.
+min_last_test_fraction: 0.5  # keep a short last test window if len >= ceil(fraction * test_size)
+max_folds: 500               # reject plans with more folds (runaway refits)
+final_eval_log: data/final_eval_runs.log   # JSON lines; gitignored via data/

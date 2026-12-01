@@ -21,6 +21,31 @@ def test_real_configs_load():
     assert cfg.data.holdout.access_log == ROOT / "data" / "holdout_access.log"
 
 
+def test_real_validation_config_defaults():
+    v = load_config(ROOT / "configs").validation
+    assert v.scheme == "expanding"
+    assert (v.min_train_size, v.train_window, v.test_size) == (365, 365, 30)
+    assert v.step is None and v.purge_gap is None
+    assert v.min_last_test_fraction == 0.5 and v.max_folds == 500
+    # relative path resolves against the project root
+    assert v.final_eval_log == ROOT / "data" / "final_eval_runs.log"
+
+
+def test_validation_optional_ints_accept_values(tmp_config_dir):
+    tmp_config_dir.set("validation.yaml", "step", 10)
+    tmp_config_dir.set("validation.yaml", "purge_gap", 3)
+    tmp_config_dir.set("validation.yaml", "min_last_test_fraction", 1)
+    v = load_config().validation
+    assert v.step == 10 and v.purge_gap == 3 and v.min_last_test_fraction == 1.0
+    assert v.final_eval_log == tmp_config_dir.final_eval_log
+
+
+def test_missing_validation_file_raises(tmp_config_dir):
+    (tmp_config_dir.dir / "validation.yaml").unlink()
+    with pytest.raises(ConfigError, match="validation.yaml"):
+        load_config()
+
+
 def test_load_config_reads_env_dir(tmp_config_dir):
     tmp_config_dir.set("experiment.yaml", "horizon", 5)
     cfg = load_config()
@@ -56,6 +81,18 @@ INVALID = [
     ("data.yaml", "rolling_windows", lambda c: c.set("data.yaml", "panel.rolling_windows", [20, 0])),
     ("data.yaml", "mode", lambda c: c.set("data.yaml", "holdout.mode", "prod")),
     ("data.yaml", "cutoff", lambda c: c.set("data.yaml", "holdout.cutoff", "not-a-date")),
+    ("validation.yaml", "scheme", lambda c: c.set("validation.yaml", "scheme", "anchored")),
+    ("validation.yaml", "min_train_size", lambda c: c.set("validation.yaml", "min_train_size", 0)),
+    ("validation.yaml", "train_window", lambda c: c.set("validation.yaml", "train_window", 0)),
+    ("validation.yaml", "test_size", lambda c: c.set("validation.yaml", "test_size", 0)),
+    ("validation.yaml", "max_folds", lambda c: c.set("validation.yaml", "max_folds", 0)),
+    ("validation.yaml", "step", lambda c: c.set("validation.yaml", "step", 0)),
+    ("validation.yaml", "purge_gap", lambda c: c.set("validation.yaml", "purge_gap", 0)),
+    ("validation.yaml", "min_last_test_fraction",
+     lambda c: c.set("validation.yaml", "min_last_test_fraction", 0)),
+    ("validation.yaml", "min_last_test_fraction",
+     lambda c: c.set("validation.yaml", "min_last_test_fraction", 1.5)),
+    ("validation.yaml", "final_eval_log", lambda c: c.set("validation.yaml", "final_eval_log", "")),
 ]
 
 

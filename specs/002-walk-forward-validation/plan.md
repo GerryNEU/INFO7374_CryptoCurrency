@@ -126,6 +126,9 @@ tests/
 └── validation/          # NEW
     ├── __init__.py
     ├── _helpers.py      # SpyForecaster, LeakyFeatureForecaster, synthetic series
+    ├── test_errors.py   # exception and warning hierarchy
+    ├── test_results.py  # frozen result types, to_dict, one-line summary
+    ├── test_init.py     # every contract name importable from src.validation
     ├── test_folds.py    # US1 scenarios, invariants, error messages, fold cap, short last window
     ├── test_metrics.py  # hand-computed fixtures to 1e-9, zero-change and MAPE exclusions
     ├── test_runner.py   # fit/predict frame spy, purge rows dropped, NaN forecast error, seed, SC-004 timing

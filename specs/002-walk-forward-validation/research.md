@@ -81,7 +81,7 @@ Nothing in this feature needs a new dependency. Every decision builds on the fea
 ## R5. Walk-forward leakage check (FR-018, SC-002)
 
 - **Decision**: `check_walk_forward_leakage(template, df, *, fold=None, prepare=None,
-  overrides...)`:
+  seed=None, overrides...)` (the full signature is in contracts/validation_api.md):
   1. Builds the fold plan from the unperturbed `df` and picks fold `k` (by default the middle
      fold that has at least one later row).
   2. Runs walk-forward on `prepare(df)`, where `prepare` defaults to the identity.
@@ -190,7 +190,8 @@ Nothing in this feature needs a new dependency. Every decision builds on the fea
 ## R10. Final holdout evaluation (FR-019 – FR-022)
 
 - **Decision**: `final_evaluation(template, ticker, start, end, *, factors=None,
-  price_source="corrected", fetcher=None)` runs these steps:
+  price_source="corrected", fetcher=None, purge_gap=None)` runs these steps (the full signature
+  is in contracts/validation_api.md):
   1. Calls `load_config()` and raises `HoldoutModeError` **before** any data is loaded or any
      model is built if `holdout.mode != "final_eval"`. This satisfies FR-019 and SC-007.
   2. Loads the data with `load_series`, or with `build_panel` when `factors` is given. In
