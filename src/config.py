@@ -20,7 +20,7 @@ from src.data.errors import ConfigError
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 CONFIG_ENV = "INFO7374_CONFIG_DIR"
 
-N_ASSETS = 10
+N_ASSETS = 11
 ASSET_CLASSES = ("crypto", "commodity", "fx")
 CALENDARS = ("7d", "weekday")
 TRANSFORMS = ("log_return", "level")

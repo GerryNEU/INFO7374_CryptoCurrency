@@ -33,8 +33,9 @@ The source guideline is `docs/Final Project Guideline_FX_Cryptocurrency.pdf`. If
 | FX          | AUD/USD           | `AUDUSD=X`   |
 | FX          | USD/CAD           | `USDCAD=X`   |
 | FX          | NZD/USD           | `NZDUSD=X`   |
+| FX          | USD/CNY           | `CNY=X`      |
 
-> Page 3 of the guideline also lists the aliases `JPY=X`, `CAD=X`, `CHF=X` and an extra pair, **USD/CNY `CNY=X`**. The canonical list is the table above. It lives in `configs/assets.yaml`. The aliases are already recorded there. **Decision:** `CNY=X` (USD/CNY, FX, weekday calendar) will be added to `configs/assets.yaml` in feature 006.
+> Page 3 of the guideline also lists the aliases `JPY=X`, `CAD=X`, `CHF=X` and an extra pair, **USD/CNY `CNY=X`**. The canonical list is the table above. It lives in `configs/assets.yaml`. The aliases are already recorded there. **Decision:** `CNY=X` (USD/CNY, FX, weekday calendar) was added to `configs/assets.yaml` in feature 006, making 11 assets.
 
 ### Data conventions from the guideline
 - `yf.download(ticker, start, end, interval="1d", auto_adjust=False)`. **`end` is exclusive.**

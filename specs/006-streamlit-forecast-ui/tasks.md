@@ -37,12 +37,12 @@ Structure).
 
 **Purpose**: dependencies, configuration, the USD/CNY asset and the matching constitution amendment.
 
-- [ ] T001 Add `streamlit>=1.40` and `plotly>=5.20` to `requirements.txt` (after `torch`, before `pytest`), install with `uv pip install -r requirements.txt`, and check `python -c "import streamlit, plotly"` (research R0).
-- [ ] T002 [P] Create `configs/app.yaml` exactly as in contracts/config_schema.md (research R4, R9).
-- [ ] T003 [P] Add `CNY=X` (USD/CNY, fx, weekday, no volume, no aliases) to `configs/assets.yaml` and change its header comment to "exactly 11"; set `N_ASSETS = 11` in `src/config.py`; in `tests/test_config.py` expect 11 assets; in `tests/data/test_assets.py` remove `CNY=X` from the "bad" parametrize list, add another unknown ticker (for example `XAU=X`), and add a test that `resolve_asset("CNY=X")` returns the fx/weekday asset (research R13).
-- [ ] T004 [P] Update the asset count note in `specs/001-data-layer-model-interface/contracts/config_schema.md` ("Exactly 10 assets" → 11, with a pointer to spec 006) and add USD/CNY `CNY=X` to the asset table in `CLAUDE.md`, replacing the "will be added in feature 006" decision with "added in feature 006".
-- [ ] T005 [P] Amend `.specify/memory/constitution.md` to v2.0.1 (PATCH): Principle I names the universe as "BTC-USD, GC=F, CL=F, the seven major FX pairs and USD/CNY (CNY=X)"; add a Sync Impact Report comment at the top; set Last Amended to the implementation date (plan.md → post-design re-check). Done in the same commit as T003 so the constitution and `configs/assets.yaml` never disagree.
-- [ ] T006 [P] Create the packages `src/app/__init__.py` and `tests/app/__init__.py` (empty docstring modules).
+- [X] T001 Add `streamlit>=1.40` and `plotly>=5.20` to `requirements.txt` (after `torch`, before `pytest`), install with `uv pip install -r requirements.txt`, and check `python -c "import streamlit, plotly"` (research R0).
+- [X] T002 [P] Create `configs/app.yaml` exactly as in contracts/config_schema.md (research R4, R9).
+- [X] T003 [P] Add `CNY=X` (USD/CNY, fx, weekday, no volume, no aliases) to `configs/assets.yaml` and change its header comment to "exactly 11"; set `N_ASSETS = 11` in `src/config.py`; in `tests/test_config.py` expect 11 assets; in `tests/data/test_assets.py` remove `CNY=X` from the "bad" parametrize list, add another unknown ticker (for example `XAU=X`), and add a test that `resolve_asset("CNY=X")` returns the fx/weekday asset (research R13).
+- [X] T004 [P] Update the asset count note in `specs/001-data-layer-model-interface/contracts/config_schema.md` ("Exactly 10 assets" → 11, with a pointer to spec 006) and add USD/CNY `CNY=X` to the asset table in `CLAUDE.md`, replacing the "will be added in feature 006" decision with "added in feature 006".
+- [X] T005 [P] Amend `.specify/memory/constitution.md` to v2.0.1 (PATCH): Principle I names the universe as "BTC-USD, GC=F, CL=F, the seven major FX pairs and USD/CNY (CNY=X)"; add a Sync Impact Report comment at the top; set Last Amended to the implementation date (plan.md → post-design re-check). Done in the same commit as T003 so the constitution and `configs/assets.yaml` never disagree.
+- [X] T006 [P] Create the packages `src/app/__init__.py` and `tests/app/__init__.py` (empty docstring modules).
 
 **Checkpoint**: `pytest` is green with 11 assets; `import streamlit, plotly` works.
 

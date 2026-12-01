@@ -1,4 +1,4 @@
-# Asset universe from the course guideline (exactly 10) and default external factors.
+# Asset universe from the course guideline (exactly 11; CNY=X added in spec 006) and default external factors.
 # Schema: specs/001-data-layer-model-interface/contracts/config_schema.md
 assets:
   - {ticker: BTC-USD,  name: Bitcoin,           asset_class: crypto,    calendar: 7d,      has_volume: true,  aliases: []}
@@ -11,6 +11,7 @@ assets:
   - {ticker: AUDUSD=X, name: AUD/USD,           asset_class: fx,        calendar: weekday, has_volume: false, aliases: []}
   - {ticker: USDCAD=X, name: USD/CAD,           asset_class: fx,        calendar: weekday, has_volume: false, aliases: [CAD=X]}
   - {ticker: NZDUSD=X, name: NZD/USD,           asset_class: fx,        calendar: weekday, has_volume: false, aliases: []}
+  - {ticker: CNY=X,    name: USD/CNY,           asset_class: fx,        calendar: weekday, has_volume: false, aliases: []}
 
 factors:
   - {key: dxy, ticker: DX-Y.NYB, transform: log_return, lag: 1}
