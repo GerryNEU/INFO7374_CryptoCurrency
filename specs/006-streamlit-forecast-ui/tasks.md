@@ -156,9 +156,9 @@ the day before the cutoff.
 
 ## Phase 6: Polish & Cross-Cutting Concerns
 
-- [ ] T040 [P] Update `CLAUDE.md`: roadmap row 006 status, the `streamlit run src/app/streamlit_app.py` command (unchanged path, confirm), a short "App layer" bullet under Architecture Conventions describing `src/models/registry.py`, `src/app/service.py` and the `on_fold` hook, and `pytest tests/app` under Common Commands.
-- [ ] T041 Run the full offline suite (`pytest`) and the slow sweep (`pytest -m slow tests/app`); fix any failures. Both must be green before merging.
-- [ ] T042 Walk through `specs/006-streamlit-forecast-ui/quickstart.md` section 3 against live data with `streamlit run src/app/streamlit_app.py` and record any deviations in the quickstart or as follow-up issues.
+- [X] T040 [P] Update `CLAUDE.md`: roadmap row 006 status, the `streamlit run src/app/streamlit_app.py` command (unchanged path, confirm), a short "App layer" bullet under Architecture Conventions describing `src/models/registry.py`, `src/app/service.py` and the `on_fold` hook, and `pytest tests/app` under Common Commands.
+- [X] T041 Run the full offline suite (`pytest`) and the slow sweep (`pytest -m slow tests/app`); fix any failures. Both must be green before merging.
+- [X] T042 Walk through `specs/006-streamlit-forecast-ui/quickstart.md` section 3 against live data with `streamlit run src/app/streamlit_app.py` and record any deviations in the quickstart or as follow-up issues.
 
 ---
 

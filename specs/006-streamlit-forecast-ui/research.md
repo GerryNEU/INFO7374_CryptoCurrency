@@ -52,6 +52,9 @@ against synthetic data; their results are quoted where they settle a question.
   settings give **49 folds**. Production fits take GARCH < 0.05 s, Kalman ≈ 0.02 s, RNN ≈ 0.6 s,
   LSTM 0.4–1.9 s (growing with the expanding window). Walk-forward is therefore about 1–2 s for
   GARCH/Kalman and roughly 0.5–1.5 min for RNN/LSTM (SC-002, FR-015a).
+- **Live check (2026-12-01, T042)**: on real BTC-USD data, 2021-05-31..2026-05-31, Kalman walk-forward
+  (49 folds) took 1.5 s and LSTM walk-forward with the production config took 131 s (98 fits).
+  LSTM quick split took 4.2 s. The fold-count warning (FR-015a) is therefore warranted.
 
 ## R4. Quick scheme: a one-fold plan through the same code path
 

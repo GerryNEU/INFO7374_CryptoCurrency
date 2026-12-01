@@ -85,7 +85,7 @@ Each feature maps to one `/speckit-specify` → `/speckit-plan` → `/speckit-ta
 | 003 | garch-forecaster            | GARCH(1,1) for both targets. Initial variance `ω/(1−α−β)` by default, with an option for the guideline's `ω/(1−α)`. Multi-step h ∈ {1,5,10}. Rebuilds the price path from forecast returns (a drift line is expected). Outputs `sigma` and intervals. | 001                   | Must  | Merged   |
 | 004 | kalman-forecaster           | Linear Gaussian state space (local level or local linear trend) for both targets. Filtered only (no smoother). Q/H by MLE. Exposes standardized innovations. Multi-step h ∈ {1,5,10}. Tests recover known parameters on a random walk plus noise. | 001                   | Must  | Merged   |
 | 005 | rnn-lstm-forecasters        | Shared sequence windowing, a scaler fit on the training window only, and a PyTorch trainer. RNN and LSTM with linear output and MSE loss. 2–3 layers, ~16 units. Chronological early stopping. Price target = return then rebuild, checked against the naive baseline. Multi-step h ∈ {1,5,10}. | 001                   | Must  | Merged   |
-| 006 | streamlit-forecast-ui       | User picks asset, dates, model and target. Shows the forecast chart, metrics and report metadata. Builds the model registry. Adds `CNY=X` to `assets.yaml`.     | 001, 002, ≥1 model    | Must  | —        |
+| 006 | streamlit-forecast-ui       | User picks asset, dates, model and target. Shows the forecast chart, metrics and report metadata. Builds the model registry. Adds `CNY=X` to `assets.yaml`.     | 001, 002, ≥1 model    | Must  | Done     |
 | 007 | backtest-engine             | Turns forecasts into signals traded at t+1. Charges 0.1% per side. Reports gross and net stats. Annualization comes from the asset class.                       | 001, 002              | Bonus | —        |
 | 008 | ui-backtest-comparison      | Adds a backtest tab (equity curve, gross vs net) and a multi-model leaderboard to the UI.                                                                      | 006, 007              | Bonus | —        |
 | 009 | btc-analysis-report         | BTC EDA and diagnostics notebooks (ADF, Ljung-Box), the frozen-model holdout run and the final report. Imports from `src/` only.                               | 002–005 (008 optional) | Bonus | —        |
@@ -135,6 +135,9 @@ The constitution (`.specify/memory/constitution.md`, v2.0.0) is authoritative. I
   - **Clean series.** Each series keeps the provider close as `close_raw`. One-day spikes that reverse the next day are corrected by default. Pass `price_source="raw"` for a series that is strictly faithful to real time.
   - **Factors.** Factor columns (DXY, VIX, S&P 500, ETH) are lagged one bar by default. They are forward-filled for at most 4 days, and each value is flagged `__filled` or `__unavailable`.
 - **Validation layer.** `src/validation/` provides `walk_forward()` (refits a fresh model per fold; purge rows are history only), `compare_models()` (shared folds, naive baseline always added), `check_walk_forward_leakage()` and `final_evaluation()` (only in `holdout.mode: final_eval`, logged to `data/final_eval_runs.log`). Fold settings live in `configs/validation.yaml`.
+- **App layer.** `src/models/registry.py` is the only way consumers reach models (`REGISTRY`, `build()`, `model_config()`; the naive baseline is registered but not user-selectable).
+  - `src/app/service.py` holds all UI logic and never imports Streamlit: `validate_request()` (offline, before any download), `run_scored()` (both schemes go through `compare_models`; `quick_split` is a one-fold plan from `configs/app.yaml`), `run_forward()` (one unscored h-step forecast past the last date), `run()` and `store_run()` (a result is stored only after the whole run finishes).
+  - `src/app/streamlit_app.py` only renders. Progress and Stop use the `on_fold` callback of `walk_forward`/`compare_models`. The app refuses to run when `holdout.mode` is not `dev`.
 - **Transaction costs (NON-NEGOTIABLE).** Every backtest charges costs, by default 0.1% per side, configured in `configs/`. Results report both gross and net performance.
 - **Calendars differ by asset.** BTC trades 7 days a week. FX trades 5 days a week, and futures follow exchange holidays. Do not hard-code 252 or 365. Derive the annualization factor from the asset class in `configs/assets.yaml`.
 - **Reproducibility.**
@@ -167,6 +170,7 @@ streamlit run src/app/streamlit_app.py
 # Run tests
 pytest                              # offline fast suite (pyproject sets -m 'not network and not slow')
 pytest tests/models                 # one package
+pytest tests/app                    # UI service, report, sweep and AppTest page tests
 pytest tests/models/test_base.py -k leaky   # single test
 pytest -m network                   # live Yahoo Finance smoke tests only
 pytest -m slow                      # full-training model tests (RNN/LSTM accuracy, coverage); no time limit
