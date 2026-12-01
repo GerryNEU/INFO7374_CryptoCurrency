@@ -47,6 +47,6 @@ Re-reading both reproduces the ledger and summary exactly (round-trip test).
    rows `>= t` (target rows `>= t + h`) leaves `position`, `trade`, `gross_return`, `cost`,
    `net_return` and equity at every row `<= t` unchanged. (A decision made at *t* first trades at
    *t + 1*; spec FR-007.) Covered for h ∈ {1, 5, 10} and both fills.
-2. **Costs**: `cost == c · |trade| · (1 + gross_return)`; zero cost ⇒ net == gross.
+2. **Costs**: `cost == c · traded · (1 + gross_return)`; zero cost ⇒ net == gross.
 3. **Annualization**: factor = `settings.annualization[asset.calendar]`.
 4. **Determinism**: identical inputs ⇒ identical outputs.

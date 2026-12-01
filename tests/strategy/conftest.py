@@ -21,7 +21,8 @@ def price_frame(closes: Sequence[float], opens: Sequence[float] | None = None, *
         opens = np.concatenate([[closes[0]], closes[:-1]])
     df = pd.DataFrame({"close": closes, "open_raw": np.asarray(opens, dtype="float64")},
                       index=pd.DatetimeIndex(idx, name="date"))
-    df["log_return"] = np.log(df["close"]).diff()
+    with np.errstate(divide="ignore", invalid="ignore"):
+        df["log_return"] = np.log(df["close"].where(df["close"] > 0)).diff()
     return df
 
 

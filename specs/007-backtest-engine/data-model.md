@@ -35,13 +35,14 @@ Unknown or missing keys raise `ConfigError("backtest.yaml: <key>: <reason>")`, a
 | `forecast` | `y_pred` decided on this row (NaN if none) |
 | `implied_move` | log-return implied move (R2) |
 | `signal` | `s_k` after mode, band and missing policy |
-| `position` | exposure held over this day's return (`P_t` or `E_t`), in `[−1, 1]` |
-| `trade` | signed exposure change traded on this row (`Δ` with sign) |
+| `position` | exposure held over this day's return (`P_t`; for open fill the exposure after the open, `E_t`), in `[−1, 1]` |
+| `trade` | signed net exposure change over the row (exposure after the row's last fill − exposure before its first) |
+| `traded` | absolute exposure traded on the row; equals `|trade|` except on an open-fill day with both an open trade and a forced close exit |
 | `gross_return` | `g_t` |
-| `cost` | `c · |trade| · (1 + g_t)` |
+| `cost` | `c · traded · (1 + g_t)` |
 | `net_return` | `g_t − cost` |
 | `equity_gross`, `equity_net` | cumulative products from 1 |
-| `bh_gross_return`, `bh_net_return`, `bh_equity_gross`, `bh_equity_net` | benchmark |
+| `bh_position`, `bh_gross_return`, `bh_cost`, `bh_net_return`, `bh_equity_gross`, `bh_equity_net` | benchmark |
 | `flag_missing_forecast`, `flag_undefined_return`, `flag_open_fallback` | bool |
 
 Invariants (tested): `net_return == gross_return − cost`; `equity_net == cumprod(1 + net_return)`;
