@@ -1,0 +1,19 @@
+# Asset universe from the course guideline (exactly 10) and default external factors.
+# Schema: specs/001-data-layer-model-interface/contracts/config_schema.md
+assets:
+  - {ticker: BTC-USD,  name: Bitcoin,           asset_class: crypto,    calendar: 7d,      has_volume: true,  aliases: []}
+  - {ticker: GC=F,     name: Gold futures,      asset_class: commodity, calendar: weekday, has_volume: true,  aliases: []}
+  - {ticker: CL=F,     name: Crude oil futures, asset_class: commodity, calendar: weekday, has_volume: true,  aliases: []}
+  - {ticker: EURUSD=X, name: EUR/USD,           asset_class: fx,        calendar: weekday, has_volume: false, aliases: []}
+  - {ticker: GBPUSD=X, name: GBP/USD,           asset_class: fx,        calendar: weekday, has_volume: false, aliases: []}
+  - {ticker: USDJPY=X, name: USD/JPY,           asset_class: fx,        calendar: weekday, has_volume: false, aliases: [JPY=X]}
+  - {ticker: USDCHF=X, name: USD/CHF,           asset_class: fx,        calendar: weekday, has_volume: false, aliases: [CHF=X]}
+  - {ticker: AUDUSD=X, name: AUD/USD,           asset_class: fx,        calendar: weekday, has_volume: false, aliases: []}
+  - {ticker: USDCAD=X, name: USD/CAD,           asset_class: fx,        calendar: weekday, has_volume: false, aliases: [CAD=X]}
+  - {ticker: NZDUSD=X, name: NZD/USD,           asset_class: fx,        calendar: weekday, has_volume: false, aliases: []}
+
+factors:
+  - {key: dxy, ticker: DX-Y.NYB, transform: log_return, lag: 1}
+  - {key: vix, ticker: ^VIX,     transform: level,      lag: 1}
+  - {key: spx, ticker: ^GSPC,    transform: log_return, lag: 1}
+  - {key: eth, ticker: ETH-USD,  transform: log_return, lag: 1}

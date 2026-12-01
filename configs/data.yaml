@@ -1,0 +1,14 @@
+# Data-layer settings. Relative paths resolve against the project root (parent of configs/).
+cache_dir: data/raw
+cleaning:
+  jump_mad_window: 60      # trailing bars used for the robust dispersion (scaled MAD)
+  jump_min_periods: 20     # no jump detection before this many past returns
+  jump_k: 8.0              # jump if |r_t| > jump_k * 1.4826 * MAD
+  reversal_tol: 1.0        # spike-reversal if |ln(P_{t+1}/P_{t-1})| <= reversal_tol * dispersion
+panel:
+  ffill_max_days: 4        # max calendar days a factor value may be carried forward
+  rolling_windows: [20, 60]
+holdout:
+  cutoff: 2026-06-01       # fixed; change only via a recorded amendment (FR-018)
+  mode: dev                # dev | final_eval; the only way to unlock the holdout (FR-019a)
+  access_log: data/holdout_access.log

@@ -65,7 +65,7 @@ The source guideline is `docs/Final Project Guideline_FX_Cryptocurrency.pdf`. If
 ## Directory Structure
 
 ```
-configs/                  # YAML configs: assets.yaml, model hyperparameters, backtest settings
+configs/                  # YAML configs: assets.yaml (assets + factors), data.yaml (cache, cleaning, panel, holdout), experiment.yaml (seed, horizon), later model/backtest configs
 data/
   raw/                    # Cached yfinance downloads (gitignored)
   processed/              # Cleaned / feature datasets (gitignored)
@@ -82,12 +82,32 @@ docs/                     # Course guideline and project write-ups
 
 ## Architecture Conventions
 
-- **Common model interface.** Every model in `src/models/` implements the same interface: `fit(train_series)`, `predict(horizon or test_index)`, and a `target` of either `"price"` or `"log_return"`. The UI, validation code and backtester depend only on this interface.
-- **No look-ahead bias.** Splits are strictly chronological. Scalers and normalizers are fit on training data only. Signals made on day *t* can only trade at *t+1*. Never shuffle time-series data.
+The constitution (`.specify/memory/constitution.md`, v2.0.0) is authoritative. If this file disagrees with it, the constitution wins. The rules below are its working summary.
+
+- **Unified model interface (NON-NEGOTIABLE).** Every model subclasses `BaseForecaster` in `src/models/base.py` and implements `fit(train_df) -> self` and `predict(test_df) -> DataFrame`.
+  - **Output.** `predict` returns a frame indexed by `test_df.index`. It has a required `y_pred` column, optionally `sigma`, `lower` and `upper`, and `attrs = {model, target, horizon}`.
+  - **Target and horizon.** Each model declares `target` as either `"price"` (column `close`) or `"log_return"`. The horizon comes from `configs/experiment.yaml` through `from_config()`.
+  - **Conformance.** Every model must pass `check_conformance`, which includes a perturbation leakage test.
+  - **Consumers.** The UI, validation code and backtester depend only on this interface.
+- **Leakage prevention (NON-NEGOTIABLE).**
+  - Scalers and every other feature transform are fit on the training window only (`src/data/transforms.py`).
+  - Splits are chronological and never shuffled.
+  - Walk-forward folds leave a purge gap of at least the forecast horizon between train and test.
+  - A signal made on day *t* trades at *t+1* at the earliest.
+- **Locked final holdout (NON-NEGOTIABLE).**
+  - Data on or after `holdout.cutoff` (fixed at 2026-06-01 in `configs/data.yaml`) is never fetched, cached or returned while `holdout.mode: dev` is set.
+  - The mode is read from config only. Loader functions have no `mode` argument.
+  - Switching to `final_eval` is a config edit, made only after models are frozen. Every access in that mode is logged to `data/holdout_access.log`.
+- **Data layer.** `src/data/loader.py` provides `load_series()` and `build_panel()`.
+  - **Clean series.** Each series keeps the provider close as `close_raw`. One-day spikes that reverse the next day are corrected by default. Pass `price_source="raw"` for a series that is strictly faithful to real time.
+  - **Factors.** Factor columns (DXY, VIX, S&P 500, ETH) are lagged one bar by default. They are forward-filled for at most 4 days, and each value is flagged `__filled` or `__unavailable`.
+- **Transaction costs (NON-NEGOTIABLE).** Every backtest charges costs, by default 0.1% per side, configured in `configs/`. Results report both gross and net performance.
 - **Calendars differ by asset.** BTC trades 7 days a week. FX trades 5 days a week, and futures follow exchange holidays. Do not hard-code 252 or 365. Derive the annualization factor from the asset class in `configs/assets.yaml`.
-- **Reproducibility.** Seed NumPy and PyTorch (`torch.manual_seed`). Read hyperparameters from `configs/`, not from literals scattered through the code.
+- **Reproducibility.**
+  - Seed everything with `src/seed.py: set_seed()`, using `experiment.yaml → seed`.
+  - Hyperparameters, horizon, purge gap, holdout cutoff, cost rate and asset metadata live in `configs/` YAML, never as literals in code.
 - **Caching.** Cache yfinance downloads under `data/raw/`. Wrap data loading in the Streamlit app with `st.cache_data` so the UI does not re-download on every interaction.
-- Keep notebooks thin. Reusable logic belongs in `src/`.
+- **Notebooks are for exploration and plotting only.** All production logic lives in `.py` modules under `src/`. Notebooks import from `src/` and must not define logic that a result or the app depends on.
 
 ## Technology Stack
 
@@ -104,24 +124,28 @@ docs/                     # Course guideline and project write-ups
 
 ```bash
 # Environment
-python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
+source .venv/bin/activate
+uv pip install -r requirements.txt   # or: pip install -r requirements.txt
 
 # Run the UI
 streamlit run src/app/streamlit_app.py
 
 # Run tests
-pytest                              # full suite
+pytest                              # offline suite (pyproject sets -m 'not network')
 pytest tests/models                 # one package
-pytest tests/models/test_garch.py -k fit   # single test
-pytest -m "not network"             # skip tests that hit Yahoo Finance
+pytest tests/models/test_base.py -k leaky   # single test
+pytest -m network                   # live Yahoo Finance smoke tests only
 pytest --cov=src                    # with coverage (pytest-cov)
 ```
 
 ### Testing conventions
 - Unit tests use **synthetic or fixture data** under `tests/fixtures/`. They must not call the network. Mark any test that hits yfinance with `@pytest.mark.network`.
 - Test models on known processes. For example, simulate a GARCH(1,1) and check that the fitted parameters land near the true values, and run the Kalman filter on a random walk plus noise.
-- Validation and strategy tests must check that **no future data leaks**, i.e. that the signal at *t* uses only data up to *t*.
+- Every module in `src/` has a test module. Any code that splits or windows data by time must have a dedicated **leakage test**, for example:
+  - perturb future rows and assert that past outputs are unchanged;
+  - check that the purge gap is at least the horizon;
+  - check that default loading cannot reach the holdout.
+- Tests never touch the real `data/` directory. `tests/conftest.py` points `INFO7374_CONFIG_DIR` at a temporary config with a temporary cache, and provides a `FakeFetcher`.
 - Keep the RNN and LSTM tests fast: tiny networks, a few epochs, CPU only.
 
 ## Spec Kit
