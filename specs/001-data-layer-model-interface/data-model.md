@@ -26,7 +26,8 @@ Exactly 10 assets (FR-001). Unknown tickers or aliases raise `UnknownAssetError`
 
 Derived target features, configured in `data.yaml`:
 
-- `volume`: computed only if `has_volume` is true; the value is log(1 + Volume).
+- `log_volume`: computed only if `has_volume` is true. The value is log(1 + Volume). The raw
+  `volume` column from the clean series is kept next to it.
 - `vol_{w}`: rolling standard deviation of `log_return` over each `w` in `rolling_windows`
   (default `[20, 60]`). The window is trailing and includes *t*.
 
@@ -85,7 +86,7 @@ The index is the cleaned target dates (FR-013).
 | `corrected` | list[{date, original_close, new_close, rule}] |
 | `jumps` | list[{date, log_return, threshold}] |
 | `filled` | dict[factor_key → list[date]] |
-| `unavailable` | dict[feature → list[date] or "all"] |
+| `unavailable` | dict[feature → list[{date, reason}] or "all"]. `download` → list[{start, end, reason}] for failed fetches |
 
 SC-006 requires that every entry carries both the date and the rule that triggered it.
 

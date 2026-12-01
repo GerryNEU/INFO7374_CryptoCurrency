@@ -1,0 +1,13 @@
+[project]
+name = "info7374-fx-crypto-forecasting"
+version = "0.1.0"
+description = "INFO7374 final project: GARCH / Kalman / RNN / LSTM forecasting and backtesting for BTC, FX and commodities"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-m 'not network'"
+markers = [
+    "network: tests that download live data from Yahoo Finance (deselected by default)",
+]

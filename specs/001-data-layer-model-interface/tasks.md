@@ -34,19 +34,19 @@ numbering. Phases run in priority order:
 
 **Purpose**: create the package skeleton, dependencies and test configuration.
 
-- [ ] T001 Create the package skeleton:
+- [X] T001 Create the package skeleton:
   - empty `src/__init__.py`, `src/data/__init__.py` and `src/models/__init__.py`
   - empty `tests/__init__.py`, `tests/data/__init__.py` and `tests/models/__init__.py`
   - the `tests/fixtures/` directory
-- [ ] T002 [P] Create `requirements.txt` with pandas, numpy, yfinance (>=0.2.54), pyarrow, PyYAML
+- [X] T002 [P] Create `requirements.txt` with pandas, numpy, yfinance (>=0.2.54), pyarrow, PyYAML
   and pytest, as listed in research.md R2 and R10.
-- [ ] T003 [P] Create `pyproject.toml`:
+- [X] T003 [P] Create `pyproject.toml`:
   - project metadata;
   - `[tool.pytest.ini_options]` with `pythonpath=["."]`, a `network` marker, and
     `addopts="-m 'not network'"`, as in research.md R10.
-- [ ] T004 [P] Check that `.gitignore` covers `data/` (raw cache and `holdout_access.log`), and
+- [X] T004 [P] Check that `.gitignore` covers `data/` (raw cache and `holdout_access.log`), and
   add `.pytest_cache/` if it is missing, in `.gitignore`.
-- [ ] T005 [P] Update `CLAUDE.md` before any code is written, so implementation follows constitution v2.0.0 (constitution governance):
+- [X] T005 [P] Update `CLAUDE.md` before any code is written, so implementation follows constitution v2.0.0 (constitution governance):
   - the model interface becomes `fit(train_df)` / `predict(test_df)`;
   - add the purge gap, holdout lock, transaction-cost and notebook rules to match constitution
     v2.0.0;
@@ -65,19 +65,19 @@ Constitution II forbids any development code path from reaching holdout data, ev
 
 ### Config files
 
-- [ ] T006 [P] Create `configs/assets.yaml` with the 10 assets and 4 factors exactly as in
+- [X] T006 [P] Create `configs/assets.yaml` with the 10 assets and 4 factors exactly as in
   contracts/config_schema.md. The fields are:
   - `Asset.ticker`, `Asset.name`, `Asset.asset_class`, `Asset.calendar`, `Asset.has_volume`
     and `Asset.aliases` (data-model.md);
   - `Factor.key`, `Factor.ticker`, `Factor.transform` and `Factor.lag` (data-model.md).
-- [ ] T007 [P] Create `configs/data.yaml` and `configs/experiment.yaml` exactly as in
+- [X] T007 [P] Create `configs/data.yaml` and `configs/experiment.yaml` exactly as in
   contracts/config_schema.md. They must include `holdout.cutoff: 2026-06-01` and
   `holdout.mode: dev`, which are `Holdout Policy.cutoff` and `Holdout Policy.mode` in
   data-model.md.
 
 ### Tests first
 
-- [ ] T008 [P] Write `tests/test_config.py`. It must cover the following:
+- [X] T008 [P] Write `tests/test_config.py`. It must cover the following:
   - the valid configs load;
   - each validation rule in contracts/config_schema.md raises `ConfigError` naming the file and
     key. The rules are:
@@ -87,10 +87,10 @@ Constitution II forbids any development code path from reaching holdout data, ev
     - a bad `holdout.mode`;
     - a non-date `cutoff`.
   - `load_config(config_dir=...)` reads from a temporary directory.
-- [ ] T009 [P] Write `tests/test_seed.py`. It checks that calling `set_seed(42)` twice gives
+- [X] T009 [P] Write `tests/test_seed.py`. It checks that calling `set_seed(42)` twice gives
   identical draws from `random` and `numpy`, and that the call does not fail when torch is
   absent.
-- [ ] T010 [P] Write `tests/data/test_assets.py`. It must cover the following:
+- [X] T010 [P] Write `tests/data/test_assets.py`. It must cover the following:
   - `list_assets()` returns the 10 assets;
   - `resolve_asset("JPY=X")` returns `USDJPY=X`;
   - an unknown ticker raises `UnknownAssetError`;
@@ -98,7 +98,7 @@ Constitution II forbids any development code path from reaching holdout data, ev
 
   The cited fields are `Asset.aliases`, `Asset.has_volume` and `Asset.calendar` in
   data-model.md.
-- [ ] T011 [P] Write `tests/data/test_holdout.py` for the truncation core. In `dev` mode it must
+- [X] T011 [P] Write `tests/data/test_holdout.py` for the truncation core. In `dev` mode it must
   check that:
   - a range that crosses the cutoff is truncated to `date < cutoff`, and
     `truncated_by_holdout` is True;
@@ -108,7 +108,7 @@ Constitution II forbids any development code path from reaching holdout data, ev
 
   The cited field is `Holdout Policy.cutoff` in data-model.md.
 
-- [ ] T012 [P] Write `tests/data/test_fetch.py`, offline: monkeypatch `yfinance.download`. It must
+- [X] T012 [P] Write `tests/data/test_fetch.py`, offline: monkeypatch `yfinance.download`. It must
   check that `YFinanceFetcher`:
   - passes `end + 1 day`, `auto_adjust=False` and `multi_level_index=False`;
   - renames the columns to the `Raw Price Record` columns (data-model.md);
@@ -118,19 +118,19 @@ Constitution II forbids any development code path from reaching holdout data, ev
     exception.
 
   This covers Constitution VII for `src/data/fetch.py`.
-- [ ] T013 [P] Write `tests/data/test_errors.py`. It checks that every error in
+- [X] T013 [P] Write `tests/data/test_errors.py`. It checks that every error in
   contracts/data_api.md exists, subclasses a common `DataLayerError` (or `ValueError` for
   `ConfigError`), and carries the message passed to it.
 
 ### Implementation
 
-- [ ] T014 [P] Implement `src/data/errors.py`:
+- [X] T014 [P] Implement `src/data/errors.py`:
   - a base class `DataLayerError(Exception)`;
   - `UnknownAssetError`, `InvalidDateRangeError`, `HoldoutViolationError`,
     `DataUnavailableError` and `NotFittedError`, all subclassing `DataLayerError`;
   - `ConfigError`, subclassing `ValueError`;
   - each with the conditions from contracts/data_api.md.
-- [ ] T015 Implement `src/config.py`:
+- [X] T015 Implement `src/config.py`:
   - frozen dataclasses `AssetCfg`, `FactorCfg`, `CleaningCfg`, `PanelCfg`, `HoldoutCfg`,
     `DataCfg`, `ExperimentCfg` and `Config`;
   - `load_config(config_dir="configs") -> Config`;
@@ -138,11 +138,11 @@ Constitution II forbids any development code path from reaching holdout data, ev
 
   The enum fields are validated against data-model.md: `Asset.asset_class`, `Asset.calendar`,
   `Factor.transform` and `Holdout Policy.mode`.
-- [ ] T016 [P] Implement `src/seed.py: set_seed(seed: int)`. It seeds `random` and `numpy`, and
+- [X] T016 [P] Implement `src/seed.py: set_seed(seed: int)`. It seeds `random` and `numpy`, and
   `torch` only if it can be imported (research.md R10).
-- [ ] T017 Implement `src/data/assets.py`: `list_assets()` and `resolve_asset()`, backed by
+- [X] T017 Implement `src/data/assets.py`: `list_assets()` and `resolve_asset()`, backed by
   `load_config()`. Alias uniqueness follows `Asset.aliases` in data-model.md.
-- [ ] T018 [P] Implement `src/data/fetch.py`:
+- [X] T018 [P] Implement `src/data/fetch.py`:
   - a `Fetcher` Protocol with an inclusive `end`;
   - `YFinanceFetcher` that calls `yf.download` with `interval="1d"`, `auto_adjust=False`,
     `actions=False`, `progress=False`, `multi_level_index=False` and `end+1 day`;
@@ -152,7 +152,7 @@ Constitution II forbids any development code path from reaching holdout data, ev
 
   This follows research.md R1. The column names are `Raw Price Record` columns in
   data-model.md.
-- [ ] T019 Implement `src/data/holdout.py`:
+- [X] T019 Implement `src/data/holdout.py`:
   - a `HoldoutPolicy` built from `HoldoutCfg`, with `apply(df, ticker, start, end) ->
     (df, truncated: bool)`;
   - the mode is read from config only, with no override argument.
@@ -160,12 +160,12 @@ Constitution II forbids any development code path from reaching holdout data, ev
 
   This follows research.md R7. The cited fields are `Holdout Policy.cutoff` and
   `Holdout Policy.mode` in data-model.md. The `final_eval` access log is added in US5.
-- [ ] T020 Write `tests/conftest.py` with these fixtures:
+- [X] T020 Write `tests/conftest.py` with these fixtures:
   - `FakeFetcher`: records its calls and serves frames from `tests/fixtures/*.csv`;
   - `tmp_config_dir`: copies `configs/` into a temporary directory and allows overrides such as
     `holdout.mode` and `cache_dir`;
   - `synthetic_ohlcv(n, calendar, seed)`: a builder for random OHLCV frames.
-- [ ] T021 [P] Create the CSV fixtures in `tests/fixtures/`:
+- [X] T021 [P] Create the CSV fixtures in `tests/fixtures/`:
   - `btc_7d.csv`: about 120 days of calendar-day data, including one spike that reverses the
     next day and one large move that does not reverse;
   - `eurusd_weekday.csv`: weekdays only, with zero volume;
@@ -191,7 +191,7 @@ rule.
 
 ### Tests for User Story 1 ⚠️ (write first, must fail)
 
-- [ ] T022 [P] [US1] Write `tests/data/test_cleaning.py`. It must cover the following:
+- [X] T022 [P] [US1] Write `tests/data/test_cleaning.py`. It must cover the following:
   - **Missing close.** It is dropped with reason `missing_close` and never forward-filled
     (FR-007).
   - **`close <= 0`.** The price row is kept; `log_return` is NaN on that row and the next, with
@@ -209,7 +209,7 @@ rule.
 
   The cited fields are `Clean Series.close`, `Clean Series.flag_jump`,
   `Clean Series.flag_corrected` and `Data Quality Report.corrected` in data-model.md.
-- [ ] T023 [P] [US1] Write `tests/data/test_loader_series.py`. It must cover the following:
+- [X] T023 [P] [US1] Write `tests/data/test_loader_series.py`. It must cover the following:
   - `load_series` with `FakeFetcher` returns columns `close`, `close_raw`, `log_return`,
     `flag_jump`, `flag_corrected`, plus `volume` only when the asset has volume;
   - `close_raw` equals the provider value;
@@ -224,13 +224,13 @@ rule.
 
 ### Implementation for User Story 1
 
-- [ ] T024 [US1] Implement `QualityReport` as a dataclass in `src/data/cleaning.py`. It holds
+- [X] T024 [US1] Implement `QualityReport` as a dataclass in `src/data/cleaning.py`. It holds
   every field of `Data Quality Report` in data-model.md:
   - `ticker`, `requested_start`, `requested_end`, `actual_start`, `actual_end`, `n_rows`;
   - `truncated_by_holdout`, `dropped`, `corrected`, `jumps`, `filled`, `unavailable`.
 
   Every list entry carries a date and a rule or reason (SC-006).
-- [ ] T025 [US1] Implement `clean_series(raw_df, cfg: CleaningCfg, price_source) ->
+- [X] T025 [US1] Implement `clean_series(raw_df, cfg: CleaningCfg, price_source) ->
   (DataFrame, QualityReport)` in `src/data/cleaning.py`. Follow research.md R5 and R6:
   - sort the rows and remove duplicate dates;
   - drop missing closes;
@@ -242,7 +242,7 @@ rule.
 
   This produces `Clean Series.close`, `close_raw`, `log_return`, `flag_jump` and
   `flag_corrected` (data-model.md).
-- [ ] T026 [US1] Implement `load_series` in `src/data/loader.py`. Follow contracts/data_api.md,
+- [X] T026 [US1] Implement `load_series` in `src/data/loader.py`. Follow contracts/data_api.md,
   with no cache yet. The function:
   - resolves the asset;
   - validates the dates;
@@ -277,7 +277,7 @@ download.
 
 ### Tests for User Story 2 ⚠️
 
-- [ ] T027 [P] [US2] Write `tests/data/test_cache.py`. It must cover the following:
+- [X] T027 [P] [US2] Write `tests/data/test_cache.py`. It must cover the following:
   - the slug mapping (e.g. `EURUSD=X` becomes `EURUSD_X`, `^GSPC` becomes `GSPC`);
   - the Parquet file and the `.meta.json` file are written together, and the meta holds
     `ticker`, `covered_start`, `covered_end`, `fetched_at` and `yfinance_version`;
@@ -288,7 +288,7 @@ download.
   - rows dated on or after today (UTC) are never written.
 
   The cited fields are the `Raw Price Record` meta fields and invariants in data-model.md.
-- [ ] T028 [P] [US2] Write `tests/data/test_loader_cache.py`. It checks the loader's call
+- [X] T028 [P] [US2] Write `tests/data/test_loader_cache.py`. It checks the loader's call
   counts on `FakeFetcher`:
   - a repeat call makes 0 fetches;
   - a sub-range request makes 0 fetches;
@@ -303,7 +303,7 @@ download.
 
 ### Implementation for User Story 2
 
-- [ ] T029 [US2] Implement `src/data/_cache.py`. Follow research.md R2. Its implementation covers
+- [X] T029 [US2] Implement `src/data/_cache.py`. Follow research.md R2. Its implementation covers
   these fields of `Raw Price Record` in data-model.md: the columns, the meta fields
   (`Raw Price Record.covered_start`, `.covered_end`, `.fetched_at`, `.yfinance_version`) and
   the no-today-row invariant. It provides:
@@ -315,7 +315,7 @@ download.
     clamped by `HoldoutPolicy.fetch_end`, `covered_end` is the clamped date, not the user's
     requested end. That way, switching to `final_eval` later fetches the holdout tail;
   - `invalidate(ticker)`.
-- [ ] T030 [US2] Integrate the cache into `load_series` in `src/data/loader.py`:
+- [X] T030 [US2] Integrate the cache into `load_series` in `src/data/loader.py`:
   - read the cache;
   - clamp the fetch end with `HoldoutPolicy.fetch_end`, and pass the clamped end to
     `merge_and_write` as the coverage end;
@@ -341,7 +341,7 @@ the perturbation check.
 
 ### Tests for User Story 4 ⚠️
 
-- [ ] T031 [P] [US4] Write `tests/models/test_base.py`. It must check that:
+- [X] T031 [P] [US4] Write `tests/models/test_base.py`. It must check that:
   - `BaseForecaster` cannot be instantiated directly;
   - an invalid `target` or a `horizon < 1` raises `ValueError`;
   - `from_config(target, exp_cfg)` sets `horizon` from `ExperimentCfg.horizon` (FR-024);
@@ -355,7 +355,7 @@ the perturbation check.
 
   The cited fields are the `Forecast Table` index, `y_pred`, `sigma`/`lower`/`upper` and
   `attrs` in data-model.md.
-- [ ] T032 [P] [US4] Write `tests/models/test_naive.py`. It checks that:
+- [X] T032 [P] [US4] Write `tests/models/test_naive.py`. It checks that:
   - `NaiveForecaster` passes `check_conformance` with `target` in {"price", "log_return"} and
     `horizon` in {1, 3};
   - `y_pred[t]` equals the target value at position `i − horizon`, falling back to the last
@@ -363,7 +363,7 @@ the perturbation check.
 
 ### Implementation for User Story 4
 
-- [ ] T033 [US4] Implement `src/models/base.py`:
+- [X] T033 [US4] Implement `src/models/base.py`:
   - `Target`, `TARGET_COLUMN` and `OPTIONAL_COLUMNS`;
   - abstract `BaseForecaster(target, horizon, **hyperparams)` with `fit`, `predict` and
     `is_fitted`;
@@ -372,11 +372,11 @@ the perturbation check.
   - a `from_config(target, exp_cfg=None, **hyperparams)` classmethod that reads the horizon from
     `ExperimentCfg` (FR-024; contracts/forecaster.md);
   - re-export `NotFittedError` from `src/data/errors.py`.
-- [ ] T034 [US4] Implement `check_conformance(model, train_df, test_df, *, n_probe=5)` in
+- [X] T034 [US4] Implement `check_conformance(model, train_df, test_df, *, n_probe=5)` in
   `src/models/base.py`. It enforces checks 1–4 of contracts/forecaster.md. The perturbation step
   replaces every `test_df` row at position `i − horizon + 1` or later with random noise (seeded
   with `ExperimentCfg.seed` through `set_seed`) and compares `y_pred.iloc[i]` within a tolerance of 1e-12.
-- [ ] T035 [US4] Implement `NaiveForecaster` in `src/models/naive.py`. It uses the
+- [X] T035 [US4] Implement `NaiveForecaster` in `src/models/naive.py`. It uses the
   information-set rule from contracts/forecaster.md.
 
 **Checkpoint**: the model contract is frozen. The GARCH, Kalman, RNN and LSTM features can now be
@@ -399,7 +399,7 @@ specified against it in parallel.
 
 ### Tests for User Story 5 ⚠️
 
-- [ ] T036 [P] [US5] Extend `tests/data/test_holdout.py`. It must check that:
+- [X] T036 [P] [US5] Extend `tests/data/test_holdout.py`. It must check that:
   - `final_eval` through `tmp_config_dir` returns rows on or after the cutoff;
   - each access appends `{ts, ticker, start, end}` to `access_log`;
   - `load_series` has **no** `mode` parameter (the test inspects its signature, as FR-019a
@@ -408,7 +408,7 @@ specified against it in parallel.
   The `build_panel` checks for the same rules are in T041.
 
   The cited fields are `Holdout Policy.mode` and `Holdout Policy.access_log` in data-model.md.
-- [ ] T037 [P] [US5] Write `tests/data/test_transforms.py`. It must check that:
+- [X] T037 [P] [US5] Write `tests/data/test_transforms.py`. It must check that:
   - `transform` before `fit` raises `NotFittedError`;
   - `fit` on the training data, then `transform` on the test data, gives the z-score computed
     with the training mean and std;
@@ -417,14 +417,14 @@ specified against it in parallel.
 
 ### Implementation for User Story 5
 
-- [ ] T038 [US5] Extend `src/data/holdout.py` with `final_eval` handling:
+- [X] T038 [US5] Extend `src/data/holdout.py` with `final_eval` handling:
   - append a JSON-lines entry to `HoldoutCfg.access_log`, creating the parent directory if
     needed;
   - make sure `load_series` sets `QualityReport.truncated_by_holdout`.
 
   The cited fields are `Holdout Policy.access_log` and
   `Data Quality Report.truncated_by_holdout` in data-model.md.
-- [ ] T039 [P] [US5] Implement `src/data/transforms.py`. Follow research.md R8:
+- [X] T039 [P] [US5] Implement `src/data/transforms.py`. Follow research.md R8:
   - a `FittedTransform` Protocol;
   - `StandardScaler` with `params_ = {"mean", "std"}`, guarding against `std == 0`;
   - raise `NotFittedError` when `transform` is called before `fit`.
@@ -450,7 +450,7 @@ features.
 
 ### Tests for User Story 3 ⚠️
 
-- [ ] T040 [P] [US3] Write `tests/data/test_factors.py`. It must cover the following:
+- [X] T040 [P] [US3] Write `tests/data/test_factors.py`. It must cover the following:
   - the `log_return` and `level` transforms are computed on the factor's own calendar;
   - the lagged backward as-of join, including the BTC Sat/Sun/Mon → Friday case from US3 #1;
   - `__filled` and `__unavailable` flags, with the `ffill_max_days=4` limit;
@@ -464,7 +464,7 @@ features.
 
   The cited fields are `Feature Panel.{k}`, `Feature Panel.{k}__filled`,
   `Feature Panel.{k}__unavailable`, `Factor.lag` and `Factor.transform` in data-model.md.
-- [ ] T041 [P] [US3] Write `tests/data/test_loader_panel.py`. It must check that:
+- [X] T041 [P] [US3] Write `tests/data/test_loader_panel.py`. It must check that:
   - the `build_panel` index equals the clean target's dates (FR-013);
   - the EURUSD panel has no weekend rows;
   - the `factors=[...]` subset works;
@@ -478,7 +478,7 @@ features.
 
 ### Implementation for User Story 3
 
-- [ ] T042 [US3] Implement `src/data/factors.py`. Follow research.md R4:
+- [X] T042 [US3] Implement `src/data/factors.py`. Follow research.md R4:
   - `factor_series(raw_df, transform)`;
   - `attach_factor(target_index, factor_series, lag, ffill_max_days) -> (values, filled,
     unavailable)`, using `pd.merge_asof(direction="backward")` against the reference dates;
@@ -487,7 +487,7 @@ features.
 
   This produces the `Feature Panel` columns and the derived `volume` and `vol_{w}` columns
   (data-model.md).
-- [ ] T043 [US3] Implement `build_panel` in `src/data/loader.py`, following
+- [X] T043 [US3] Implement `build_panel` in `src/data/loader.py`, following
   contracts/data_api.md:
   - load the target with `load_series`;
   - load each configured factor through the same cache and holdout path, without the target
@@ -503,11 +503,11 @@ features.
 
 ## Phase 8: Polish & Cross-Cutting Concerns
 
-- [ ] T044 [P] Write `tests/data/test_live_download.py`, marked `@pytest.mark.network`. It loads
+- [X] T044 [P] Write `tests/data/test_live_download.py`, marked `@pytest.mark.network`. It loads
   all 10 assets for 2023-01-01..2023-12-31 with `YFinanceFetcher` and a temporary cache, then
   checks that the frames are non-empty and that the Parquet and meta files exist (quickstart.md
   §2).
-- [ ] T045 Run the full offline suite `pytest`, then `pytest -m network
+- [X] T045 Run the full offline suite `pytest`, then `pytest -m network
   tests/data/test_live_download.py`, then the manual check in quickstart.md §3. Record any
   deviations in `specs/001-data-layer-model-interface/quickstart.md`.
 
