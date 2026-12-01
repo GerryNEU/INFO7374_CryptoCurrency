@@ -142,13 +142,13 @@ the day before the cutoff.
 
 ### Tests for User Story 3 (write first, see them fail)
 
-- [ ] T036 [P] [US3] Add `data_quality` tests to `tests/app/test_report.py`: for a `FakeFetcher` frame with an injected one-day reversing spike (as in `tests/data/test_cleaning.py`), the JSON `data_quality` lists `n_rows`, each corrected spike with date and rule, dropped rows and `truncated_by_holdout`; for an end date after the cutoff, `truncated_by_holdout` is true and `actual_end` is the last trading day before the cutoff.
-- [ ] T037 [P] [US3] Add AppTest checks to `tests/app/test_streamlit_app.py`: with an end date after the cutoff the page shows the "data were cut at <cutoff − 1 day>" notice and the actual last date; the data-quality expander lists the corrected spike; the notes section lists a forced model warning.
+- [X] T036 [P] [US3] Add `data_quality` tests to `tests/app/test_report.py`: for a `FakeFetcher` frame with an injected one-day reversing spike (as in `tests/data/test_cleaning.py`), the JSON `data_quality` lists `n_rows`, each corrected spike with date and rule, dropped rows and `truncated_by_holdout`; for an end date after the cutoff, `truncated_by_holdout` is true and `actual_end` is the last trading day before the cutoff.
+- [X] T037 [P] [US3] Add AppTest checks to `tests/app/test_streamlit_app.py`: with an end date after the cutoff the page shows the "data were cut at <cutoff − 1 day>" notice and the actual last date; the data-quality expander lists the corrected spike; the notes section lists a forced model warning.
 
 ### Implementation for User Story 3
 
-- [ ] T038 [US3] Add a `data_quality(quality)` helper to `src/app/report.py` (rows used, corrected, dropped, jumps, truncation, actual range) and include it in `report_json`. Makes T036 pass.
-- [ ] T039 [US3] Add the data-quality expander, the holdout-truncation `st.info` notice and the notes list to `src/app/streamlit_app.py` (contracts/ui.md items 7–8, FR-022). Makes T037 pass.
+- [X] T038 [US3] Add a `data_quality(quality)` helper to `src/app/report.py` (rows used, corrected, dropped, jumps, truncation, actual range) and include it in `report_json`. Makes T036 pass.
+- [X] T039 [US3] Add the data-quality expander, the holdout-truncation `st.info` notice and the notes list to `src/app/streamlit_app.py` (contracts/ui.md items 7–8, FR-022). Makes T037 pass.
 
 **Checkpoint**: all three user stories work independently.
 

@@ -39,7 +39,7 @@ streamlit run src/app/streamlit_app.py
 | 5 | Choose LSTM, Walk-forward | Before Run: "≈ 49 folds × 2 models" and a duration warning. Run, then press Stop mid-way → "Run stopped — no results were saved"; the previous result is still shown (FR-015b). |
 | 6 | LSTM, Quick (single split) → Run | Finishes in well under a minute; report says `quick_split`, 1 fold. |
 | 7 | EUR/USD, h = 5 → Run | Forward forecast date is 5 business days after the last date, with the holiday note. |
-| 8 | End date after 2026-06-01 → Run | Notice that the data were cut at 2026-05-31; no later date anywhere on the page (SC-006). |
+| 8 | End date after 2026-06-01 → Run | Notice that the data were cut at 2026-05-31; no actual value dated 2026-06-01 or later anywhere on the page. The only later date is the forward forecast's target date (SC-006). |
 | 9 | Start date after 2026-06-01 | Run disabled; message about the locked holdout; no download. |
 | 10 | Start after end | Run disabled; message under the date inputs. |
 | 11 | Download both files | CSV with a `kind=forward` row; JSON with `report`, `metrics`, `data_quality`, `notes`. |

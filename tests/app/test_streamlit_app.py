@@ -154,3 +154,41 @@ def test_report_expander_downloads_and_ratio_columns(fetcher):
     cols = at.dataframe[0].value.columns
     assert "RMSE / naive" in cols and "MAE / naive" in cols
     assert list(at.dataframe[0].value.index) == ["Kalman Filter", "Naive (baseline)"]
+
+
+# ----------------------------------------------------------------------------- US3 data quality
+
+def test_truncation_notice_quality_panel_and_notes(monkeypatch):
+    import warnings
+
+    import pandas as pd
+
+    from src.models.kalman import KalmanConvergenceWarning
+
+    base = FakeFetcher(use_fixtures=False)._frame("BTC-USD").copy()
+    c = base.columns.get_loc("close")
+    i = base.index.get_loc(pd.Timestamp("2025-03-10"))
+    base.iloc[i, c] *= 3.0
+    base.iloc[i + 1, c] = base.iloc[i - 1, c]
+    f = FakeFetcher(frames={"BTC-USD": base}, use_fixtures=False)
+    monkeypatch.setattr(service, "get_fetcher", lambda: f)
+    monkeypatch.setattr(service, "MODEL_OVERRIDES", TINY)
+    original = KalmanForecaster.fit
+
+    def warn_then_fit(self, train_df):
+        warnings.warn("Kalman MLE did not converge (test)", KalmanConvergenceWarning)
+        return original(self, train_df)
+    monkeypatch.setattr(KalmanForecaster, "fit", warn_then_fit)
+    st.cache_data.clear()
+    try:
+        at = _run(_page(**SHORT, end=date(2026, 8, 31)))
+    finally:
+        st.cache_data.clear()
+    assert any("cut at 2026-05-31" in i.value for i in at.info)
+    assert "Data quality" in [e.label for e in at.expander]
+    corrected = [d.value for d in at.dataframe if "rule" in d.value.columns]
+    assert corrected and "spike_reversal" in set(corrected[0]["rule"])
+    assert any("did not converge" in m.value for m in at.markdown)
+    # SC-006: data stop before the cutoff; only the unscored forward target date may lie after it
+    assert any("to 2026-05-31" in c.value for c in at.caption)
+    assert any(m.value.startswith("2026-06-01 (h = 1 after 2026-05-31)") for m in at.markdown)

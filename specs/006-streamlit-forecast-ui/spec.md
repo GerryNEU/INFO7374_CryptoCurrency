@@ -242,8 +242,9 @@ the data panel lists the corrected date and reason.
 - **SC-004**: Two runs with identical selections give identical forecasts and metrics.
 - **SC-005**: Every displayed result has a report block with all fields in FR-020; a reviewer can
   reproduce the run from that block alone.
-- **SC-006**: No run in development mode ever displays or uses a date on or after the holdout
-  cutoff.
+- **SC-006**: No run in development mode ever displays or uses data (prices, returns or actual
+  values) dated on or after the holdout cutoff. The only such date that may appear is the target
+  date of the unscored forward forecast (FR-013), which has no actual value.
 
 ## Assumptions
 
