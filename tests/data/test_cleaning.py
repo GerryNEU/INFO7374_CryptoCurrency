@@ -27,7 +27,8 @@ def btc():
 
 def test_output_columns_and_log_returns(btc, ccfg):
     df, rep = clean_series(btc, ccfg, ticker="BTC-USD")
-    assert list(df.columns) == ["close", "close_raw", "log_return", "volume", "flag_jump", "flag_corrected"]
+    assert list(df.columns) == ["close", "close_raw", "open_raw", "log_return", "volume", "flag_jump",
+                                "flag_corrected"]
     expected = np.log(df["close"]).diff()
     pd.testing.assert_series_equal(df["log_return"], expected, check_names=False)
     assert np.isnan(df["log_return"].iloc[0])
