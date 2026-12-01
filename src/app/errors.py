@@ -13,7 +13,7 @@ from src.validation.errors import FoldConfigError, WalkForwardError
 
 log = logging.getLogger(__name__)
 
-STEPS: tuple[str, ...] = ("input", "data", "fit", "forecast", "config")
+STEPS: tuple[str, ...] = ("input", "data", "fit", "forecast", "config", "backtest")
 
 
 class UserFacingError(Exception):

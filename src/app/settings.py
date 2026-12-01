@@ -18,8 +18,9 @@ from src.data.errors import ConfigError
 CONFIG_FILE = "app.yaml"
 SCHEMES: tuple[str, ...] = ("walk_forward", "quick_split")
 _KEYS = ("default_asset", "default_years", "allowed_horizons", "default_scheme", "quick_split",
-         "slow_models")
+         "slow_models", "backtest_ui")
 _QUICK_KEYS = ("test_fraction", "min_test_rows", "min_train_rows")
+_BACKTEST_UI_KEYS = ("max_cost_per_side", "cost_step", "max_dead_band", "dead_band_step")
 
 
 @dataclass(frozen=True)
@@ -27,6 +28,16 @@ class QuickSplitSettings:
     test_fraction: float
     min_test_rows: int
     min_train_rows: int
+
+
+@dataclass(frozen=True)
+class BacktestUiSettings:
+    """Bounds and steps of the editable trading-rule settings (spec 008, data-model.md)."""
+
+    max_cost_per_side: float
+    cost_step: float
+    max_dead_band: float
+    dead_band_step: float
 
 
 @dataclass(frozen=True)
@@ -39,6 +50,7 @@ class AppSettings:
     default_scheme: str
     quick_split: QuickSplitSettings
     slow_models: tuple[str, ...]
+    backtest_ui: BacktestUiSettings
 
 
 def _fail(key: str, reason: str) -> ConfigError:
@@ -49,6 +61,30 @@ def _int(key: str, value: Any, minimum: int) -> int:
     if isinstance(value, bool) or not isinstance(value, int) or value < minimum:
         raise _fail(key, f"must be an integer >= {minimum}, got {value!r}")
     return value
+
+
+def _positive(key: str, value: Any) -> float:
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or value <= 0:
+        raise _fail(key, f"must be a number > 0, got {value!r}")
+    return float(value)
+
+
+def _backtest_ui(content: Any, root: Path) -> BacktestUiSettings:
+    from src.strategy.settings import load_backtest_settings
+
+    b = _mapping(content, _BACKTEST_UI_KEYS, "backtest_ui.")
+    vals = {k: _positive(f"backtest_ui.{k}", b[k]) for k in _BACKTEST_UI_KEYS}
+    for step, top in (("cost_step", "max_cost_per_side"), ("dead_band_step", "max_dead_band")):
+        if vals[step] > vals[top]:
+            raise _fail(f"backtest_ui.{step}", f"must be <= {top} ({vals[top]:g}), got {vals[step]:g}")
+    defaults = load_backtest_settings(root)
+    if defaults.cost_per_side > vals["max_cost_per_side"]:
+        raise _fail("backtest_ui.max_cost_per_side", f"must be >= the backtest.yaml cost_per_side "
+                    f"default ({defaults.cost_per_side:g})")
+    if defaults.dead_band > vals["max_dead_band"]:
+        raise _fail("backtest_ui.max_dead_band", f"must be >= the backtest.yaml dead_band default "
+                    f"({defaults.dead_band:g})")
+    return BacktestUiSettings(**vals)
 
 
 def _mapping(content: Any, keys: tuple[str, ...], prefix: str = "") -> dict[str, Any]:
@@ -118,7 +154,8 @@ def load_app_settings(config_dir: str | Path | None = None) -> AppSettings:
     return AppSettings(default_asset=asset, default_years=years, allowed_horizons=horizons,
                        default_scheme=scheme,
                        quick_split=QuickSplitSettings(float(frac), min_test, min_train),
-                       slow_models=tuple(slow))
+                       slow_models=tuple(slow),
+                       backtest_ui=_backtest_ui(raw["backtest_ui"], root))
 
 
 def _years_before(d: date, years: int) -> date:

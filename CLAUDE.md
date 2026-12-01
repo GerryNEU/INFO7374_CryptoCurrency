@@ -87,7 +87,7 @@ Each feature maps to one `/speckit-specify` → `/speckit-plan` → `/speckit-ta
 | 005 | rnn-lstm-forecasters        | Shared sequence windowing, a scaler fit on the training window only, and a PyTorch trainer. RNN and LSTM with linear output and MSE loss. 2–3 layers, ~16 units. Chronological early stopping. Price target = return then rebuild, checked against the naive baseline. Multi-step h ∈ {1,5,10}. | 001                   | Must  | Merged   |
 | 006 | streamlit-forecast-ui       | User picks asset, dates, model and target. Shows the forecast chart, metrics and report metadata. Builds the model registry. Adds `CNY=X` to `assets.yaml`.     | 001, 002, ≥1 model    | Must  | Done     |
 | 007 | backtest-engine             | Turns forecasts into signals traded at t+1. Charges 0.1% per side. Reports gross and net stats. Annualization comes from the asset class.                       | 001, 002              | Bonus | Done     |
-| 008 | ui-backtest-comparison      | Adds a backtest tab (equity curve, gross vs net) and a multi-model leaderboard to the UI.                                                                      | 006, 007              | Bonus | —        |
+| 008 | ui-backtest-comparison      | Adds a backtest tab (equity curve, gross vs net) and a multi-model leaderboard to the UI.                                                                      | 006, 007              | Bonus | Done     |
 | 009 | btc-analysis-report         | BTC EDA and diagnostics notebooks (ADF, Ljung-Box), the frozen-model holdout run and the final report. Imports from `src/` only.                               | 002–005 (008 optional) | Bonus | —        |
 | 010 | direction-classifier        | Softmax three-class (down / flat / up) classifier, an extension of the RNN/LSTM in 005. A source of trading signals.                                            | 002, 005              | Bonus | —        |
 
@@ -98,7 +98,7 @@ Each feature maps to one `/speckit-specify` → `/speckit-plan` → `/speckit-ta
 ## Directory Structure
 
 ```
-configs/                  # YAML configs: assets.yaml (assets + factors), data.yaml (cache, cleaning, panel, holdout), experiment.yaml (seed, horizon), validation.yaml (walk-forward folds, purge gap, final-eval log), app.yaml (UI), backtest.yaml (costs, signal, fill, annualization), models/
+configs/                  # YAML configs: assets.yaml (assets + factors), data.yaml (cache, cleaning, panel, holdout), experiment.yaml (seed, horizon), validation.yaml (walk-forward folds, purge gap, final-eval log), app.yaml (UI, backtest_ui bounds), backtest.yaml (costs, signal, fill, annualization), models/
 data/
   raw/                    # Cached yfinance downloads (gitignored)
   processed/              # Cleaned / feature datasets (gitignored)
@@ -134,10 +134,17 @@ The constitution (`.specify/memory/constitution.md`, v2.0.0) is authoritative. I
 - **Data layer.** `src/data/loader.py` provides `load_series()` and `build_panel()`.
   - **Clean series.** Each series keeps the provider close as `close_raw` and the provider open, uncleaned, as `open_raw` (used only by the backtest's open fill; models never read it). One-day spikes that reverse the next day are corrected by default. Pass `price_source="raw"` for a series that is strictly faithful to real time.
   - **Factors.** Factor columns (DXY, VIX, S&P 500, ETH) are lagged one bar by default. They are forward-filled for at most 4 days, and each value is flagged `__filled` or `__unavailable`.
-- **Validation layer.** `src/validation/` provides `walk_forward()` (refits a fresh model per fold; purge rows are history only), `compare_models()` (shared folds, naive baseline always added), `check_walk_forward_leakage()` and `final_evaluation()` (only in `holdout.mode: final_eval`, logged to `data/final_eval_runs.log`). Fold settings live in `configs/validation.yaml`.
+- **Validation layer.** `src/validation/` provides `walk_forward()` (refits a fresh model per fold; purge rows are history only), `compare_models()` (shared folds, naive baseline always added), `check_walk_forward_leakage()` and `final_evaluation()` (only in `holdout.mode: final_eval`, logged to `data/final_eval_runs.log`) and `comparison_table()` (the leaderboard table, shared by `compare_models` and the 008 comparison). Fold settings live in `configs/validation.yaml`.
 - **App layer.** `src/models/registry.py` is the only way consumers reach models (`REGISTRY`, `build()`, `model_config()`; the naive baseline is registered but not user-selectable).
   - `src/app/service.py` holds all UI logic and never imports Streamlit: `validate_request()` (offline, before any download), `run_scored()` (both schemes go through `compare_models`; `quick_split` is a one-fold plan from `configs/app.yaml`), `run_forward()` (one unscored h-step forecast past the last date), `run()` and `store_run()` (a result is stored only after the whole run finishes).
   - `src/app/streamlit_app.py` only renders. Progress and Stop use the `on_fold` callback of `walk_forward`/`compare_models`. The app refuses to run when `holdout.mode` is not `dev`.
+  - `src/app/backtesting.py` (no Streamlit) holds the 008 logic:
+    - `BacktestKnobs`: signal mode, dead band, fill and cost > 0. Defaults come from `backtest.yaml`; bounds come from `app.yaml → backtest_ui`.
+    - `backtest_run()` backtests a finished run's own forecasts, with no refit.
+    - `run_comparison()` runs `walk_forward` one model at a time on one shared plan. A failing model is reported in `failed` and doesn't stop the others. A finished single-model run whose plan is identical is reused, not refit.
+    - `leaderboard()` wraps `backtest_comparison` and adds the forecast metrics and notes. Its table is indexed by keys; display labels appear only in `measure_view` and the CSV.
+    - Exports: `leaderboard_csv()` and `comparison_json()`.
+  - The page has three tabs: Forecast | Backtest | Compare models. One "Backtest settings" sidebar panel drives both new tabs. A settings change recomputes only backtests, cached per `(request, knobs)`, and never refits.
 - **Strategy layer.** `src/strategy/` turns validation results into backtests; settings live in `configs/backtest.yaml` (`load_backtest_settings()`).
   - `backtest(WalkForwardResult, prices)` (walk-forward or final holdout), `backtest_comparison(ComparisonResult, prices)` (leaderboard with buy-and-hold) and the low-level `run_backtest(forecast, prices, ...)`. The engine never loads data.
   - A forecast for row `d` is decided at `d − h` and fills at the close (`close_next`, default) or open (`open_next`) of the next row. Horizons > 1 use `h` staggered 1/h sleeves, so exposure is fractional in [−1, 1]. Missing forecasts go flat (or `hold`).

@@ -344,3 +344,14 @@ def test_metric_ratios_and_same_periods(btc, scheme):
     assert m.loc["model", "rmse_ratio"] == pytest.approx(m.loc["model", "rmse"] / m.loc["naive", "rmse"])
     assert m.loc["model", "mae_ratio"] == pytest.approx(m.loc["model", "mae"] / m.loc["naive", "mae"])
     assert m.loc["model", "n_test"] == m.loc["naive", "n_test"]
+
+
+# ----------------------------------------------------------------------------- 008 T009
+
+def test_scored_forecast_keeps_its_comparison(btc):
+    from src.validation.compare import BASELINE_LABEL
+    sf = service.run_scored(make_request(), btc)
+    assert sf.comparison is not None
+    assert sf.comparison.plan == sf.plan
+    assert set(sf.comparison.results) == {"kalman", BASELINE_LABEL}
+    assert sf.comparison.results["kalman"].records["y_pred"].equals(sf.records["y_pred"])

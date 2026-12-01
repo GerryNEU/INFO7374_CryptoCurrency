@@ -69,3 +69,42 @@ def test_default_dates_final_eval(tmp_config_dir):
     tmp_config_dir.set("data.yaml", "holdout.mode", "final_eval")
     start, end = default_dates(load_app_settings(), today=date(2026, 12, 1))
     assert end == date(2026, 12, 1) and start == date(2021, 12, 1)
+
+
+# ----------------------------------------------------------------------------- 008 backtest_ui
+
+def test_backtest_ui_defaults():
+    b = load_app_settings().backtest_ui
+    assert (b.max_cost_per_side, b.cost_step, b.max_dead_band, b.dead_band_step) == (
+        0.01, 0.0005, 0.05, 0.0005)
+
+
+@pytest.mark.parametrize("key,value", [
+    ("max_cost_per_side", 0), ("max_cost_per_side", -0.01), ("max_cost_per_side", True),
+    ("cost_step", 0.0), ("max_dead_band", "x"), ("dead_band_step", -1),
+    ("cost_step", 0.02),             # step > max_cost_per_side
+    ("dead_band_step", 0.06),        # step > max_dead_band
+    ("max_cost_per_side", 0.0005),   # below the backtest.yaml cost default 0.001
+])
+def test_backtest_ui_invalid(tmp_config_dir, key, value):
+    tmp_config_dir.set("app.yaml", f"backtest_ui.{key}", value)
+    with pytest.raises(ConfigError, match=r"app\.yaml: backtest_ui\."):
+        load_app_settings()
+
+
+def test_backtest_ui_dead_band_default_above_max(tmp_config_dir):
+    tmp_config_dir.set("backtest.yaml", "dead_band", 0.1)
+    with pytest.raises(ConfigError, match=r"app\.yaml: backtest_ui\.max_dead_band"):
+        load_app_settings()
+
+
+def test_backtest_ui_unknown_and_missing_keys(tmp_config_dir):
+    content = tmp_config_dir.read("app.yaml")
+    content["backtest_ui"]["theme"] = 1
+    tmp_config_dir.write("app.yaml", content)
+    with pytest.raises(ConfigError, match=r"app\.yaml: backtest_ui\.theme: unknown key"):
+        load_app_settings()
+    del content["backtest_ui"]["theme"], content["backtest_ui"]["cost_step"]
+    tmp_config_dir.write("app.yaml", content)
+    with pytest.raises(ConfigError, match=r"app\.yaml: backtest_ui\.cost_step: missing"):
+        load_app_settings()
