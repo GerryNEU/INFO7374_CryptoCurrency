@@ -91,12 +91,12 @@ the configured factors; editing the factor changes results; an unmapped calendar
 
 ### Tests for User Story 2 ⚠️
 
-- [ ] T018 [P] [US2] Add to `tests/strategy/test_performance.py` (spec clarification 5, research R9): `annual_return == eq^(N/n) − 1`, `annual_vol == std(ddof=1)·√N`, `sharpe == mean(r − rf/N)/std·√N` with rf 0 and rf 0.05 (data-model.md BacktestSettings.risk_free_rate), `calmar == annual_return / max_drawdown`; std 0 → Sharpe NaN; max drawdown 0 → Calmar NaN; final equity ≤ 0 → annual return NaN.
-- [ ] T019 [P] [US2] Add to `tests/strategy/test_engine.py` (SC-004, US2 scenarios): identical returns on a BTC-USD-labelled and a EURUSD=X-labelled run give `annual_vol` ratio √(365/252) and Sharpe ratio √(365/252); the description records `annualization_factor` and `calendar`; editing `annualization.7d` in the temp `backtest.yaml` changes BTC results with no code change; a temp `assets.yaml`/`backtest.yaml` pair with an unmapped calendar raises `ConfigError` naming the asset and calendar (data-model.md BacktestSettings.annualization).
+- [X] T018 [P] [US2] Add to `tests/strategy/test_performance.py` (spec clarification 5, research R9): `annual_return == eq^(N/n) − 1`, `annual_vol == std(ddof=1)·√N`, `sharpe == mean(r − rf/N)/std·√N` with rf 0 and rf 0.05 (data-model.md BacktestSettings.risk_free_rate), `calmar == annual_return / max_drawdown`; std 0 → Sharpe NaN; max drawdown 0 → Calmar NaN; final equity ≤ 0 → annual return NaN.
+- [X] T019 [P] [US2] Add to `tests/strategy/test_engine.py` (SC-004, US2 scenarios): identical returns on a BTC-USD-labelled and a EURUSD=X-labelled run give `annual_vol` ratio √(365/252) and Sharpe ratio √(365/252); the description records `annualization_factor` and `calendar`; editing `annualization.7d` in the temp `backtest.yaml` changes BTC results with no code change; a temp `assets.yaml`/`backtest.yaml` pair with an unmapped calendar raises `ConfigError` naming the asset and calendar (data-model.md BacktestSettings.annualization).
 
 ### Implementation for User Story 2
 
-- [ ] T020 [US2] Add `annual_return`, `annual_vol`, `sharpe`, `calmar` to `src/strategy/performance.py`, taking the factor as an argument (no literals), and have `run_backtest` pass `annualization_factor(asset, settings)` and record `annualization_factor`, `calendar`, `risk_free_rate` in the description. Make T018–T019 pass.
+- [X] T020 [US2] Add `annual_return`, `annual_vol`, `sharpe`, `calmar` to `src/strategy/performance.py`, taking the factor as an argument (no literals), and have `run_backtest` pass `annualization_factor(asset, settings)` and record `annualization_factor`, `calendar`, `risk_free_rate` in the description. Make T018–T019 pass.
 
 **Checkpoint**: summaries are comparable across assets.
 
@@ -112,14 +112,14 @@ field is present; exports re-read to the same numbers.
 
 ### Tests for User Story 3 ⚠️
 
-- [ ] T021 [P] [US3] Add buy-and-hold tests to `tests/strategy/test_engine.py` (FR-013, research R10): benchmark ledger rows equal the strategy's days; exposure 1 throughout; exactly two non-zero cost entries (first and last day) under both fills, also on a CL=F-style path with undefined-return days; `buy_hold_gross.total_return == C_T/C_{fill} − 1` for close fill on a path without undefined days; on an undefined-return day the benchmark keeps exposure 1, `bh_gross_return == 0` and no cost, while the strategy is forced flat (spec FR-013, research R10); summary columns are `strategy_net, strategy_gross, buy_hold_net, buy_hold_gross` (data-model.md PerformanceSummary).
-- [ ] T022 [P] [US3] Add report tests to `tests/strategy/test_engine.py` (SC-005, FR-015): `description.to_dict()` contains every field of data-model.md BacktestDescription, none empty for a `backtest()` run; `evaluation` reflects `walk_forward` vs `final_holdout` input; under `open_next`, `notes` mentions that open prices are not spike-corrected; `str(description)` names asset, model, dates, scheme, fill and cost.
-- [ ] T023 [P] [US3] Write `tests/strategy/test_export.py` (FR-017, contracts/backtest_api.md Exports): `ledger_csv` has a leading ISO `date` column and re-reads (`pd.read_csv`) to a frame equal to the ledger at full precision; `summary_json` parses, holds `description` and `summary`, writes NaN as `null`, and rebuilds a summary frame equal to the original (NaN-aware).
+- [X] T021 [P] [US3] Add buy-and-hold tests to `tests/strategy/test_engine.py` (FR-013, research R10): benchmark ledger rows equal the strategy's days; exposure 1 throughout; exactly two non-zero cost entries (first and last day) under both fills, also on a CL=F-style path with undefined-return days; `buy_hold_gross.total_return == C_T/C_{fill} − 1` for close fill on a path without undefined days; on an undefined-return day the benchmark keeps exposure 1, `bh_gross_return == 0` and no cost, while the strategy is forced flat (spec FR-013, research R10); summary columns are `strategy_net, strategy_gross, buy_hold_net, buy_hold_gross` (data-model.md PerformanceSummary).
+- [X] T022 [P] [US3] Add report tests to `tests/strategy/test_engine.py` (SC-005, FR-015): `description.to_dict()` contains every field of data-model.md BacktestDescription, none empty for a `backtest()` run; `evaluation` reflects `walk_forward` vs `final_holdout` input; under `open_next`, `notes` mentions that open prices are not spike-corrected; `str(description)` names asset, model, dates, scheme, fill and cost.
+- [X] T023 [P] [US3] Write `tests/strategy/test_export.py` (FR-017, contracts/backtest_api.md Exports): `ledger_csv` has a leading ISO `date` column and re-reads (`pd.read_csv`) to a frame equal to the ledger at full precision; `summary_json` parses, holds `description` and `summary`, writes NaN as `null`, and rebuilds a summary frame equal to the original (NaN-aware).
 
 ### Implementation for User Story 3
 
-- [ ] T024 [US3] Add the buy-and-hold columns (data-model.md Ledger `bh_*`) to `run_backtest` in `src/strategy/engine.py`, reusing the same gross/cost functions with constant exposure 1; buy-and-hold is exempt from forced flat (zero return, no extra cost on undefined-return days, research R10), and add the `buy_hold_*` summary columns. Fill `notes` for `open_next`. Make T021–T022 pass.
-- [ ] T025 [US3] Implement `src/strategy/export.py` with `ledger_csv(result) -> str` and `summary_json(result) -> str`; re-export both from `src/strategy/__init__.py`. Make T023 pass.
+- [X] T024 [US3] Add the buy-and-hold columns (data-model.md Ledger `bh_*`) to `run_backtest` in `src/strategy/engine.py`, reusing the same gross/cost functions with constant exposure 1; buy-and-hold is exempt from forced flat (zero return, no extra cost on undefined-return days, research R10), and add the `buy_hold_*` summary columns. Fill `notes` for `open_next`. Make T021–T022 pass.
+- [X] T025 [US3] Implement `src/strategy/export.py` with `ledger_csv(result) -> str` and `summary_json(result) -> str`; re-export both from `src/strategy/__init__.py`. Make T023 pass.
 
 **Checkpoint**: results are benchmarked, labelled and exportable.
 
@@ -134,11 +134,11 @@ field is present; exports re-read to the same numbers.
 
 ### Tests for User Story 4 ⚠️
 
-- [ ] T026 [P] [US4] Write `tests/strategy/test_compare.py` (FR-018, research R11): build a `ComparisonResult` from two `make_wf_result` results plus a baseline-labelled one; `backtest_comparison` table rows are the labels in input order, then `buy_and_hold`; columns are `<measure>_net` and `<measure>_gross` for the headline measures (data-model.md BacktestComparison.table); each model row equals `backtest()` on that result; `results` holds each `BacktestResult`; mixed horizons or different spans → `BacktestError`; `baseline_label` carried over.
+- [X] T026 [P] [US4] Write `tests/strategy/test_compare.py` (FR-018, research R11): build a `ComparisonResult` from two `make_wf_result` results plus a baseline-labelled one; `backtest_comparison` table rows are the labels in input order, then `buy_and_hold`; columns are `<measure>_net` and `<measure>_gross` for the headline measures (data-model.md BacktestComparison.table); each model row equals `backtest()` on that result; `results` holds each `BacktestResult`; mixed horizons or different spans → `BacktestError`; `baseline_label` carried over.
 
 ### Implementation for User Story 4
 
-- [ ] T027 [US4] Implement `src/strategy/compare.py` `backtest_comparison(comparison, prices, *, settings=None) -> BacktestComparison` and re-export it from `src/strategy/__init__.py`. Make T026 pass.
+- [X] T027 [US4] Implement `src/strategy/compare.py` `backtest_comparison(comparison, prices, *, settings=None) -> BacktestComparison` and re-export it from `src/strategy/__init__.py`. Make T026 pass.
 
 **Checkpoint**: the 008 leaderboard has its data source.
 
@@ -146,11 +146,11 @@ field is present; exports re-read to the same numbers.
 
 ## Phase 7: Polish & Cross-Cutting Concerns
 
-- [ ] T028 [P] Add an all-assets test in `tests/strategy/test_engine.py` (SC-007): for each of the 11 tickers in `configs/assets.yaml`, run `run_backtest` on a synthetic price frame on that asset's calendar (and on the `cl_negative` fixture for CL=F) and assert it completes and uses `annualization[calendar]`.
-- [ ] T029 [P] Add a network-marked end-to-end test `tests/strategy/test_e2e_network.py` (`@pytest.mark.network`) following quickstart.md step 2 on a short BTC-USD range with `garch` and `kalman` (log_return, h = 1): rows, identical `n_days`, net ≤ gross total return.
-- [ ] T030 Run quickstart.md step 3 timing by hand (five years of BTC forecasts, one and five models) and note the measured times in `specs/007-backtest-engine/quickstart.md` (SC-006).
-- [ ] T031 [P] Update `CLAUDE.md`: add a "Strategy layer" bullet under Architecture Conventions (public API, `configs/backtest.yaml`, fill rules, sleeves, `open_raw`), add `backtest.yaml` to the configs comment in Directory Structure, and set roadmap row 007 Status to "Done".
-- [ ] T032 Run `pytest` (fast offline suite) and `pytest -m network tests/strategy` and fix any failures; confirm `grep -rnE "\b(252|365|0\.001)\b" src/strategy` finds no literals.
+- [X] T028 [P] Add an all-assets test in `tests/strategy/test_engine.py` (SC-007): for each of the 11 tickers in `configs/assets.yaml`, run `run_backtest` on a synthetic price frame on that asset's calendar (and on the `cl_negative` fixture for CL=F) and assert it completes and uses `annualization[calendar]`.
+- [X] T029 [P] Add a network-marked end-to-end test `tests/strategy/test_e2e_network.py` (`@pytest.mark.network`) following quickstart.md step 2 on a short BTC-USD range with `garch` and `kalman` (log_return, h = 1): rows, identical `n_days`, net ≤ gross total return.
+- [X] T030 Run quickstart.md step 3 timing by hand (five years of BTC forecasts, one and five models) and note the measured times in `specs/007-backtest-engine/quickstart.md` (SC-006).
+- [X] T031 [P] Update `CLAUDE.md`: add a "Strategy layer" bullet under Architecture Conventions (public API, `configs/backtest.yaml`, fill rules, sleeves, `open_raw`), add `backtest.yaml` to the configs comment in Directory Structure, and set roadmap row 007 Status to "Done".
+- [X] T032 Run `pytest` (fast offline suite) and `pytest -m network tests/strategy` and fix any failures; confirm `grep -rnE "\b(252|365|0\.001)\b" src/strategy` finds no literals.
 
 ---
 

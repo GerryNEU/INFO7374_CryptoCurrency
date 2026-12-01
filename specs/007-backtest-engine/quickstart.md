@@ -52,6 +52,9 @@ Expected:
 Time `backtest()` on five years of BTC forecasts (< 1 s) and `backtest_comparison` with five models
 (< 5 s), excluding model fitting.
 
+Measured 2026-12-01 (Apple Silicon laptop, 1,826 daily forecasts, synthetic 7-day prices):
+single backtest 0.010 s (h = 1 and h = 10); five-model comparison 0.049 s.
+
 ## 4. Open-fill variant
 
 Set `fill: open_next` in a copy of `configs/backtest.yaml` (or `settings.with_overrides(fill="open_next")`)

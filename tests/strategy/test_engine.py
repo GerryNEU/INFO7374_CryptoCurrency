@@ -310,3 +310,129 @@ def test_backtest_wraps_walk_forward_result(evaluation):
     d = res.description
     assert (d.model, d.validation_scheme, d.evaluation) == ("garch", "expanding", evaluation)
     assert d.fold_spec["scheme"] == "expanding"
+
+
+# ---------------------------------------------------------------------------------------------
+# US2: annualization from the asset calendar (SC-004, FR-012)
+# ---------------------------------------------------------------------------------------------
+
+def _same_stream(calendar):
+    prices = random_prices(120, seed=11, calendar=calendar)
+    f = pd.Series(np.random.default_rng(2).normal(0, 0.01, 100), index=prices.index[10:110])
+    return prices, f
+
+
+def test_btc_vs_fx_differ_by_configured_factors():
+    pb, fb = _same_stream("7d")
+    pe, fe = _same_stream("weekday")
+    btc = run_backtest(fb, pb, asset="BTC-USD", target="log_return", horizon=1, settings=settings())
+    eur = run_backtest(fe, pe, asset="EURUSD=X", target="log_return", horizon=1, settings=settings())
+    np.testing.assert_array_equal(btc.ledger["net_return"].to_numpy(), eur.ledger["net_return"].to_numpy())
+    ratio = math.sqrt(365 / 252)
+    for col in ("strategy_net", "strategy_gross", "buy_hold_net"):
+        assert btc.summary.loc["annual_vol", col] / eur.summary.loc["annual_vol", col] == pytest.approx(ratio)
+        assert btc.summary.loc["sharpe", col] / eur.summary.loc["sharpe", col] == pytest.approx(ratio)
+    assert (btc.description.annualization_factor, btc.description.calendar) == (365, "7d")
+    assert (eur.description.annualization_factor, eur.description.calendar) == (252, "weekday")
+
+
+def test_factor_comes_from_yaml(tmp_config_dir):
+    pb, fb = _same_stream("7d")
+    a = run_backtest(fb, pb, asset="BTC-USD", target="log_return", horizon=1, settings=settings())
+    tmp_config_dir.set("backtest.yaml", "annualization.7d", 360)
+    b = run_backtest(fb, pb, asset="BTC-USD", target="log_return", horizon=1, settings=settings())
+    assert b.description.annualization_factor == 360
+    assert a.summary.loc["annual_vol", "strategy_net"] / b.summary.loc["annual_vol", "strategy_net"] == \
+        pytest.approx(math.sqrt(365 / 360))
+
+
+def test_unmapped_calendar_fails_clearly(tmp_config_dir):
+    tmp_config_dir.set("backtest.yaml", "annualization", {"7d": 365})
+    pe, fe = _same_stream("weekday")
+    with pytest.raises(ConfigError, match=r"weekday.*EURUSD=X"):
+        run_backtest(fe, pe, asset="EURUSD=X", target="log_return", horizon=1)
+
+
+# ---------------------------------------------------------------------------------------------
+# US3: buy-and-hold benchmark and the report (FR-013, FR-015, SC-005)
+# ---------------------------------------------------------------------------------------------
+
+@pytest.mark.parametrize("fill", ["close_next", "open_next"])
+def test_buy_and_hold_two_charges_same_days(fill):
+    prices, f = scenario()
+    res = run_backtest(f, prices, asset="BTC-USD", target="log_return", horizon=1, settings=settings(fill=fill))
+    led = res.ledger
+    assert int((led["bh_cost"] > 0).sum()) == 2
+    assert led["bh_cost"].iloc[0] > 0 and led["bh_cost"].iloc[-1] > 0
+    assert list(res.summary.columns) == ["strategy_net", "strategy_gross", "buy_hold_net", "buy_hold_gross"]
+    assert res.summary.loc["n_days", "buy_hold_net"] == res.summary.loc["n_days", "strategy_net"] == len(led)
+    close = prices["close"]
+    first = led.index[0]
+    if fill == "close_next":
+        expected = close[led.index[-1]] / close[first] - 1      # bought at the first span close
+    else:
+        expected = close[led.index[-1]] / prices["open_raw"][first] - 1
+    assert res.summary.loc["total_return", "buy_hold_gross"] == pytest.approx(expected, rel=1e-12)
+    net = (1 + expected) * (1 - C) ** 2 - 1                      # one entry, one exit
+    assert res.summary.loc["total_return", "buy_hold_net"] == pytest.approx(net, rel=1e-12)
+
+
+@pytest.mark.parametrize("fill", ["close_next", "open_next"])
+def test_buy_and_hold_exempt_from_forced_flat(fill):
+    prices = _negative_close_path()
+    f = forecast_series(prices, [0.01] * 13, first_target=2)
+    res = run_backtest(f, prices, asset="CL=F", target="log_return", horizon=1, settings=settings(fill=fill))
+    led = res.ledger
+    bad = prices.index[8]
+    assert led.loc[bad, "bh_position"] == 1.0
+    assert led.loc[bad, "bh_gross_return"] == 0.0 and led.loc[bad, "bh_cost"] == 0.0
+    assert int((led["bh_cost"] > 0).sum()) == 2                 # still exactly entry + exit
+    assert led.loc[bad, "position"] == 0.0                      # while the strategy is flat
+
+
+def test_report_fields_complete():
+    prices, f = scenario()
+    wf = make_wf_result(prices, f, target="log_return", horizon=1, model="kalman")
+    res = backtest(wf, prices, settings=settings())
+    d = res.description.to_dict()
+    for key in ("asset", "model", "target", "horizon", "start", "end", "n_days", "validation_scheme",
+                "evaluation", "fold_spec", "signal_mode", "dead_band", "fill", "missing_forecast",
+                "cost_per_side", "risk_free_rate", "annualization_factor", "calendar",
+                "n_missing_forecast_days", "n_undefined_return_days", "n_open_fallback_days", "notes"):
+        assert key in d
+        if key not in ("notes",):
+            assert d[key] not in (None, "", "unknown"), key
+    assert d["start"] == res.ledger.index[0].date().isoformat()
+    assert d["end"] == f.index[-1].date().isoformat()            # last forecast target date
+
+
+def test_report_open_note_and_str():
+    prices, f = scenario()
+    wf = make_wf_result(prices, f, target="log_return", horizon=1, model="garch", evaluation="final_holdout")
+    d = backtest(wf, prices, settings=settings(fill="open_next")).description
+    assert d.evaluation == "final_holdout"
+    assert OPEN_NOTE in d.notes and "not spike-corrected" in OPEN_NOTE
+    text = str(d)
+    for part in ("BTC-USD", "garch", "expanding", "final_holdout", "open_next", "cost=0.001", "365"):
+        assert part in text
+    closed = backtest(wf, prices, settings=settings()).description
+    assert closed.notes == ()
+
+
+# ---------------------------------------------------------------------------------------------
+# SC-007: every guideline asset runs and uses its own factor
+# ---------------------------------------------------------------------------------------------
+
+def test_every_asset_runs():
+    from src.config import load_config
+    s = settings()
+    for asset in load_config().assets:
+        if asset.ticker == "CL=F":
+            raw = load_fixture("cl_negative")
+            prices = price_frame(raw["close"].to_numpy(), raw["open"].to_numpy(), calendar=asset.calendar)
+        else:
+            prices = random_prices(90, seed=len(asset.ticker), calendar=asset.calendar)
+        f = pd.Series(np.random.default_rng(0).normal(0, 0.01, len(prices) - 10), index=prices.index[5:-5])
+        res = run_backtest(f, prices, asset=asset.ticker, target="log_return", horizon=5, settings=s)
+        assert res.description.annualization_factor == s.annualization[asset.calendar]
+        assert np.isfinite(res.ledger["net_return"]).all()
