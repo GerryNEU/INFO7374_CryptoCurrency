@@ -164,10 +164,11 @@ uv pip install -r requirements.txt   # or: pip install -r requirements.txt
 streamlit run src/app/streamlit_app.py
 
 # Run tests
-pytest                              # offline suite (pyproject sets -m 'not network')
+pytest                              # offline fast suite (pyproject sets -m 'not network and not slow')
 pytest tests/models                 # one package
 pytest tests/models/test_base.py -k leaky   # single test
 pytest -m network                   # live Yahoo Finance smoke tests only
+pytest -m slow                      # full-training model tests (RNN/LSTM accuracy, coverage); no time limit
 pytest --cov=src                    # with coverage (pytest-cov)
 ```
 
