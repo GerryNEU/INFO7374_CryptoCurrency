@@ -7,3 +7,4 @@ arch>=7.0
 scipy>=1.11
 pytest>=8.0
 pytest-cov>=5.0
+torch>=2.2
