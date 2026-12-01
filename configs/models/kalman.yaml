@@ -1,0 +1,6 @@
+# Kalman filter forecaster (spec 004). The horizon comes from experiment.yaml.
+state_model: local_level   # local_level | local_linear_trend
+price_space: log           # log | level  (target "price" only; ignored for "log_return")
+interval_level: 0.95       # prediction-interval coverage, 0 < x < 1
+min_train_size: 30         # minimum non-missing training observations
+maxiter: 200               # maximum optimiser iterations for maximum likelihood
