@@ -25,6 +25,7 @@ ASSET_CLASSES = ("crypto", "commodity", "fx")
 CALENDARS = ("7d", "weekday")
 TRANSFORMS = ("log_return", "level")
 HOLDOUT_MODES = ("dev", "final_eval")
+SCHEMES = ("expanding", "rolling")
 
 
 @dataclass(frozen=True)
@@ -81,11 +82,27 @@ class ExperimentCfg:
 
 
 @dataclass(frozen=True)
+class ValidationCfg:
+    """Walk-forward settings from ``validation.yaml`` (spec 002, contracts/config_schema.md)."""
+
+    scheme: str
+    min_train_size: int
+    train_window: int
+    test_size: int
+    step: int | None
+    purge_gap: int | None
+    min_last_test_fraction: float
+    max_folds: int
+    final_eval_log: Path
+
+
+@dataclass(frozen=True)
 class Config:
     assets: tuple[AssetCfg, ...]
     factors: tuple[FactorCfg, ...]
     data: DataCfg
     experiment: ExperimentCfg
+    validation: ValidationCfg
     config_dir: Path
 
 
@@ -250,6 +267,37 @@ def _parse_experiment(content: dict[str, Any]) -> ExperimentCfg:
     )
 
 
+def _optional_int(node, file, key, *, minimum: int) -> int | None:
+    value = _get(node, file, key)
+    if value is None:
+        return None
+    if isinstance(value, bool) or not isinstance(value, int) or value < minimum:
+        raise _fail(file, key, f"must be null or an integer >= {minimum}, got {value!r}")
+    return value
+
+
+def _fraction(node, file, key) -> float:
+    value = _get(node, file, key)
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not 0 < value <= 1:
+        raise _fail(file, key, f"must be a number with 0 < x <= 1, got {value!r}")
+    return float(value)
+
+
+def _parse_validation(content: dict[str, Any], root: Path) -> ValidationCfg:
+    file = "validation.yaml"
+    return ValidationCfg(
+        scheme=_choice(_get(content, file, "scheme"), file, "scheme", SCHEMES),
+        min_train_size=_int(content, file, "min_train_size", minimum=1),
+        train_window=_int(content, file, "train_window", minimum=1),
+        test_size=_int(content, file, "test_size", minimum=1),
+        step=_optional_int(content, file, "step", minimum=1),
+        purge_gap=_optional_int(content, file, "purge_gap", minimum=1),
+        min_last_test_fraction=_fraction(content, file, "min_last_test_fraction"),
+        max_folds=_int(content, file, "max_folds", minimum=1),
+        final_eval_log=_path(_get(content, file, "final_eval_log"), root, file, "final_eval_log"),
+    )
+
+
 def resolve_config_dir(config_dir: str | Path | None = None) -> Path:
     if config_dir is not None:
         return Path(config_dir).resolve()
@@ -260,7 +308,7 @@ def resolve_config_dir(config_dir: str | Path | None = None) -> Path:
 
 
 def load_config(config_dir: str | Path | None = None) -> Config:
-    """Load and validate ``assets.yaml``, ``data.yaml`` and ``experiment.yaml``."""
+    """Load and validate ``assets.yaml``, ``data.yaml``, ``experiment.yaml`` and ``validation.yaml``."""
     cdir = resolve_config_dir(config_dir)
     root = cdir.parent
     assets, factors = _parse_assets(_read(cdir, "assets.yaml"))
@@ -269,5 +317,6 @@ def load_config(config_dir: str | Path | None = None) -> Config:
         factors=factors,
         data=_parse_data(_read(cdir, "data.yaml"), root),
         experiment=_parse_experiment(_read(cdir, "experiment.yaml")),
+        validation=_parse_validation(_read(cdir, "validation.yaml"), root),
         config_dir=cdir,
     )

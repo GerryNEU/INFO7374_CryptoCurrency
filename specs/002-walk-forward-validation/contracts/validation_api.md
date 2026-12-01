@@ -103,6 +103,7 @@ def final_evaluation(
     purge_gap: int | None = None,       # the only fold setting that applies (FR-020)
 ) -> WalkForwardResult:               # description.evaluation == "final_holdout"
     """Raises HoldoutModeError before any load/fit unless holdout.mode == 'final_eval'.
+    Raises WalkForwardError before any fit if no rows fall in [cutoff, end] (e.g. end < cutoff).
     Warns HoldoutReuseWarning if (asset, model, target, horizon) already appears in the run log.
     Always appends one FinalEvaluationRecord to validation.final_eval_log when it succeeds."""
 ```
@@ -118,14 +119,16 @@ def check_walk_forward_leakage(
     prepare: Callable[[pd.DataFrame], pd.DataFrame] | None = None,  # whole-series feature step; identity by default
     seed: int | None = None,                                  # default: experiment.seed
     **overrides,
-) -> None:
+) -> int:
     """Raise AssertionError naming the fold, the date and the old and new values if any forecast
     in folds 0..fold changes after every row after that fold's test window is perturbed
-    (research R5, FR-018)."""
+    (research R5, FR-018). Returns the fold number that was checked. A fold with no later rows
+    raises ValueError."""
 ```
 
 ## Stability
 
-- These names and signatures are the contract for features 003 (backtesting) and 004 (UI).
+- These names and signatures are the contract for features 007 (backtest engine) and 006
+  (Streamlit UI), and for the model features 003–005, which run through `walk_forward`.
 - Adding optional keyword arguments is non-breaking.
 - Renaming a result column or field is breaking and requires updating this file.

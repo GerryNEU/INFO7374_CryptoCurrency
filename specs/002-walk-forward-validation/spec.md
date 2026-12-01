@@ -173,7 +173,7 @@ In development mode, check that the same request is rejected.
 
 - **Short last test window**: the last test window can be shorter than the configured test size.
   It is kept only if it reaches a configurable minimum length (default: half the test size).
-  Otherwise it is dropped, and the drop is reported.
+  Otherwise it is dropped, and the drop is reported in the run description.
 - **Missing actual values**: test rows whose actual target value is missing are forecast but not
   scored. The number of unscored rows is reported for each fold.
 - **Undefined direction**: when the actual change or the forecast change is exactly zero, or
@@ -298,6 +298,9 @@ In development mode, check that the same request is rejected.
   - **History.** The purge rows are passed to the model as observed history (FR-004).
   - **Scoring.** Every holdout row in the requested range is scored, using the metrics in FR-011
     to FR-013.
+  - **Empty holdout.** If the requested range contains no holdout rows, for example because the
+    end date is before the cutoff, the request MUST be rejected with an error before any model is
+    fitted.
 - **FR-021**: Every final evaluation MUST be recorded in a persistent run log, alongside the data
   layer's holdout access log. Each entry holds:
   - the timestamp;

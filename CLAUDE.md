@@ -34,7 +34,7 @@ The source guideline is `docs/Final Project Guideline_FX_Cryptocurrency.pdf`. If
 | FX          | USD/CAD           | `USDCAD=X`   |
 | FX          | NZD/USD           | `NZDUSD=X`   |
 
-> Page 3 of the guideline also lists the aliases `JPY=X`, `CAD=X`, `CHF=X` and an extra pair, **USD/CNY `CNY=X`**. The canonical list is the table above. It lives in `configs/assets.yaml`. Decide there whether to include `CNY=X`.
+> Page 3 of the guideline also lists the aliases `JPY=X`, `CAD=X`, `CHF=X` and an extra pair, **USD/CNY `CNY=X`**. The canonical list is the table above. It lives in `configs/assets.yaml`. The aliases are already recorded there. **Decision:** `CNY=X` (USD/CNY, FX, weekday calendar) will be added to `configs/assets.yaml` in feature 006.
 
 ### Data conventions from the guideline
 - `yf.download(ticker, start, end, interval="1d", auto_adjust=False)`. **`end` is exclusive.**
@@ -46,7 +46,7 @@ The source guideline is `docs/Final Project Guideline_FX_Cryptocurrency.pdf`. If
   `r_t = μ + σ_t ε_t`,
   `σ_t² = ω + α (r_{t-1} − μ)² + β σ_{t-1}²`,
   with initial value `σ_1² = ω / (1 − α)`.
-  Implement with `arch`. GARCH models returns and volatility natively. For price targets, rebuild the price path from the forecast returns.
+  Implement with `arch`. **Decision:** the initial variance must follow the guideline, `σ_1² = ω / (1 − α)`, not `arch`'s default backcast. Cover it with a test. GARCH models returns and volatility natively. For price targets, rebuild the price path from the forecast returns.
 - **Kalman Filter** (linear Gaussian state space):
   measurement `y_t = Z α_t + ε_t` with `ε_t ~ N(0, H)`,
   transition `α_t = T α_{t-1} + η_t` with `η_t ~ N(0, Q)`.
@@ -61,6 +61,27 @@ The source guideline is `docs/Final Project Guideline_FX_Cryptocurrency.pdf`. If
 ### Additions beyond the guideline (this project)
 - Backtesting engine and trading strategies (`src/strategy/`).
 - Bitcoin-focused analysis notebooks.
+
+## Roadmap
+
+Each feature maps to one `/speckit-specify` → `/speckit-plan` → `/speckit-tasks` → `/speckit-implement` cycle. Each one must be independently testable and leave `main` runnable when merged. **Must** = needed for the guideline grade. **Bonus** = do it if time allows.
+
+| #   | Feature                     | Scope                                                                                                                                                          | Depends on            | Type  | Status   |
+|-----|-----------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------|-----------------------|-------|----------|
+| 001 | data-layer-model-interface  | Download and cache data, clean it, price→log-return, lock the holdout. Defines `BaseForecaster`, `check_conformance` and the naive baseline.                    | —                     | Must  | Merged   |
+| 002 | walk-forward-validation     | Purged walk-forward folds, error metrics, multi-model comparison, one-time final holdout evaluation.                                                           | 001                   | Must  | Done     |
+| 003 | garch-forecaster            | GARCH(1,1) for both targets, using the guideline's initial variance `σ_1² = ω/(1−α)`. Rebuilds the price path from forecast returns. Outputs `sigma` and intervals. | 001                   | Must  | —        |
+| 004 | kalman-forecaster           | Linear Gaussian state space (local level or local linear trend) for both targets. Tests recover known parameters on a random walk plus noise.                   | 001                   | Must  | —        |
+| 005 | rnn-lstm-forecasters        | Shared sequence windowing, a scaler fit on the training window only, and a PyTorch trainer. RNN and LSTM with linear output and MSE loss.                      | 001                   | Must  | —        |
+| 006 | streamlit-forecast-ui       | User picks asset, dates, model and target. Shows the forecast chart, metrics and report metadata. Builds the model registry. Adds `CNY=X` to `assets.yaml`.     | 001, 002, ≥1 model    | Must  | —        |
+| 007 | backtest-engine             | Turns forecasts into signals traded at t+1. Charges 0.1% per side. Reports gross and net stats. Annualization comes from the asset class.                       | 001, 002              | Bonus | —        |
+| 008 | ui-backtest-comparison      | Adds a backtest tab (equity curve, gross vs net) and a multi-model leaderboard to the UI.                                                                      | 006, 007              | Bonus | —        |
+| 009 | btc-analysis-report         | BTC EDA and diagnostics notebooks (ADF, Ljung-Box), the frozen-model holdout run and the final report. Imports from `src/` only.                               | 002–005 (008 optional) | Bonus | —        |
+| 010 | direction-classifier        | Softmax up/down classifier, an extension of the RNN/LSTM in 005.                                                                                               | 002, 005              | Bonus | —        |
+
+**Parallel work (git worktrees).** 003, 004 and 005 depend only on 001, so they can run alongside 002. Once 002 is merged, 006 and 007 can run in parallel. 008 and 010 can run in parallel after that. 009 comes last.
+- To avoid merge conflicts, each model keeps its own config file at `configs/models/<name>.yaml`. Model features do not touch shared files; the model registry is built in 006.
+- Conflicts in `requirements.txt` are expected (`arch` from 003, `torch` from 005). Resolve them by hand when merging.
 
 ## Directory Structure
 
@@ -101,6 +122,7 @@ The constitution (`.specify/memory/constitution.md`, v2.0.0) is authoritative. I
 - **Data layer.** `src/data/loader.py` provides `load_series()` and `build_panel()`.
   - **Clean series.** Each series keeps the provider close as `close_raw`. One-day spikes that reverse the next day are corrected by default. Pass `price_source="raw"` for a series that is strictly faithful to real time.
   - **Factors.** Factor columns (DXY, VIX, S&P 500, ETH) are lagged one bar by default. They are forward-filled for at most 4 days, and each value is flagged `__filled` or `__unavailable`.
+- **Validation layer.** `src/validation/` provides `walk_forward()` (refits a fresh model per fold; purge rows are history only), `compare_models()` (shared folds, naive baseline always added), `check_walk_forward_leakage()` and `final_evaluation()` (only in `holdout.mode: final_eval`, logged to `data/final_eval_runs.log`). Fold settings live in `configs/validation.yaml`.
 - **Transaction costs (NON-NEGOTIABLE).** Every backtest charges costs, by default 0.1% per side, configured in `configs/`. Results report both gross and net performance.
 - **Calendars differ by asset.** BTC trades 7 days a week. FX trades 5 days a week, and futures follow exchange holidays. Do not hard-code 252 or 365. Derive the annualization factor from the asset class in `configs/assets.yaml`.
 - **Reproducibility.**
