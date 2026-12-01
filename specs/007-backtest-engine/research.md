@@ -89,9 +89,14 @@ decisions that turn them into an engine. Notation used throughout:
     direction), applied recursively; a sleeve with no earlier decision stays 0. Gaps between
     walk-forward test windows are handled by the same policy (flat by default, which is what the
     spec's gap edge case describes).
-  - A day whose simple return is undefined (`C_{t−1} <= 0` or a NaN close; a bad open is handled by
-    the open fallback below) has exposure forced to 0 for that day, with costs charged on the forced exit and re-entry.
-    This happens on CL=F in April 2020. Counted as `n_undefined_return_days`.
+  - A day *t* whose simple return is undefined (`C_{t−1} <= 0`; a bad open is handled by the open
+    fallback below) has strategy exposure forced to 0 for that day. No P&L is booked (`g_t = 0`). The
+    forced exit happens at `C_{t−1}` — the moment the non-positive close is observed, under both fill
+    rules, so it uses no later data — and the re-entry at the next regular fill point after day *t*
+    (`C_t` for close fill, `O_{t+1}` for open fill). Both are ordinary `Δ` trades; costs are a fraction
+    of equity, so no price is needed. A NaN close inside the span raises `BacktestError` (the cleaned
+    series has no such rows, so this only guards hand-built inputs). This happens on CL=F in April 2020. Counted as `n_undefined_return_days`.
+    Buy-and-hold is exempt (R10).
   - Missing or non-positive open on day *t* under `open_next`: that day's trade fills at `C_t`
     instead, so `a_t = E_{t−1} · R_t` and `b_t = 0` (the old exposure is held all day, the new one
     starts at the close). Counted as `n_open_fallback_days`.
@@ -134,7 +139,9 @@ decisions that turn them into an engine. Notation used throughout:
 ## R10. Buy-and-hold benchmark (FR-013)
 
 - **Decision**: exposure 1 over exactly the strategy's backtest days, same fill rule, entry charged on
-  the first fill and exit on the last day. Uses the same undefined-return handling as the strategy.
+  the first fill and exit on the last day — exactly two cost charges. It is **not** forced flat on
+  undefined-return days: it keeps exposure 1, books `bh_gross_return = 0` for that day and pays no
+  extra cost (spec FR-013, Edge Cases).
 
 ## R11. Multi-model comparison (FR-018, US4)
 

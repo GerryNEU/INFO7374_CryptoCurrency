@@ -150,8 +150,9 @@ dates, and that each row equals the single-model backtest of the same input.
 ### Edge Cases
 
 - **Gaps between test windows.** If the walk-forward plan leaves days between consecutive test
-  windows (step larger than the test size), the strategy is flat on those days, and closing and
-  reopening the position across the gap is charged.
+  windows (step larger than the test size), those days have no forecast and follow the
+  missing-forecast policy: flat by default (closing and reopening across the gap is charged), or
+  carried over under "hold".
 - **First and last day.** The first position entry is charged; a position still open on the last
   day is closed and charged on that day, so net results never omit an exit.
 - **Forecast exactly equal to the reference price (or a zero return forecast).** The implied move is
@@ -160,6 +161,14 @@ dates, and that each row equals the single-model backtest of the same input.
   that day goes flat for its *h* days (default) or, if configured to "hold", keeps its previous
   direction for another *h* days. The report counts the affected days. A forecast is never filled
   from a later day.
+- **Undefined returns.** A day whose simple return is undefined because the previous close is not
+  positive (as on CL=F in April 2020) is forced flat for the strategy: the position is closed at that
+  non-positive close, the moment it is observed (so no later data is used), no P&L is booked for the
+  day, and the position is re-entered at the next fill point. Both trades are charged as ordinary
+  trades (costs are a fraction of equity, so no price is needed). A missing close inside the backtest
+  span is refused with a clear error.
+  The buy-and-hold benchmark is exempt: it keeps its position, books a zero return for that day, and
+  pays no extra cost. Affected days are flagged and counted in the report.
 - **Too few days.** If fewer usable days remain than a configured minimum, the engine refuses with a
   clear message rather than reporting an annualized figure from a handful of returns.
 - **Zero volatility or no trades.** Risk-adjusted measures that would divide by zero are reported as
@@ -206,9 +215,9 @@ dates, and that each row equals the single-model backtest of the same input.
   of the forecast decided that day and held for *h* days. The strategy position on any day is the sum
   of the sleeves and lies between −1 and +1. For *h* = 1 there is one sleeve, re-set daily. Until all
   *h* sleeves have received a forecast, the sleeves without one are flat.
-- **FR-007**: The engine MUST have a dedicated leakage test proving that changing any price or
-  forecast after day *t* does not change any position, trade or return on or before the execution
-  point for day *t*.
+- **FR-007**: The engine MUST have a dedicated leakage test proving that changing any price after
+  day *t*, or any forecast decided on or after day *t* (target date on or after *t + h*), does not
+  change any position, trade, return or equity value on or before day *t*.
 
 **Costs**
 
@@ -243,9 +252,11 @@ dates, and that each row equals the single-model backtest of the same input.
   configuration, via a configured mapping (for example 7-day calendar and weekday calendar). No
   factor may appear as a literal in code. An asset with no mapping MUST raise a clear error.
 - **FR-013**: Every backtest MUST include a buy-and-hold benchmark over exactly the same days,
-  reported gross and net (one entry and one exit charged).
-- **FR-014**: Measures that are undefined (division by zero, too few days) MUST be reported as
-  undefined. The minimum number of days for a summary MUST come from configuration.
+  reported gross and net, with exactly one entry and one exit charged. It is never forced flat; on an
+  undefined-return day it books a zero return (see Edge Cases).
+- **FR-014**: A backtest with fewer days than the configured minimum MUST be refused with a clear
+  error. Above that minimum, measures that are undefined (division by zero, no exposure days,
+  non-positive final equity) MUST be reported as undefined, never as zero or infinity.
 
 **Reporting and comparison**
 
