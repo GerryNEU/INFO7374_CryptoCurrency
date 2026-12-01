@@ -45,6 +45,11 @@ def _page(**inputs) -> AppTest:
     return at
 
 
+def _forecast(at: AppTest):
+    """The Forecast tab (008 moved the 006 view into the first tab)."""
+    return at.tabs[0]
+
+
 def _run(at: AppTest) -> AppTest:
     at.sidebar.button(key="run").click().run()
     assert not at.exception, at.exception
@@ -76,7 +81,7 @@ def test_invalid_dates_disable_run(fetcher):
 
 def test_run_shows_chart_metrics_and_forward_box(fetcher):
     at = _run(_page(**SHORT))
-    charts = at.get("plotly_chart")
+    charts = _forecast(at).get("plotly_chart")
     assert len(charts) == 2                          # scored chart + forward chart
     assert len(at.dataframe) >= 1
     assert any("Forecast past the end date (unscored)" in m.value for m in at.markdown)
@@ -111,7 +116,7 @@ def test_changing_inputs_does_not_fit_and_keeps_result(fetcher, monkeypatch):
     monkeypatch.setattr(service, "run_scored", lambda *a, **k: calls.append(1))
     at.sidebar.selectbox(key="model").set_value("garch").run()
     assert calls == []                               # nothing fitted until Run (FR-009)
-    assert len(at.get("plotly_chart")) == 2          # previous result still shown
+    assert len(_forecast(at).get("plotly_chart")) == 2   # previous result still shown
     assert any("previous selections" in c.value for c in at.caption)
 
 
@@ -126,7 +131,7 @@ def test_fit_failure_shows_plain_error_and_keeps_previous_result(fetcher, monkey
     assert at.error and at.error[0].value.startswith("fit:")
     assert "Traceback" not in at.error[0].value
     assert not at.exception
-    assert len(at.get("plotly_chart")) == 2          # previous good result stays visible
+    assert len(_forecast(at).get("plotly_chart")) == 2   # previous good result stays visible
 
 
 def test_walk_forward_slow_model_warning(fetcher):
@@ -149,7 +154,7 @@ def test_report_expander_downloads_and_ratio_columns(fetcher):
     at = _run(_page(**SHORT))
     labels = [e.label for e in at.expander]
     assert "Report" in labels
-    buttons = at.get("download_button")
+    buttons = _forecast(at).get("download_button")
     assert len(buttons) == 2
     cols = at.dataframe[0].value.columns
     assert "RMSE / naive" in cols and "MAE / naive" in cols
@@ -192,3 +197,155 @@ def test_truncation_notice_quality_panel_and_notes(monkeypatch):
     # SC-006: data stop before the cutoff; only the unscored forward target date may lie after it
     assert any("to 2026-05-31" in c.value for c in at.caption)
     assert any(m.value.startswith("2026-06-01 (h = 1 after 2026-05-31)") for m in at.markdown)
+
+
+# ----------------------------------------------------------------------------- 008 helpers
+
+def _keys(block, kind: str) -> list[str]:
+    return [e.key for e in block.get(kind)]
+
+
+def _backtest(at: AppTest):
+    return at.tabs[1]
+
+
+def _compare(at: AppTest):
+    return at.tabs[2]
+
+
+def _summary(at: AppTest):
+    return _backtest(at).dataframe[0].value                  # bt_summary, the tab's only table
+
+
+def _values(v):
+    """Plotly sends numeric arrays as base64 typed buffers."""
+    import base64
+
+    import numpy as np
+    if isinstance(v, dict) and "bdata" in v:
+        return np.frombuffer(base64.b64decode(v["bdata"]), dtype=v["dtype"])
+    return v
+
+
+# ----------------------------------------------------------------------------- 008 US1 backtest tab
+
+def test_backtest_tab_before_and_after_run(fetcher):
+    at = _page(**SHORT)
+    assert [t.label for t in at.tabs] == ["Forecast", "Backtest", "Compare models"]
+    assert any("Run a forecast first" in i.value for i in _backtest(at).info)
+    _run(at)
+    tab = _backtest(at)
+    assert _keys(tab, "plotly_chart") == ["bt_equity", "bt_drawdown", "bt_position"]
+    assert _keys(tab, "download_button") == ["dl_bt_csv", "dl_bt_json"]
+    assert list(_summary(at).columns) == ["Strategy net", "Strategy gross", "Buy-and-hold net",
+                                          "Buy-and-hold gross"]
+    assert any("cost=0.001/side" in c.value and "annualization=365 (7d)" in c.value for c in tab.caption)
+    assert _keys(_forecast(at), "plotly_chart") == ["scored_chart", "forward_chart"]
+    assert not tab.error
+
+
+def test_equity_curves_start_at_one_on_the_same_date(fetcher):
+    import json as _json
+    at = _run(_page(**SHORT))
+    fig = _json.loads(_backtest(at).get("plotly_chart")[0].proto.spec)
+    traces = fig["data"]
+    assert len(traces) == 3
+    assert len({t["x"][0] for t in traces}) == 1
+    assert all(_values(t["y"])[0] == 1.0 for t in traces)
+
+
+def test_backtest_too_short_keeps_forecast(fetcher, tmp_config_dir):
+    tmp_config_dir.set("backtest.yaml", "min_days", 10_000)
+    at = _run(_page(**SHORT))
+    assert _backtest(at).error and _backtest(at).error[0].value.startswith("backtest:")
+    assert len(_forecast(at).dataframe) >= 1                 # metrics still shown
+
+
+def test_backtest_tab_marks_stale_results(fetcher):
+    at = _run(_page(**SHORT))
+    at.sidebar.selectbox(key="asset").set_value("EURUSD=X").run()
+    assert any("previous selections" in c.value for c in _backtest(at).caption)
+
+
+# ----------------------------------------------------------------------------- 008 US2 compare tab
+
+def test_compare_tab_defaults_and_validation(fetcher):
+    at = _page(**SHORT)
+    tab = _compare(at)
+    ms = tab.multiselect(key="cmp_models")
+    assert ms.value == ["garch", "kalman", "rnn", "lstm"]
+    assert any("fits" in c.value for c in tab.caption)
+    ms.set_value([]).run()
+    assert _compare(at).button(key="cmp_run").disabled
+    assert _compare(at).error
+    assert fetcher.calls == []
+
+
+def test_compare_runs_and_shows_leaderboard(fetcher):
+    at = _page(**SHORT)
+    _compare(at).multiselect(key="cmp_models").set_value(["garch", "kalman"]).run()
+    _compare(at).button(key="cmp_run").click().run()
+    assert not at.exception, at.exception
+    tab = _compare(at)
+    table = tab.dataframe[0].value
+    from src.models import registry
+    assert set(table.index) == {registry.get("garch").label, registry.get("kalman").label,
+                                "Naive (baseline)", "Buy-and-hold"}
+    assert "Sharpe (net)" in table.columns
+    assert tab.radio(key="cmp_basis").value == "net"
+    assert _keys(tab, "plotly_chart") == ["cmp_equity"]
+    assert _keys(tab, "download_button") == ["dl_cmp_csv", "dl_cmp_json"]
+    header = " ".join(h.value for h in tab.subheader)
+    for word in ("BTC-USD", "Log return", "h = 1", "Quick (single split)", "walk_forward", "days"):
+        assert word in header, word
+    tab.radio(key="cmp_basis").set_value("gross").run()
+    assert "Sharpe (gross)" in _compare(at).dataframe[0].value.columns
+    at.sidebar.selectbox(key="asset").set_value("EURUSD=X").run()
+    assert any("previous selections" in c.value for c in _compare(at).caption)
+
+
+def test_compare_blocked_in_final_eval(fetcher, tmp_config_dir):
+    tmp_config_dir.set("data.yaml", "holdout.mode", "final_eval")
+    at = _page()
+    assert _compare(at).button(key="cmp_run").disabled
+
+
+# ----------------------------------------------------------------------------- 008 US3 settings panel
+
+def test_settings_panel_defaults_cost_change_and_reset(fetcher, monkeypatch):
+    at = _run(_page(**SHORT))
+    sb = at.sidebar
+    assert sb.radio(key="bt_signal_mode").value == "long_short"
+    assert sb.radio(key="bt_fill").value == "close_next"
+    assert sb.number_input(key="bt_cost").value == pytest.approx(0.1)
+    assert sb.number_input(key="bt_dead_band").value == pytest.approx(0.0)
+    before = _summary(at)
+
+    calls = []
+    monkeypatch.setattr(service, "run_scored", lambda *a, **k: calls.append(1))
+    sb.number_input(key="bt_cost").set_value(0.5).run()
+    after = _summary(at)
+    assert calls == []                                       # no refit (FR-021)
+    assert after.loc["total_return", "Strategy net"] < before.loc["total_return", "Strategy net"]
+    assert after.loc["total_return", "Strategy gross"] == before.loc["total_return", "Strategy gross"]
+    assert any("cost=0.005/side" in c.value for c in _backtest(at).caption)
+
+    at.sidebar.number_input(key="bt_cost").set_value(0.0).run()
+    assert any("above 0%" in e.value for e in at.sidebar.error)
+    kept = _summary(at)                                      # last valid result stays
+    assert kept.loc["total_return", "Strategy net"] == after.loc["total_return", "Strategy net"]
+
+    at.sidebar.button(key="bt_reset").click().run()
+    assert at.sidebar.number_input(key="bt_cost").value == pytest.approx(0.1)
+    assert not at.sidebar.error
+
+
+def test_long_only_setting_applies_to_both_tabs(fetcher):
+    at = _page(**SHORT)
+    _run(at)
+    _compare(at).multiselect(key="cmp_models").set_value(["kalman"]).run()
+    _compare(at).button(key="cmp_run").click().run()
+    at.sidebar.radio(key="bt_signal_mode").set_value("long_only").run()
+    assert not at.exception, at.exception
+    assert any("long_only" in c.value for c in _backtest(at).caption)
+    assert any("long_only" in c.value for c in _compare(at).caption)

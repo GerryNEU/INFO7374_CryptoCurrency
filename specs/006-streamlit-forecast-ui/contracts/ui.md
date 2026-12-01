@@ -1,5 +1,9 @@
 # Contract: Streamlit page (`src/app/streamlit_app.py`)
 
+> Extended by spec 008 ([contracts/ui.md](../../008-ui-backtest-comparison/contracts/ui.md)): the main area
+> is now the tabs Forecast | Backtest | Compare models. The content below is the Forecast tab. A
+> "Backtest settings" sidebar expander sits below Run.
+
 Entry point: `streamlit run src/app/streamlit_app.py`. The page holds no forecasting logic; it calls
 [app_service.md](./app_service.md) only.
 

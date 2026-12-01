@@ -9,10 +9,10 @@ import pandas as pd
 from src.models.base import BaseForecaster
 from src.models.naive import NaiveForecaster
 from src.validation.folds import make_fold_spec, make_folds
-from src.validation.results import ComparisonResult, FoldProgress, OnFold
+from src.validation.results import ComparisonResult, FoldProgress, OnFold, WalkForwardResult
 from src.validation.runner import walk_forward
 
-__all__ = ["BASELINE_LABEL", "compare_models"]
+__all__ = ["BASELINE_LABEL", "compare_models", "comparison_table"]
 
 BASELINE_LABEL = "naive (baseline)"
 
@@ -55,10 +55,19 @@ def compare_models(models: Sequence[BaseForecaster] | Mapping[str, BaseForecaste
                 on_fold(FoldProgress(label=p.label, fold=p.fold, done=base + p.done, total=total))
         results[label] = walk_forward(m, df, asset=asset, label=label, plan=plan, on_fold=cb)
 
+    return ComparisonResult(table=comparison_table(results), results=results, plan=plan,
+                            baseline_label=BASELINE_LABEL)
+
+
+def comparison_table(results: Mapping[str, WalkForwardResult],
+                     baseline_label: str = BASELINE_LABEL) -> pd.DataFrame:
+    """One row of aggregate metrics per label plus ratios to the baseline (spec 008 reuses it)."""
+    if baseline_label not in results:
+        raise ValueError(f"results must contain the baseline {baseline_label!r}")
     table = pd.DataFrame({label: r.aggregate for label, r in results.items()}).T
     table.index.name = "label"
-    base = table.loc[BASELINE_LABEL]
+    base = table.loc[baseline_label]
     table["rmse_ratio"] = table["rmse"] / base["rmse"]
     table["mae_ratio"] = table["mae"] / base["mae"]
     table["evaluation"] = "walk_forward"
-    return ComparisonResult(table=table, results=results, plan=plan, baseline_label=BASELINE_LABEL)
+    return table

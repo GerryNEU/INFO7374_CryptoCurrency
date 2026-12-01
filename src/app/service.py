@@ -26,8 +26,8 @@ from src.data.loader import load_series
 from src.models import registry
 from src.models.base import OPTIONAL_COLUMNS
 from src.seed import set_seed
-from src.validation import (FoldPlan, OnFold, RunDescription, compare_models, make_fold_spec,
-                            make_folds)
+from src.validation import (ComparisonResult, FoldPlan, OnFold, RunDescription, compare_models,
+                            make_fold_spec, make_folds)
 from src.validation.compare import BASELINE_LABEL
 from src.validation.errors import FoldConfigError, WalkForwardError
 
@@ -85,6 +85,7 @@ class ScoredForecast:
     metrics: pd.DataFrame          # rows model, naive
     plan: FoldPlan
     description: RunDescription    # the selected model's run description (report metadata)
+    comparison: ComparisonResult | None = None   # model + naive on `plan`; reused by spec 008
 
 
 @dataclass(frozen=True)
@@ -238,6 +239,11 @@ def _fold_overrides(req: RunRequest, n_rows: int, settings: AppSettings) -> dict
     return quick_overrides(n_rows, req.horizon, settings) if req.scheme == "quick_split" else {}
 
 
+def fold_overrides(req: RunRequest, n_rows: int, settings: AppSettings) -> dict[str, Any]:
+    """Fold overrides for ``req.scheme`` (shared with the 008 comparison so both build one plan)."""
+    return _fold_overrides(req, n_rows, settings)
+
+
 def plan_summary(req: RunRequest, df: pd.DataFrame, *, settings: AppSettings | None = None) -> FoldPlan:
     """The exact fold plan a run will use (shown before running, FR-015a)."""
     settings = settings or load_app_settings()
@@ -281,7 +287,8 @@ def run_scored(req: RunRequest, df: pd.DataFrame, *, on_fold: OnFold | None = No
     table = cmp.table.rename(index={req.model: "model", BASELINE_LABEL: "naive"}).loc[["model", "naive"]]
     metrics = table[[c for c in _METRIC_COLUMNS if c in table.columns]].astype("float64")
     metrics.index.name = None
-    return ScoredForecast(records=records, metrics=metrics, plan=cmp.plan, description=res.description)
+    return ScoredForecast(records=records, metrics=metrics, plan=cmp.plan, description=res.description,
+                          comparison=cmp)
 
 
 # ----------------------------------------------------------------------------- forward forecast

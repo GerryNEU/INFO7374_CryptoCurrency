@@ -76,3 +76,15 @@ def test_empty_rejected(df):
 def test_evaluation_column(df):
     cmp = compare_models([SigmaForecaster("log_return", 1)], df, asset="SYN", **FOLDS)
     assert (cmp.table["evaluation"] == "walk_forward").all()
+
+
+def test_comparison_table_matches_compare_models(df):
+    import pandas as pd
+
+    from src.validation.compare import comparison_table
+    cmp = compare_models([SpyForecaster("log_return", 1), SigmaForecaster("log_return", 1)], df,
+                         asset="SYN", **FOLDS)
+    pd.testing.assert_frame_equal(comparison_table(cmp.results), cmp.table)
+    without = {k: v for k, v in cmp.results.items() if k != BASELINE_LABEL}
+    with pytest.raises(ValueError, match="baseline"):
+        comparison_table(without)
