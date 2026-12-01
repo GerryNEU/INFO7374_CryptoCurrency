@@ -83,7 +83,7 @@ Each feature maps to one `/speckit-specify` → `/speckit-plan` → `/speckit-ta
 | 002 | walk-forward-validation     | Purged walk-forward folds, error metrics, multi-model comparison, one-time final holdout evaluation.                                                           | 001                   | Must  | Merged   |
 | 003 | garch-forecaster            | GARCH(1,1) for both targets. Initial variance `ω/(1−α−β)` by default, with an option for the guideline's `ω/(1−α)`. Multi-step h ∈ {1,5,10}. Rebuilds the price path from forecast returns (a drift line is expected). Outputs `sigma` and intervals. | 001                   | Must  | —        |
 | 004 | kalman-forecaster           | Linear Gaussian state space (local level or local linear trend) for both targets. Filtered only (no smoother). Q/H by MLE. Exposes standardized innovations. Multi-step h ∈ {1,5,10}. Tests recover known parameters on a random walk plus noise. | 001                   | Must  | —        |
-| 005 | rnn-lstm-forecasters        | Shared sequence windowing, a scaler fit on the training window only, and a PyTorch trainer. RNN and LSTM with linear output and MSE loss. 2–3 layers, ~16 units. Chronological early stopping. Price target = return then rebuild, checked against the naive baseline. Multi-step h ∈ {1,5,10}. | 001                   | Must  | —        |
+| 005 | rnn-lstm-forecasters        | Shared sequence windowing, a scaler fit on the training window only, and a PyTorch trainer. RNN and LSTM with linear output and MSE loss. 2–3 layers, ~16 units. Chronological early stopping. Price target = return then rebuild, checked against the naive baseline. Multi-step h ∈ {1,5,10}. | 001                   | Must  | Done     |
 | 006 | streamlit-forecast-ui       | User picks asset, dates, model and target. Shows the forecast chart, metrics and report metadata. Builds the model registry. Adds `CNY=X` to `assets.yaml`.     | 001, 002, ≥1 model    | Must  | —        |
 | 007 | backtest-engine             | Turns forecasts into signals traded at t+1. Charges 0.1% per side. Reports gross and net stats. Annualization comes from the asset class.                       | 001, 002              | Bonus | —        |
 | 008 | ui-backtest-comparison      | Adds a backtest tab (equity curve, gross vs net) and a multi-model leaderboard to the UI.                                                                      | 006, 007              | Bonus | —        |
@@ -164,10 +164,11 @@ uv pip install -r requirements.txt   # or: pip install -r requirements.txt
 streamlit run src/app/streamlit_app.py
 
 # Run tests
-pytest                              # offline suite (pyproject sets -m 'not network')
+pytest                              # offline fast suite (pyproject sets -m 'not network and not slow')
 pytest tests/models                 # one package
 pytest tests/models/test_base.py -k leaky   # single test
 pytest -m network                   # live Yahoo Finance smoke tests only
+pytest -m slow                      # full-training model tests (RNN/LSTM accuracy, coverage); no time limit
 pytest --cov=src                    # with coverage (pytest-cov)
 ```
 
