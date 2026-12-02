@@ -304,6 +304,78 @@ which hardly changes sign. A dead band on the implied move (`dead_band` in
 
 ![GARCH strategy equity](../reports/figures/dev_equity_garch_log_return_h1.png)
 
+### Volatility forecasts
+
+GARCH's mean forecast for log returns is the constant `μ`, so the forecast-accuracy table above
+says nothing about the part of GARCH that is meant to work: `σ_t`. Here GARCH's forecast is
+scored against two simple baselines on the same walk-forward folds and the same target days. The
+baselines are a 20-day rolling mean of squared log returns and a RiskMetrics EWMA (`λ = 0.94`);
+both assume a zero mean (`configs/volatility.yaml`). Each forecast for day *t* uses returns up to
+day *t − h* only, and the realized proxy is the squared log return `r_t²` of that day. Every model
+is scored on its forecast of `E[r_t²] = σ_t² + μ²` (for the baselines `μ = 0`; GARCH's `μ²` is
+tiny). Prices are the raw provider closes, not the spike-corrected series used elsewhere, because
+the correction needs the next day's close to recognise a spike; on this development data it
+changes no return. Two losses are reported: variance MAE `mean|p − r²|`, and QLIKE
+`mean(log p + r²/p)` for a forecast `p` (lower is better; it can be negative). `qlike_diff` and
+`variance_mae_ratio` are relative to the EWMA; `fold_win_share` is the share of folds in which a
+model has the lowest QLIKE. Development data only: the holdout had already been read when this
+evaluation was added (spec 011).
+
+BTC-USD · 2018-01-01..2026-05-31 · log_return · expanding scheme · walk-forward · no trading
+
+|    | asset   |   horizon | model       |   n_folds |   n_scored |   variance_mae |   qlike |   qlike_diff |   variance_mae_ratio |   fold_win_share |
+|---:|:--------|----------:|:------------|----------:|-----------:|---------------:|--------:|-------------:|---------------------:|-----------------:|
+|  0 | BTC-USD |         1 | garch       |        90 |       2700 |       0.001412 |  -5.95  |     -0.0576  |                1.1   |           0.4889 |
+|  1 | BTC-USD |         1 | rolling_var |        90 |       2700 |       0.001306 |  -5.714 |      0.1776  |                1.017 |           0.1889 |
+|  2 | BTC-USD |         1 | ewma        |        90 |       2700 |       0.001284 |  -5.892 |      0       |                1     |           0.3222 |
+|  3 | BTC-USD |         5 | garch       |        90 |       2700 |       0.001479 |  -5.89  |     -0.09876 |                1.135 |           0.4    |
+|  4 | BTC-USD |         5 | rolling_var |        90 |       2700 |       0.001326 |  -5.624 |      0.1674  |                1.018 |           0.2333 |
+|  5 | BTC-USD |         5 | ewma        |        90 |       2700 |       0.001303 |  -5.791 |      0       |                1     |           0.3667 |
+|  6 | BTC-USD |        10 | garch       |        90 |       2698 |       0.00155  |  -5.847 |     -0.1143  |                1.172 |           0.4222 |
+|  7 | BTC-USD |        10 | rolling_var |        90 |       2698 |       0.001341 |  -5.541 |      0.1919  |                1.014 |           0.2444 |
+|  8 | BTC-USD |        10 | ewma        |        90 |       2698 |       0.001322 |  -5.733 |      0       |                1     |           0.3333 |
+
+The same comparison for every coin in scope:
+
+BTC-USD, ETH-USD, SOL-USD, BNB-USD, XRP-USD · 2018-01-01..2026-05-31 · log_return · expanding scheme · walk-forward · no trading
+
+|    | asset   |   horizon | best_qlike   | best_variance_mae   |   garch_qlike_diff |   garch_mae_ratio |
+|---:|:--------|----------:|:-------------|:--------------------|-------------------:|------------------:|
+|  0 | BTC-USD |         1 | garch        | ewma                |          -0.0576   |             1.1   |
+|  1 | BTC-USD |         5 | garch        | ewma                |          -0.09876  |             1.135 |
+|  2 | BTC-USD |        10 | garch        | ewma                |          -0.1143   |             1.172 |
+|  3 | ETH-USD |         1 | garch        | ewma                |          -0.01391  |             1.056 |
+|  4 | ETH-USD |         5 | garch        | ewma                |          -0.02589  |             1.078 |
+|  5 | ETH-USD |        10 | garch        | ewma                |          -0.01985  |             1.096 |
+|  6 | SOL-USD |         1 | ewma         | ewma                |           0.002367 |             1.131 |
+|  7 | SOL-USD |         5 | garch        | ewma                |          -0.04421  |             1.241 |
+|  8 | SOL-USD |        10 | garch        | ewma                |          -0.05467  |             1.321 |
+|  9 | BNB-USD |         1 | garch        | ewma                |          -0.03626  |             1.079 |
+| 10 | BNB-USD |         5 | garch        | ewma                |          -0.03232  |             1.169 |
+| 11 | BNB-USD |        10 | garch        | ewma                |          -0.05297  |             1.27  |
+| 12 | XRP-USD |         1 | garch        | ewma                |          -0.2053   |             1.134 |
+| 13 | XRP-USD |         5 | garch        | ewma                |          -0.2474   |             1.341 |
+| 14 | XRP-USD |        10 | garch        | ewma                |          -0.2659   |             1.551 |
+
+**The two losses disagree, and QLIKE is the one to trust.** By QLIKE, GARCH is the best of the
+three models in 14 of the 15 asset × horizon cells; the exception, SOL-USD at h = 1, is a near tie
+with the EWMA. By variance MAE, the EWMA is best everywhere and GARCH is last. The squared return
+is a very noisy, right-skewed proxy for the true variance: on most days it is below its expected
+value, with a few very large days. An absolute-error loss on it is minimised by a forecast near
+the *median* of `r²`, so it rewards forecasts that sit low. QLIKE is one of the losses that rank
+forecasts correctly despite a noisy proxy (Patton, 2011), and it penalises under-prediction more
+than over-prediction. So the claim that GARCH's value lies in `σ_t` holds against simple baselines
+under the robust loss, but the margin over the EWMA is small, and no test of its significance was
+run.
+
+Why GARCH does better under one loss and worse under the other is not established here. The chart
+suggests two candidate explanations to investigate: GARCH's forecast jumps highest after large
+moves, which QLIKE would reward; and from 2023 on it sits above realized volatility, perhaps
+because it mean-reverts towards a long-run variance estimated on an expanding window that includes
+the more turbulent early years, which variance MAE would punish.
+
+![BTC forecast volatility](../reports/figures/dev_volatility_btc_h1.png)
+
 ### Residual diagnostics (in-sample)
 
 If GARCH captures the volatility clustering, its standardized residuals — and their squares —
@@ -485,7 +557,10 @@ standardized residuals show no remaining clustering in section 5) — not for di
 4. Set `holdout.mode: final_eval` in `configs/data.yaml`, run
    `notebooks/03_holdout_evaluation.ipynb` (it re-renders this report), then set
    `holdout.mode: dev` again.
-5. Seed, horizons, fold settings, costs and model hyperparameters live in `configs/`
+5. Volatility forecasts (section 5, development data, `holdout.mode: dev`):
+   `python -m src.analysis.volatility` (settings in `configs/volatility.yaml`), then
+   `python -m src.analysis.report` to re-render this report.
+6. Seed, horizons, fold settings, costs and model hyperparameters live in `configs/`
    (`experiment.yaml`, `validation.yaml`, `backtest.yaml`, `models/*.yaml`, `analysis.yaml`);
    the frozen manifest under `reports/manifests/` records the exact values used.
-6. Tests: `pytest` (fast, offline), `pytest -m slow` (full-training and notebook-execution tests).
+7. Tests: `pytest` (fast, offline), `pytest -m slow` (full-training and notebook-execution tests).

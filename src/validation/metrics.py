@@ -10,7 +10,7 @@ from typing import Any
 
 import numpy as np
 
-__all__ = ["rmse", "mae", "mape", "directional_accuracy", "compute_metrics"]
+__all__ = ["rmse", "mae", "mape", "directional_accuracy", "compute_metrics", "variance_mae", "qlike"]
 
 TARGETS = ("price", "log_return")
 
@@ -73,6 +73,35 @@ def directional_accuracy(y_true: Any, y_pred: Any, ref: Any = None) -> tuple[flo
         return float("nan"), n_excluded
     hits = np.sign(actual[usable]) == np.sign(forecast[usable])
     return float(hits.mean()), n_excluded
+
+
+def _variance_pairs(y_sq: Any, var_pred: Any) -> tuple[np.ndarray, np.ndarray]:
+    """Scored rows (``y_sq`` not NaN); the forecast must be finite and > 0 on every scored row."""
+    y, p = _arrays(y_sq, var_pred)
+    keep = ~np.isnan(y)
+    y, p = y[keep], p[keep]
+    if np.any(y < 0):
+        raise ValueError("realized variance (squared return) must be >= 0")
+    if not np.all(np.isfinite(p) & (p > 0)):
+        raise ValueError("variance forecasts must be finite and > 0 on every scored row")
+    return y, p
+
+
+def variance_mae(y_sq: Any, var_pred: Any) -> float:
+    """Mean absolute error between the variance forecast and the realized squared return."""
+    y, p = _variance_pairs(y_sq, var_pred)
+    return float(np.mean(np.abs(p - y))) if y.size else float("nan")
+
+
+def qlike(y_sq: Any, var_pred: Any) -> float:
+    """QLIKE loss ``mean(log(p) + y / p)``; lower is better and the value can be negative.
+
+    ``y`` is the realized squared return and ``p`` the variance forecast. QLIKE is robust to the
+    noise in ``y`` as a proxy for the true variance (Patton 2011) and penalizes under-prediction more
+    than over-prediction.
+    """
+    y, p = _variance_pairs(y_sq, var_pred)
+    return float(np.mean(np.log(p) + y / p)) if y.size else float("nan")
 
 
 def compute_metrics(y_true: Any, y_pred: Any, *, target: str, ref: Any = None) -> dict[str, float | int]:

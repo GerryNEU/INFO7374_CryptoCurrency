@@ -11,10 +11,11 @@ from src.validation.errors import (FoldConfigError, HoldoutModeError, HoldoutReu
 from src.validation.final_eval import final_classification, final_evaluation
 from src.validation.folds import Fold, FoldPlan, FoldSpec, make_fold_spec, make_folds
 from src.validation.leakage import check_classifier_walk_forward_leakage, check_walk_forward_leakage
-from src.validation.metrics import compute_metrics, directional_accuracy, mae, mape, rmse
+from src.validation.metrics import compute_metrics, directional_accuracy, mae, mape, qlike, rmse, variance_mae
 from src.validation.results import (ComparisonResult, FoldProgress, OnFold, RunDescription,
                                     WalkForwardResult)
 from src.validation.runner import walk_forward
+from src.validation.volatility import VolatilityComparison, compare_volatility, volatility_table
 
 __all__ = [
     "FoldSpec", "Fold", "FoldPlan", "make_fold_spec", "make_folds",
@@ -25,4 +26,6 @@ __all__ = [
     # spec 010: direction classifiers
     "ClassificationResult", "walk_forward_classifier", "final_classification",
     "check_classifier_walk_forward_leakage", "classification_metrics", "confusion_matrix",
+    # spec 011: volatility-forecast scoring
+    "variance_mae", "qlike", "VolatilityComparison", "compare_volatility", "volatility_table",
 ]

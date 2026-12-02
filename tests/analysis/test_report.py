@@ -28,9 +28,12 @@ ALLOWED_TABLES = {
     "dev_forecast_leaderboard", "dev_backtest_net", "dev_backtest_gross", "dev_failures",
     "dev_garch_params", "dev_garch_diagnostics", "dev_kalman_diagnostics",
     "holdout_forecast_metrics", "holdout_vs_walk_forward", "holdout_backtest",
+    # spec 011: volatility-forecast evaluation (src/analysis/volatility.py)
+    "dev_volatility_btc", "dev_volatility_summary",
 }
 ALLOWED_FIGURES = re.compile(
     r"^(eda_(price|returns|hist_qq|acf_returns|acf_sq_returns|rolling_vol)"
+    r"|dev_volatility_btc_h1"
     r"|dev_(forecast|equity)_[a-z]+_(price|log_return)_h1"
     r"|holdout_(forecast|equity)_[a-z]+_(price|log_return)_h(1|5|10)"
     r"|holdout_vs_wf_rmse)$")

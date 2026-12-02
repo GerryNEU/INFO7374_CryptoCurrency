@@ -74,6 +74,7 @@ pytest --cov=src        # with coverage
 
 ```bash
 python -m src.analysis.report     # re-render docs/final_report.md from the saved tables and figures
+python -m src.analysis.volatility # score GARCH sigma vs rolling/EWMA baselines (dev data; writes reports/tables/dev_volatility*)
 ```
 
 The full pipeline (EDA → walk-forward grid → freeze → one-time holdout run) is described in

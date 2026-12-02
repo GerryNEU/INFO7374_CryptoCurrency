@@ -10,6 +10,8 @@ CONTRACT = [
     # spec 010 direction classifiers
     "ClassificationResult", "walk_forward_classifier", "final_classification",
     "check_classifier_walk_forward_leakage", "classification_metrics", "confusion_matrix",
+    # spec 011 volatility-forecast scoring
+    "variance_mae", "qlike", "VolatilityComparison", "compare_volatility", "volatility_table",
 ]
 
 

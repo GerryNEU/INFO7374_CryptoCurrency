@@ -162,6 +162,48 @@ which hardly changes sign. A dead band on the implied move (`dead_band` in
 
 ![GARCH strategy equity](../reports/figures/dev_equity_garch_log_return_h1.png)
 
+### Volatility forecasts
+
+GARCH's mean forecast for log returns is the constant `μ`, so the forecast-accuracy table above
+says nothing about the part of GARCH that is meant to work: `σ_t`. Here GARCH's forecast is
+scored against two simple baselines on the same walk-forward folds and the same target days. The
+baselines are a 20-day rolling mean of squared log returns and a RiskMetrics EWMA (`λ = 0.94`);
+both assume a zero mean (`configs/volatility.yaml`). Each forecast for day *t* uses returns up to
+day *t − h* only, and the realized proxy is the squared log return `r_t²` of that day. Every model
+is scored on its forecast of `E[r_t²] = σ_t² + μ²` (for the baselines `μ = 0`; GARCH's `μ²` is
+tiny). Prices are the raw provider closes, not the spike-corrected series used elsewhere, because
+the correction needs the next day's close to recognise a spike; on this development data it
+changes no return. Two losses are reported: variance MAE `mean|p − r²|`, and QLIKE
+`mean(log p + r²/p)` for a forecast `p` (lower is better; it can be negative). `qlike_diff` and
+`variance_mae_ratio` are relative to the EWMA; `fold_win_share` is the share of folds in which a
+model has the lowest QLIKE. Development data only: the holdout had already been read when this
+evaluation was added (spec 011).
+
+<!-- table:dev_volatility_btc -->
+
+The same comparison for every coin in scope:
+
+<!-- table:dev_volatility_summary -->
+
+**The two losses disagree, and QLIKE is the one to trust.** By QLIKE, GARCH is the best of the
+three models in 14 of the 15 asset × horizon cells; the exception, SOL-USD at h = 1, is a near tie
+with the EWMA. By variance MAE, the EWMA is best everywhere and GARCH is last. The squared return
+is a very noisy, right-skewed proxy for the true variance: on most days it is below its expected
+value, with a few very large days. An absolute-error loss on it is minimised by a forecast near
+the *median* of `r²`, so it rewards forecasts that sit low. QLIKE is one of the losses that rank
+forecasts correctly despite a noisy proxy (Patton, 2011), and it penalises under-prediction more
+than over-prediction. So the claim that GARCH's value lies in `σ_t` holds against simple baselines
+under the robust loss, but the margin over the EWMA is small, and no test of its significance was
+run.
+
+Why GARCH does better under one loss and worse under the other is not established here. The chart
+suggests two candidate explanations to investigate: GARCH's forecast jumps highest after large
+moves, which QLIKE would reward; and from 2023 on it sits above realized volatility, perhaps
+because it mean-reverts towards a long-run variance estimated on an expanding window that includes
+the more turbulent early years, which variance MAE would punish.
+
+![BTC forecast volatility](../reports/figures/dev_volatility_btc_h1.png)
+
 ### Residual diagnostics (in-sample)
 
 If GARCH captures the volatility clustering, its standardized residuals — and their squares —
@@ -246,7 +288,10 @@ standardized residuals show no remaining clustering in section 5) — not for di
 4. Set `holdout.mode: final_eval` in `configs/data.yaml`, run
    `notebooks/03_holdout_evaluation.ipynb` (it re-renders this report), then set
    `holdout.mode: dev` again.
-5. Seed, horizons, fold settings, costs and model hyperparameters live in `configs/`
+5. Volatility forecasts (section 5, development data, `holdout.mode: dev`):
+   `python -m src.analysis.volatility` (settings in `configs/volatility.yaml`), then
+   `python -m src.analysis.report` to re-render this report.
+6. Seed, horizons, fold settings, costs and model hyperparameters live in `configs/`
    (`experiment.yaml`, `validation.yaml`, `backtest.yaml`, `models/*.yaml`, `analysis.yaml`);
    the frozen manifest under `reports/manifests/` records the exact values used.
-6. Tests: `pytest` (fast, offline), `pytest -m slow` (full-training and notebook-execution tests).
+7. Tests: `pytest` (fast, offline), `pytest -m slow` (full-training and notebook-execution tests).
