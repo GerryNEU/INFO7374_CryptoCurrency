@@ -1,0 +1,222 @@
+# Forecasting and Trading Bitcoin with GARCH, Kalman Filter, RNN and LSTM
+
+*INFO7374 Trading System Engineering — final project report.*
+
+> This file is generated. Edit `docs/report/final_report.template.md` and re-render with
+> `python -m src.analysis.report`. Every table below is produced by the notebooks in `notebooks/`
+> and embedded unchanged; the first line of each table states the asset, date range, target,
+> horizon, validation scheme, whether the numbers come from walk-forward validation or the final
+> holdout, and the cost assumption.
+
+## 1. Goal and data
+
+The project forecasts daily Bitcoin (`BTC-USD`) prices and log returns with four model families —
+GARCH(1,1), a linear Gaussian Kalman filter, a recurrent neural network (RNN) and an LSTM — turns
+the forecasts into trading signals, and measures the strategies out of sample net of transaction
+costs. The pipeline and the Streamlit UI work for all eleven assets of the course guideline (BTC,
+gold and crude-oil futures, seven major FX pairs and USD/CNY); this report studies Bitcoin.
+
+**Data conventions.**
+
+- Daily bars from Yahoo Finance: `yf.download(ticker, start, end, interval="1d", auto_adjust=False)`;
+  `end` is exclusive; the `Close` column is the series modelled.
+- Log return `r_t = ln(Close_t) − ln(Close_{t−1})`; the return series is one observation shorter
+  than the price series.
+- One-day price spikes that fully reverse the next day are corrected by default (the raw close is
+  kept as `close_raw`; the number of corrected bars is in the summary table).
+- **Locked holdout.** Every bar on or after **2026-06-01** is the final holdout. It was never
+  fetched, cached or used while models were developed and tuned; it was read exactly once per
+  frozen configuration, after freezing (section 6).
+
+## 2. Bitcoin: exploratory analysis (development data)
+
+![BTC close price](../reports/figures/eda_price.png)
+
+![BTC daily log returns](../reports/figures/eda_returns.png)
+
+### Summary statistics
+
+<!-- table:eda_summary -->
+
+![Return distribution](../reports/figures/eda_hist_qq.png)
+
+### Stationarity
+
+ADF tests the null of a unit root; KPSS tests the null of stationarity. Reading both together
+guards against the low power of either test alone.
+
+<!-- table:eda_stationarity -->
+
+### Autocorrelation and volatility clustering
+
+![ACF/PACF of returns](../reports/figures/eda_acf_returns.png)
+
+![ACF/PACF of squared returns](../reports/figures/eda_acf_sq_returns.png)
+
+<!-- table:eda_ljung_box -->
+
+<!-- table:eda_arch_lm -->
+
+![Rolling volatility](../reports/figures/eda_rolling_vol.png)
+
+**What this means for the models.** A non-stationary log price with stationary log returns means
+the models should forecast returns; price forecasts are rebuilt from forecast returns. Weak linear
+autocorrelation in returns means direction is hard to predict, so every model is compared with the
+naive "tomorrow = today" baseline. Strongly autocorrelated squared returns and significant ARCH
+effects mean volatility clusters, which is exactly what GARCH models. Heavy tails mean normal
+prediction intervals understate extreme moves.
+
+## 3. Models
+
+All four models implement one interface (`fit(train) → predict(test)`, output column `y_pred`,
+optional `sigma`, `lower`, `upper`) and support both targets and horizons h ∈ {1, 5, 10}.
+
+**GARCH(1,1).** `r_t = μ + σ_t ε_t`, `σ_t² = ω + α (r_{t−1} − μ)² + β σ_{t−1}²`.
+The guideline initialises the variance at `σ_1² = ω / (1 − α)`, which is the long-run variance of
+an **ARCH(1)** model. For GARCH(1,1) the long-run variance is `ω / (1 − α − β)`; with Bitcoin's
+high persistence (β well above α) the two differ by a large factor. The project uses
+`ω / (1 − α − β)` by default and keeps the guideline's value as a configuration option; the
+fitted parameters under both choices are compared below. Because the mean equation is the
+constant `μ`, the GARCH price forecast is a straight line with drift by construction — that is
+expected, and GARCH's value lies in `σ_t` and the prediction intervals.
+
+<!-- table:dev_garch_params -->
+
+**Kalman filter.** Measurement `y_t = Z α_t + ε_t`, `ε_t ~ N(0, H)`; transition
+`α_t = T α_{t−1} + η_t`, `η_t ~ N(0, Q)` (local level). `Q` and `H` are estimated by maximum
+likelihood on each training window. Forecasts and signals use **filtered** states only; the
+smoother, which looks at future observations, is never used.
+
+**RNN.** `a(t) = b + W h(t−1) + U x(t)`, `h(t) = tanh(a(t))`, `o(t) = c + V h(t)`.
+
+**LSTM.** Input, forget and output gates; candidate memory `C̃(t)`;
+`c(t) = f ∘ c(t−1) + i ∘ C̃(t)`; `h(t) = o ∘ tanh(c(t))`; `y(t) = h(t) W_y + b_y`.
+
+For regression the RNN and LSTM use a **linear** output and mean-squared-error loss (the
+guideline's softmax applies to classification). Networks trained directly on price learn
+"tomorrow ≈ today", so for the price target they predict log returns internally and rebuild the
+price; the naive baseline shows whether that adds anything. Two to three layers of about 16 units,
+inputs scaled on the training window only, early stopping on a validation slice cut from the end
+of the training window.
+
+## 4. Validation and backtest rules
+
+- **Purged walk-forward validation** on development data: an expanding training window, 30-day
+  test windows, a fresh model per fold, and a purge gap of at least the forecast horizon between
+  training and test rows. Nothing is shuffled; every transform is fitted on training rows only.
+- **Trading rule.** The sign of the forecast move gives the position; a forecast for day *d* is
+  decided at *d − h* and trades at the next close (never the same bar). Horizons above 1 use *h*
+  staggered sleeves, so exposure is fractional.
+- **Costs.** 0.1% of traded notional per side on every entry and exit; every backtest table shows
+  gross and net results side by side, with buy-and-hold over the same days.
+- **Annualization** comes from the asset's calendar (Bitcoin trades 365 days a year).
+
+## 5. Development results (walk-forward)
+
+### Forecast accuracy
+
+`rmse_ratio` and `mae_ratio` are relative to the naive baseline of the same target and horizon
+(below 1 = better than naive).
+
+<!-- table:dev_forecast_leaderboard -->
+
+<!-- table:dev_failures -->
+
+![GARCH log-return forecasts](../reports/figures/dev_forecast_garch_log_return_h1.png)
+
+![LSTM price forecasts](../reports/figures/dev_forecast_lstm_price_h1.png)
+
+### Trading performance
+
+<!-- table:dev_backtest_net -->
+
+<!-- table:dev_backtest_gross -->
+
+![GARCH strategy equity](../reports/figures/dev_equity_garch_log_return_h1.png)
+
+### Residual diagnostics (in-sample)
+
+If GARCH captures the volatility clustering, its standardized residuals — and their squares —
+should show no remaining autocorrelation. The Kalman filter's standardized innovations should be
+close to white noise if the local-level model fits.
+
+<!-- table:dev_garch_diagnostics -->
+
+<!-- table:dev_kalman_diagnostics -->
+
+## 6. Final holdout results
+
+The configuration evaluated here was frozen before the holdout was read; its fingerprint and the
+number of holdout runs are recorded below.
+
+<!-- holdout:meta -->
+
+<!-- table:holdout_forecast_metrics -->
+
+<!-- table:holdout_vs_walk_forward -->
+
+![Walk-forward vs holdout RMSE](../reports/figures/holdout_vs_wf_rmse.png)
+
+<!-- table:holdout_backtest -->
+
+![GARCH holdout equity](../reports/figures/holdout_equity_garch_log_return_h1.png)
+
+### Does anything beat the naive baseline and buy-and-hold after costs?
+
+Read with the three holdout tables above; no figure in this section is typed by hand.
+
+- **Price target: no.** For every horizon, no model's `rmse` in *Holdout forecast accuracy* is
+  below the naive row of the same horizon; the closest models stay within a fraction of a percent
+  above it. This repeats
+  the walk-forward result: with returns this close to unpredictable, "tomorrow = today" is very
+  hard to beat on price error.
+- **Log-return target: yes on error, no on direction.** All four models have a clearly lower
+  `rmse` than the naive log-return baseline. That baseline repeats the last return, so the gain
+  mostly comes from shrinking forecasts towards a small mean rather than from reading the next
+  move: directional accuracy (`dir_acc`) is below one half for every model.
+- **Walk-forward vs holdout.** Return-forecast errors are lower on the holdout than in
+  walk-forward for every model, including naive (*Holdout next to walk-forward*). The holdout was a
+  calmer six months than the 2018–2026 average, so the lower error reflects the market, not better
+  models. Price errors, which scale with the price level, are higher.
+- **Trading, net of costs: nothing reliable.** GARCH and the Kalman log-return strategies forecast
+  a positive mean throughout, so they stayed long and simply tracked buy-and-hold, which lost money
+  over the holdout (*Holdout backtest*). RNN and LSTM traded more and paid more cost; LSTM lost less
+  than buy-and-hold but still lost. The two positive net results are isolated: the Kalman price
+  strategy at horizon 10 lost most of its capital in walk-forward (*Trading performance*), and the
+  naive log-return strategy at horizon 5 earned only a small return there. Over 183 days they
+  should be read as noise, not as an edge.
+
+**Conclusion.** Over the frozen holdout no model family beats the naive baseline on price error,
+and none beats buy-and-hold after costs in a way that is consistent with its walk-forward record.
+GARCH remains useful for what it is built for — volatility and prediction intervals (its
+standardized residuals show no remaining clustering in section 5) — not for direction.
+
+## 7. Limitations and extensions
+
+- One asset and one six-month holdout: the holdout estimate is unbiased but noisy, and it covers a
+  single market regime.
+- Signals use only the sign of the forecast with a fixed cost rate; no position sizing by forecast
+  confidence or volatility, no slippage model beyond the per-side cost.
+- Residual diagnostics are in-sample by design.
+- For horizons above 1 the first holdout forecasts are decided on the last development days, so
+  those backtests start a few days before the cutoff (see `n_days` in the holdout backtest table).
+  No holdout data enters any decision; only the profit-and-loss window is slightly wider.
+- The Kalman filter's standardized innovations remain autocorrelated, so the local-level model
+  leaves structure unexplained; a local linear trend or an ARMA measurement error are candidates.
+- Extensions: a three-class direction classifier (down / flat / up) as a signal source, external
+  factors (DXY, VIX, S&P 500, ETH) as model inputs, and volatility-targeted position sizing from
+  GARCH's `σ_t`.
+
+## 8. How to reproduce
+
+1. `source .venv/bin/activate && pip install -r requirements.txt`
+2. Check `configs/data.yaml → holdout.mode: dev`.
+3. Run `notebooks/01_btc_eda.ipynb`, then `notebooks/02_model_comparison.ipynb`
+   (`RUN_GRID = True`; this fits every model and freezes the configuration).
+4. Set `holdout.mode: final_eval` in `configs/data.yaml`, run
+   `notebooks/03_holdout_evaluation.ipynb` (it re-renders this report), then set
+   `holdout.mode: dev` again.
+5. Seed, horizons, fold settings, costs and model hyperparameters live in `configs/`
+   (`experiment.yaml`, `validation.yaml`, `backtest.yaml`, `models/*.yaml`, `analysis.yaml`);
+   the frozen manifest under `reports/manifests/` records the exact values used.
+6. Tests: `pytest` (fast, offline), `pytest -m slow` (full-training and notebook-execution tests).

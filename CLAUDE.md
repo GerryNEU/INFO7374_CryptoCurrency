@@ -108,9 +108,11 @@ src/
   validation/             # Walk-forward / rolling-origin evaluation, metrics (RMSE, MAE, MAPE, directional accuracy)
   strategy/               # Signal generation from forecasts, backtest engine, performance stats
   app/                    # Streamlit UI (entry point: src/app/streamlit_app.py)
-notebooks/                # Exploratory analysis and reports (BTC focus); import from src/, don't duplicate logic
+  analysis/               # BTC EDA statistics, comparison grid, frozen manifest, holdout run, report rendering (009)
+notebooks/                # 01_btc_eda, 02_model_comparison, 03_holdout_evaluation; call src/analysis only (no def/class/lambda)
+reports/                  # Tracked outputs: figures/, tables/, dev/ (saved grid), manifests/, holdout/ (runs.jsonl + results)
 tests/                    # pytest suite mirroring src/ (tests/data, tests/models, ...)
-docs/                     # Course guideline and project write-ups
+docs/                     # Course guideline, report template (docs/report/) and rendered docs/final_report.md
 ```
 
 ## Architecture Conventions
@@ -156,6 +158,13 @@ The constitution (`.specify/memory/constitution.md`, v2.1.0) is authoritative. I
   - A forecast for row `d` is decided at `d − h` and fills at the close (`close_next`, default) or open (`open_next`) of the next row. Horizons > 1 use `h` staggered 1/h sleeves, so exposure is fractional in [−1, 1]. Missing forecasts go flat (or `hold`).
   - Returns are exposure × simple return; `cost = c · traded · (1 + gross)` so net = gross − cost exactly. A non-positive previous close (CL=F 2020) forces the strategy flat for that day; buy-and-hold keeps its position.
   - Exports: `ledger_csv()`, `summary_json()`. Leakage is guarded by `tests/strategy/test_leakage.py`.
+- **Analysis layer.** `src/analysis/` (009) sits above `validation`/`strategy`, never imports `src.app`, and is used only by notebooks and tests. Settings: `configs/analysis.yaml` (`load_analysis_settings(profile)`; profiles `report` and `quick`, the latter re-rooted to the gitignored `data/processed/quick`).
+  - `require_dev_mode()` is the first call of every EDA / comparison / freeze entry point (`load_eda_series`, `fit_for_diagnostics`, `run_grid`, `freeze`); they refuse in `final_eval` before any data access.
+  - `stats.py` returns `TestResult`s (ADF, KPSS, Ljung-Box on x and x², ARCH-LM, Jarque-Bera; reject iff p < alpha). Diagnostics read only `GarchForecaster.fitted_` and `KalmanForecaster.standardized_innovations()`; their target/horizon come from `analysis.yaml → diagnostics`.
+  - `run_grid()` runs models one at a time on one shared plan per (target, horizon), records failures, always adds naive; `save_grid()`/`load_grid()` persist it under `reports/dev/`.
+  - `freeze()` writes `reports/manifests/manifest-<fp12>.json` (SHA-256 of the settings block only) and `ACTIVE`; never overwrites; records `prior_holdout_runs`. `diff_manifest()` lists drifted dotted paths.
+  - `run_holdout(settings, force=False, today=None)`: mode `final_eval` → active manifest → no drift → reload the completed run unless `force`. One completed run per manifest; `forced` comes only from `reports/holdout/runs.jsonl`. The walk-forward join is used only when the saved grid's fingerprint equals the manifest's. Nothing in `src/analysis` edits `configs/data.yaml`.
+  - `render_report()` / `python -m src.analysis.report` fills `docs/report/final_report.template.md` (`<!-- table:name -->`, `<!-- holdout:meta -->`) into `docs/final_report.md` and fails listing every missing table or figure.
 - **Transaction costs (NON-NEGOTIABLE).** Every backtest charges costs, by default 0.1% per side, configured in `configs/`. Results report both gross and net performance.
 - **Calendars differ by asset.** BTC trades 7 days a week. FX trades 5 days a week, and futures follow exchange holidays. Do not hard-code 252 or 365. Derive the annualization factor from the asset's calendar in `configs/assets.yaml` via `configs/backtest.yaml → annualization`.
 - **Reproducibility.**
@@ -189,9 +198,11 @@ streamlit run src/app/streamlit_app.py
 pytest                              # offline fast suite (pyproject sets -m 'not network and not slow')
 pytest tests/models                 # one package
 pytest tests/app                    # UI service, report, sweep and AppTest page tests
+pytest tests/analysis tests/notebooks  # 009 analysis layer and notebook lint
+python -m src.analysis.report       # re-render docs/final_report.md from saved tables/figures
 pytest tests/models/test_base.py -k leaky   # single test
 pytest -m network                   # live Yahoo Finance smoke tests only
-pytest -m slow                      # full-training model tests (RNN/LSTM accuracy, coverage); no time limit
+pytest -m slow                      # full-training model tests, 200-rep verdict rates, notebook execution; no time limit
 pytest --cov=src                    # with coverage (pytest-cov)
 ```
 
