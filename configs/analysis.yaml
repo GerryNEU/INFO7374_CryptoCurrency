@@ -1,0 +1,38 @@
+# Analysis settings (spec 009, FR-002 / FR-010; schema: specs/009-btc-analysis-report/contracts/config_schema.md).
+# Every number used by src/analysis comes from here. Read by src/analysis/settings.py.
+asset: BTC-USD
+price_source: corrected          # corrected | raw
+alpha: 0.05                      # significance level for every verdict (reject iff p < alpha)
+ljung_box_lags: [5, 10, 20]
+arch_lm_lags: 10
+acf_max_lag: 40
+rolling_vol_window: 30           # rows of the asset's own calendar
+adf_regression:
+  log_price: ct                  # c | ct | n
+  log_return: c
+diagnostics:                     # in-sample residual diagnostics (FR-004); no literals in code (constitution V)
+  target: log_return             # price | log_return
+  horizon: 1                     # 1 | 5 | 10 (residuals come from the fit; horizon only builds the model)
+
+outputs:
+  figures: reports/figures
+  tables: reports/tables
+  dev: reports/dev
+  manifests: reports/manifests
+  holdout: reports/holdout
+  report_template: docs/report/final_report.template.md
+  report_out: docs/final_report.md
+
+profiles:
+  report:                        # default; produces the numbers in the report
+    eda_start: 2014-09-17
+    comparison_start: 2018-01-01
+    grid:                        # FR-010: 16 required cells; naive is always added per (target, horizon)
+      - {models: [garch, kalman, rnn, lstm], targets: [price, log_return], horizons: [1]}
+      - {models: [garch, kalman],            targets: [price, log_return], horizons: [5, 10]}
+  quick:                         # smoke runs and the notebook-execution test
+    eda_start: 2023-01-01
+    comparison_start: 2023-01-01
+    grid:
+      - {models: [garch, kalman], targets: [log_return], horizons: [1]}
+    outputs_root: data/processed/quick   # gitignored; never overwrites reports/ or docs/

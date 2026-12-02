@@ -1,0 +1,8 @@
+,init_variance,test,series,lag,statistic,p_value,alpha,reject,verdict,p_value_bounded,note,params
+0,unconditional,ljung_box,garch_std_resid,5,7.676244094,0.1750042445,0.05,False,no autocorrelation,False,,"{""n_dropped"": 0, ""nobs"": 3072}"
+1,unconditional,ljung_box,garch_std_resid,10,11.03754729,0.3546002145,0.05,False,no autocorrelation,False,,"{""n_dropped"": 0, ""nobs"": 3072}"
+2,unconditional,ljung_box,garch_std_resid,20,17.5167409,0.6192094443,0.05,False,no autocorrelation,False,,"{""n_dropped"": 0, ""nobs"": 3072}"
+3,unconditional,ljung_box_sq,garch_std_resid^2,5,4.480341807,0.4825179379,0.05,False,no autocorrelation,False,,"{""n_dropped"": 0, ""nobs"": 3072}"
+4,unconditional,ljung_box_sq,garch_std_resid^2,10,5.922028469,0.8217709594,0.05,False,no autocorrelation,False,,"{""n_dropped"": 0, ""nobs"": 3072}"
+5,unconditional,ljung_box_sq,garch_std_resid^2,20,8.635135728,0.9867609067,0.05,False,no autocorrelation,False,,"{""n_dropped"": 0, ""nobs"": 3072}"
+6,unconditional,jarque_bera,garch_std_resid,,23449.11291,0,0.05,True,non-normal,False,,"{""n_dropped"": 0, ""nobs"": 3072}"
