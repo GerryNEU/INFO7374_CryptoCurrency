@@ -141,8 +141,8 @@ def build_panel(
     panel_cfg = cfg.data.panel
 
     by_key = {f.key: f for f in cfg.factors}
-    if factors is None:
-        selected = list(cfg.factors)
+    if factors is None:   # default: every factor except one that is the target itself (ETH-USD)
+        selected = [f for f in cfg.factors if f.ticker != asset.ticker]
     else:
         unknown = [k for k in factors if k not in by_key]
         if unknown:

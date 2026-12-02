@@ -1,20 +1,31 @@
-# Asset universe from the course guideline (exactly 11; CNY=X added in spec 006) and default external factors.
+# Asset universe and default external factors.
 # Schema: specs/001-data-layer-model-interface/contracts/config_schema.md
+#
+# Scope: this is the cryptocurrency team's project (the FX team covers FX separately). Only assets
+# with `in_scope: true` (the default) appear in the UI and the sweeps; BTC-USD is the focus asset.
+# The other guideline assets (commodities, FX, CNY=X from spec 006) stay configured with
+# `in_scope: false`: resolve_asset() still knows them, and flipping the flag brings one back.
 assets:
+  # -- in scope: cryptocurrencies (7-day calendar, annualization 365)
   - {ticker: BTC-USD,  name: Bitcoin,           asset_class: crypto,    calendar: 7d,      has_volume: true,  aliases: []}
-  - {ticker: GC=F,     name: Gold futures,      asset_class: commodity, calendar: weekday, has_volume: true,  aliases: []}
-  - {ticker: CL=F,     name: Crude oil futures, asset_class: commodity, calendar: weekday, has_volume: true,  aliases: []}
-  - {ticker: EURUSD=X, name: EUR/USD,           asset_class: fx,        calendar: weekday, has_volume: false, aliases: []}
-  - {ticker: GBPUSD=X, name: GBP/USD,           asset_class: fx,        calendar: weekday, has_volume: false, aliases: []}
-  - {ticker: USDJPY=X, name: USD/JPY,           asset_class: fx,        calendar: weekday, has_volume: false, aliases: [JPY=X]}
-  - {ticker: USDCHF=X, name: USD/CHF,           asset_class: fx,        calendar: weekday, has_volume: false, aliases: [CHF=X]}
-  - {ticker: AUDUSD=X, name: AUD/USD,           asset_class: fx,        calendar: weekday, has_volume: false, aliases: []}
-  - {ticker: USDCAD=X, name: USD/CAD,           asset_class: fx,        calendar: weekday, has_volume: false, aliases: [CAD=X]}
-  - {ticker: NZDUSD=X, name: NZD/USD,           asset_class: fx,        calendar: weekday, has_volume: false, aliases: []}
-  - {ticker: CNY=X,    name: USD/CNY,           asset_class: fx,        calendar: weekday, has_volume: false, aliases: []}
+  - {ticker: ETH-USD,  name: Ethereum,          asset_class: crypto,    calendar: 7d,      has_volume: true,  aliases: []}
+  - {ticker: SOL-USD,  name: Solana,            asset_class: crypto,    calendar: 7d,      has_volume: true,  aliases: []}
+  - {ticker: BNB-USD,  name: BNB,               asset_class: crypto,    calendar: 7d,      has_volume: true,  aliases: []}
+  - {ticker: XRP-USD,  name: XRP,               asset_class: crypto,    calendar: 7d,      has_volume: true,  aliases: []}
+  # -- out of scope: guideline assets covered by the FX team / not part of the crypto project
+  - {ticker: GC=F,     name: Gold futures,      asset_class: commodity, calendar: weekday, has_volume: true,  aliases: [],      in_scope: false}
+  - {ticker: CL=F,     name: Crude oil futures, asset_class: commodity, calendar: weekday, has_volume: true,  aliases: [],      in_scope: false}
+  - {ticker: EURUSD=X, name: EUR/USD,           asset_class: fx,        calendar: weekday, has_volume: false, aliases: [],      in_scope: false}
+  - {ticker: GBPUSD=X, name: GBP/USD,           asset_class: fx,        calendar: weekday, has_volume: false, aliases: [],      in_scope: false}
+  - {ticker: USDJPY=X, name: USD/JPY,           asset_class: fx,        calendar: weekday, has_volume: false, aliases: [JPY=X], in_scope: false}
+  - {ticker: USDCHF=X, name: USD/CHF,           asset_class: fx,        calendar: weekday, has_volume: false, aliases: [CHF=X], in_scope: false}
+  - {ticker: AUDUSD=X, name: AUD/USD,           asset_class: fx,        calendar: weekday, has_volume: false, aliases: [],      in_scope: false}
+  - {ticker: USDCAD=X, name: USD/CAD,           asset_class: fx,        calendar: weekday, has_volume: false, aliases: [CAD=X], in_scope: false}
+  - {ticker: NZDUSD=X, name: NZD/USD,           asset_class: fx,        calendar: weekday, has_volume: false, aliases: [],      in_scope: false}
+  - {ticker: CNY=X,    name: USD/CNY,           asset_class: fx,        calendar: weekday, has_volume: false, aliases: [],      in_scope: false}
 
 factors:
   - {key: dxy, ticker: DX-Y.NYB, transform: log_return, lag: 1}
   - {key: vix, ticker: ^VIX,     transform: level,      lag: 1}
   - {key: spx, ticker: ^GSPC,    transform: log_return, lag: 1}
-  - {key: eth, ticker: ETH-USD,  transform: log_return, lag: 1}
+  - {key: eth, ticker: ETH-USD,  transform: log_return, lag: 1}   # skipped by default when the target is ETH-USD itself

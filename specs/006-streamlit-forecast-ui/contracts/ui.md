@@ -29,7 +29,9 @@ a minute or more (FR-015a).
 
 **Main area (after a successful run)**
 
-1. Header line: asset, model, target, horizon, scheme, actual date range.
+1. Header line: asset, model, target, horizon, scheme, actual date range (ui-polish: a short
+   subheader plus a row of chips), followed by KPI cards (RMSE and MAE vs naive, directional
+   accuracy, test rows).
 2. Scored chart (Plotly): actual line, forecast line, shaded `lower..upper` band when present,
    naive baseline as a thin dashed line (toggle). Units follow the target (FR-017, FR-018).
 3. Metrics table: model and naive rows, RMSE, MAE, MAPE (price only), directional accuracy, ratio
@@ -37,7 +39,7 @@ a minute or more (FR-015a).
 4. "Forecast past the end date (unscored)" box: target date, value, interval; a small separate
    chart of the last 60 actuals plus the single forward point with its interval. No metrics here
    (FR-013).
-5. Report block (expander, open by default): every RunReport field (FR-020).
+5. Report block (expander, collapsed by default since ui-polish): every RunReport field (FR-020).
 6. Downloads: "Forecasts (CSV)", "Report (JSON)" (FR-021).
 7. Data-quality expander: rows used, corrected spikes, dropped rows, holdout truncation (FR-022).
 8. Notes: captured model warnings.

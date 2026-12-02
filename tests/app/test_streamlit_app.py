@@ -59,11 +59,12 @@ def _run(at: AppTest) -> AppTest:
 SHORT = {"start": date(2024, 6, 1), "model": "kalman", "scheme": "quick_split"}
 
 
-def test_page_loads_with_eleven_assets(fetcher):
+def test_page_offers_the_crypto_assets_only(fetcher):
     at = _page()
     asset = at.sidebar.selectbox(key="asset")
-    assert len(asset.options) == 11
-    assert "USD/CNY (CNY=X)" in asset.options
+    assert len(asset.options) == 5
+    assert "Ethereum (ETH-USD)" in asset.options
+    assert not any("=X" in o or "=F" in o for o in asset.options)   # FX / futures are out of scope
     assert asset.value == "BTC-USD"
     d_start, d_end = default_dates(load_app_settings())
     assert at.sidebar.date_input(key="start").value == d_start
@@ -86,6 +87,20 @@ def test_run_shows_chart_metrics_and_forward_box(fetcher):
     assert len(at.dataframe) >= 1
     assert any("Forecast past the end date (unscored)" in m.value for m in at.markdown)
     assert not at.error
+    # contracts/ui.md: Stop is shown only while running; KPI cards sit above the chart
+    assert "stop" not in [b.key for b in at.button]
+    assert [m.label for m in _forecast(at).metric] == ["RMSE", "MAE", "Directional accuracy", "Test rows"]
+
+
+def test_backtest_and_compare_tabs_show_kpis_and_no_leftover_stop(fetcher):
+    at = _run(_page(**SHORT))
+    labels = [m.label for m in at.tabs[1].metric]
+    assert labels == ["Net total return", "Net Sharpe", "Max drawdown", "Hit rate", "Costs paid"]
+    at.tabs[2].multiselect(key="cmp_models").set_value(["garch", "kalman"]).run()
+    at.tabs[2].button(key="cmp_run").click().run()
+    assert not at.exception, at.exception
+    assert "cmp_stop" not in [b.key for b in at.button]
+    assert any(m.label.startswith("Best net Sharpe") for m in at.tabs[2].metric)
 
 
 def test_identical_run_reuses_result_and_target_change_does_not_download(fetcher, monkeypatch):
@@ -263,7 +278,7 @@ def test_backtest_too_short_keeps_forecast(fetcher, tmp_config_dir):
 
 def test_backtest_tab_marks_stale_results(fetcher):
     at = _run(_page(**SHORT))
-    at.sidebar.selectbox(key="asset").set_value("EURUSD=X").run()
+    at.sidebar.selectbox(key="asset").set_value("ETH-USD").run()
     assert any("previous selections" in c.value for c in _backtest(at).caption)
 
 
@@ -295,12 +310,14 @@ def test_compare_runs_and_shows_leaderboard(fetcher):
     assert tab.radio(key="cmp_basis").value == "net"
     assert _keys(tab, "plotly_chart") == ["cmp_equity"]
     assert _keys(tab, "download_button") == ["dl_cmp_csv", "dl_cmp_json"]
-    header = " ".join(h.value for h in tab.subheader)
+    # header line = the subheader plus its chip row (ui-polish moved the details into chips)
+    header = " ".join([h.value for h in tab.subheader] + [m.value for m in tab.markdown
+                                                          if 'class="chips"' in m.value])
     for word in ("BTC-USD", "Log return", "h = 1", "Quick (single split)", "walk_forward", "days"):
         assert word in header, word
     tab.radio(key="cmp_basis").set_value("gross").run()
     assert "Sharpe (gross)" in _compare(at).dataframe[0].value.columns
-    at.sidebar.selectbox(key="asset").set_value("EURUSD=X").run()
+    at.sidebar.selectbox(key="asset").set_value("ETH-USD").run()
     assert any("previous selections" in c.value for c in _compare(at).caption)
 
 
@@ -326,14 +343,14 @@ def test_settings_panel_defaults_cost_change_and_reset(fetcher, monkeypatch):
     sb.number_input(key="bt_cost").set_value(0.5).run()
     after = _summary(at)
     assert calls == []                                       # no refit (FR-021)
-    assert after.loc["total_return", "Strategy net"] < before.loc["total_return", "Strategy net"]
-    assert after.loc["total_return", "Strategy gross"] == before.loc["total_return", "Strategy gross"]
+    assert after.loc["Total return", "Strategy net"] < before.loc["Total return", "Strategy net"]
+    assert after.loc["Total return", "Strategy gross"] == before.loc["Total return", "Strategy gross"]
     assert any("cost=0.005/side" in c.value for c in _backtest(at).caption)
 
     at.sidebar.number_input(key="bt_cost").set_value(0.0).run()
     assert any("above 0%" in e.value for e in at.sidebar.error)
     kept = _summary(at)                                      # last valid result stays
-    assert kept.loc["total_return", "Strategy net"] == after.loc["total_return", "Strategy net"]
+    assert kept.loc["Total return", "Strategy net"] == after.loc["Total return", "Strategy net"]
 
     at.sidebar.button(key="bt_reset").click().run()
     assert at.sidebar.number_input(key="bt_cost").value == pytest.approx(0.1)

@@ -13,8 +13,9 @@
 The project forecasts daily Bitcoin (`BTC-USD`) prices and log returns with four model families —
 GARCH(1,1), a linear Gaussian Kalman filter, a recurrent neural network (RNN) and an LSTM — turns
 the forecasts into trading signals, and measures the strategies out of sample net of transaction
-costs. The pipeline and the Streamlit UI work for all eleven assets of the course guideline (BTC,
-gold and crude-oil futures, seven major FX pairs and USD/CNY); this report studies Bitcoin.
+costs. This is the cryptocurrency team's project (the course's FX team covers exchange rates): the
+Streamlit UI offers Bitcoin and four major coins (Ethereum, Solana, BNB, XRP), and this report
+studies Bitcoin.
 
 **Data conventions.**
 

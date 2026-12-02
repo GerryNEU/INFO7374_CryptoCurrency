@@ -10,7 +10,9 @@ from tests.conftest import ROOT
 
 def test_real_configs_load():
     cfg = load_config(ROOT / "configs")
-    assert len(cfg.assets) == 11
+    assert len(cfg.assets) == 15                        # 5 coins in scope + the 10 non-crypto guideline assets hidden
+    assert [a.ticker for a in cfg.assets if a.in_scope] == ["BTC-USD", "ETH-USD", "SOL-USD", "BNB-USD",
+                                                            "XRP-USD"]
     assert [f.key for f in cfg.factors] == ["dxy", "vix", "spx", "eth"]
     assert cfg.data.holdout.cutoff == date(2026, 6, 1)
     assert cfg.data.holdout.mode == "dev"
@@ -67,7 +69,9 @@ def _mutate_assets(fn):
 
 
 INVALID = [
-    ("assets.yaml", "assets", _mutate_assets(lambda d: d["assets"].pop())),
+    ("assets.yaml", "assets", _mutate_assets(lambda d: d.update(assets=[]))),
+    ("assets.yaml", "in_scope", _mutate_assets(lambda d: [a.update(in_scope=False) for a in d["assets"]])),
+    ("assets.yaml", "in_scope", _mutate_assets(lambda d: d["assets"][0].update(in_scope="yes"))),
     ("assets.yaml", "ticker", _mutate_assets(lambda d: d["assets"][1].update(ticker="BTC-USD"))),
     ("assets.yaml", "aliases", _mutate_assets(lambda d: d["assets"][0].update(aliases=["JPY=X"]))),
     ("assets.yaml", "key", _mutate_assets(lambda d: d["factors"][1].update(key="dxy"))),
@@ -96,7 +100,7 @@ INVALID = [
 ]
 
 
-@pytest.mark.parametrize("file,key,mutate", INVALID, ids=[f"{f}:{k}" for f, k, _ in INVALID])
+@pytest.mark.parametrize("file,key,mutate", INVALID, ids=[f"{f}:{k}:{i}" for i, (f, k, _) in enumerate(INVALID)])
 def test_invalid_values_raise_config_error(tmp_config_dir, file, key, mutate):
     mutate(tmp_config_dir)
     with pytest.raises(ConfigError) as exc:
