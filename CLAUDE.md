@@ -88,6 +88,7 @@ Each feature maps to one `/speckit-specify` → `/speckit-plan` → `/speckit-ta
 | 008 | ui-backtest-comparison      | Adds a backtest tab (equity curve, gross vs net) and a multi-model leaderboard to the UI.                                                                      | 006, 007              | Bonus | Merged   |
 | 009 | btc-analysis-report         | BTC EDA and diagnostics notebooks (ADF, Ljung-Box), the frozen-model holdout run and the final report. Imports from `src/` only.                               | 002–005 (008 optional) | Bonus | Merged   |
 | 010 | direction-classifier        | Softmax three-class (down / flat / up) classifier, an extension of the RNN/LSTM in 005. A source of trading signals.                                            | 002, 005              | Bonus | Merged   |
+| 011 | volatility-forecast-eval    | Issue #17. Rolling and EWMA variance baselines (`src/models/volatility.py`, not registered), `variance_mae` and `qlike`, `compare_volatility` on shared folds, `python -m src.analysis.volatility` on development data only. Settings in `configs/volatility.yaml`. | 002, 003, 009         | Bonus | In review |
 
 **Parallel work (git worktrees).** 003, 004 and 005 depend only on 001, so they can run alongside 002. Once 002 is merged, 006 and 007 can run in parallel. 008 and 010 can run in parallel after that. 009 comes last.
 - To avoid merge conflicts, each model keeps its own config file at `configs/models/<name>.yaml`. Model features do not touch shared files; the model registry is built in 006.

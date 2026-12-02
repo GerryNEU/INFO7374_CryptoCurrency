@@ -1,0 +1,14 @@
+# Volatility-forecast evaluation (spec 011, issue #17). Read by src/models/volatility.py.
+# Development data only: the final holdout (configs/data.yaml -> holdout) has already been read.
+baselines:                 # causal, zero-mean variance forecasts of day t+1 from returns up to day t
+  rolling_window: 20       # rolling: mean of the last N squared log returns (rows of the asset's calendar)
+  ewma_lambda: 0.94        # EWMA (RiskMetrics): v_{t+1} = lambda * v_t + (1 - lambda) * r_t^2
+  ewma_init_obs: 20        # EWMA seed: mean squared return of the first N training returns
+  min_train_obs: 20        # fewer non-missing training returns -> fit error
+evaluation:
+  assets: [BTC-USD, ETH-USD, SOL-USD, BNB-USD, XRP-USD]
+  horizons: [1, 5, 10]
+  models: [garch]          # registry keys scored against the two baselines (target log_return)
+  reference: ewma          # baseline used for the qlike_diff and variance_mae_ratio columns
+  price_source: raw        # raw | corrected. raw: the spike correction looks one day ahead (it needs
+                           # the next close to see the reversal), which would leak into the forecasts

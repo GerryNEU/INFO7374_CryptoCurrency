@@ -104,3 +104,40 @@ def test_inputs_not_mutated():
     np.testing.assert_array_equal(y, y0)
     np.testing.assert_array_equal(p, p0)
     np.testing.assert_array_equal(ref, r0)
+
+
+# ---------------------------------------------------------------- spec 011: variance scoring
+from src.validation.metrics import qlike, variance_mae  # noqa: E402
+
+
+def test_variance_mae_and_qlike_hand_values():
+    y = [0.0004, 0.0001, 0.0009]          # squared returns
+    p = [0.0002, 0.0002, 0.0003]          # variance forecasts
+    assert variance_mae(y, p) == pytest.approx((0.0002 + 0.0001 + 0.0006) / 3, abs=1e-15)
+    expected = np.mean([math.log(0.0002) + 2.0, math.log(0.0002) + 0.5, math.log(0.0003) + 3.0])
+    assert qlike(y, p) == pytest.approx(expected, abs=TOL)
+    assert qlike(y, p) < 0                # QLIKE can be negative
+
+
+def test_qlike_is_minimised_by_the_true_variance():
+    rng = np.random.default_rng(0)
+    var = rng.uniform(1e-4, 9e-4, 20000)
+    y = var * rng.standard_normal(var.size) ** 2
+    assert qlike(y, var) < qlike(y, 1.5 * var)
+    assert qlike(y, var) < qlike(y, 0.7 * var)
+
+
+def test_variance_scores_skip_missing_actuals():
+    assert qlike([0.0004, np.nan], [0.0002, -1.0]) == pytest.approx(math.log(0.0002) + 2.0)
+    assert math.isnan(variance_mae([np.nan], [0.1]))
+
+
+@pytest.mark.parametrize("p", [[0.0, 0.1], [np.nan, 0.1], [-0.1, 0.1]])
+def test_variance_forecast_must_be_positive(p):
+    with pytest.raises(ValueError, match="finite and > 0"):
+        qlike([0.01, 0.02], p)
+
+
+def test_realized_variance_must_be_non_negative():
+    with pytest.raises(ValueError, match=">= 0"):
+        variance_mae([-0.01], [0.01])
