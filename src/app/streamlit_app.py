@@ -41,6 +41,60 @@ SUMMARY_COLUMNS = {"strategy_net": "Strategy net", "strategy_gross": "Strategy g
                    "buy_hold_net": "Buy-and-hold net", "buy_hold_gross": "Buy-and-hold gross"}
 STALE = "Results are for the previous selections; press Run to update them."
 
+MODEL_NOTES = {   # one line under the Model picker (readability for non-specialists)
+    "garch": "Constant mean + GARCH(1,1) volatility. Its strength is the forecast interval, not the "
+             "direction; on price it gives a drift line.",
+    "kalman": "Local-level state-space model, variances fitted by maximum likelihood; uses filtered "
+              "states only, so no look-ahead.",
+    "rnn": "Recurrent network (2 layers, 16 units) on the last 20 log returns, early-stopped on the "
+           "latest part of the training window.",
+    "lstm": "LSTM (input, forget and output gates), same 20-return window and early stopping as the RNN.",
+    "rnn_dir": "RNN with a softmax output: predicts down / flat / up instead of a number.",
+    "lstm_dir": "LSTM with a softmax output: predicts down / flat / up instead of a number.",
+}
+TAB_LABELS = [":material/show_chart: Forecast", ":material/account_balance_wallet: Backtest",
+              ":material/leaderboard: Compare models"]
+HOW_TO_READ = {
+    "forecast": [
+        "**RMSE / MAE** are the average size of the forecast error on days the model never saw. The "
+        "green or red figure compares it with the naive \"tomorrow = today\" forecast: below 0% means "
+        "a smaller error than naive.",
+        "**Directional accuracy** is the share of days on which the forecast got the sign of the move "
+        "right; 50% is a coin flip.",
+        "On **log returns** models beat naive mostly by forecasting values near zero; on **price** they "
+        "match naive, because daily crypto prices are close to a random walk.",
+    ],
+    "backtest": [
+        "The rule goes **long** when the forecast is up and **short** when it is down (flat in long-only "
+        "mode), deciding today and trading at the next close.",
+        "**Net** figures pay the transaction cost on every trade; **B&H** is buy-and-hold over the same "
+        "days, the benchmark to beat.",
+        "**Sharpe** is return per unit of risk (above 0 is better than cash); **max drawdown** is the "
+        "worst fall from a peak.",
+    ],
+    "compare": [
+        "Every model is refit on the **same folds** and traded with the **same rule and costs**, so "
+        "the rows are directly comparable.",
+        "The bars rank models by Sharpe; grey bars are the naive baseline and buy-and-hold. The best "
+        "row of the table is highlighted.",
+        "Each model keeps its colour in every chart; the dashed dark line is buy-and-hold.",
+    ],
+}
+PCT_MEASURES = ("Total return", "Annual return", "Annual volatility", "Max drawdown", "Time in market",
+                "Mean |exposure|", "Hit rate", "Total cost")
+SIGNED_MEASURES = ("Total return", "Annual return", "Sharpe", "Calmar")
+
+
+def how_to_read(tab: str) -> None:
+    with st.expander("How to read these results", icon=":material/help:"):
+        for line in HOW_TO_READ[tab]:
+            st.markdown(f"- {line}")
+
+
+def value_formatter(target: str):
+    """Forecast values: percentages for log returns, prices with two decimals."""
+    return (lambda v: th.pct(v, 2, signed=True)) if target == "log_return" else th.fixed(2)
+
 
 # ----------------------------------------------------------------------------- data (cached)
 
@@ -90,7 +144,8 @@ def scored_chart(result: RunResult) -> go.Figure:
     fig.add_trace(go.Scatter(x=rec.index, y=rec["baseline_pred"], name="Naive baseline",
                              line=th.series_line(th.NAIVE_KEY), visible="legendonly"))
     return th.style(fig, height=430, ytitle=TARGET_LABELS[target],
-                    yformat=".1%" if target == "log_return" else ",.4~g")
+                    yformat=".1%" if target == "log_return" else ",.4~g",
+                    hoverformat=".2%" if target == "log_return" else ",.2f")
 
 
 def forward_chart(result: RunResult) -> go.Figure:
@@ -107,7 +162,8 @@ def forward_chart(result: RunResult) -> go.Figure:
                              error_y=err))
     fig.add_vline(x=fw.origin_date, line={"color": th.AXIS, "dash": "dot", "width": 1})
     target = result.request.target
-    return th.style(fig, height=280, yformat=".1%" if target == "log_return" else ",.4~g")
+    return th.style(fig, height=280, yformat=".1%" if target == "log_return" else ",.4~g",
+                    hoverformat=".2%" if target == "log_return" else ",.2f")
 
 
 def metrics_table(result: RunResult) -> pd.DataFrame:
@@ -145,21 +201,24 @@ def render_result(result: RunResult) -> None:
                 f"cut at {q.actual_end}, the last trading day before it. The final holdout stays locked "
                 "in development mode.")
     forecast_kpis(result)
+    how_to_read("forecast")
     chart(scored_chart(result), "scored_chart")
     st.markdown("**Error metrics** (same test rows for the model and the naive baseline)")
-    table = metrics_table(result)
-    st.dataframe(table.style.format(precision=4, na_rep="n/a")
-                 .format("{:,.0f}", subset=[c for c in ["Test rows"] if c in table.columns]),
-                 key="metrics")
+    sig = (lambda v: th.num(v, 4))
+    st.dataframe(th.table(metrics_table(result), cols={
+        "RMSE": sig, "MAE": sig, "MAPE (%)": th.fixed(2), "Directional accuracy": th.pct,
+        "RMSE / naive": th.fixed(3), "MAE / naive": th.fixed(3), "Test rows": th.count},
+        highlight=registry.get(req.model).label), key="metrics")
 
     with st.container(border=True, key="forward_box"):
         left, right = st.columns([2, 3], vertical_alignment="center")
         with left:
             st.markdown("**Forecast past the end date (unscored)**")
-            interval = (f" · interval {fw.lower:,.6g} to {fw.upper:,.6g}"
+            fmt = value_formatter(req.target)
+            interval = (f" · 95% interval {fmt(fw.lower)} to {fmt(fw.upper)}"
                         if fw.lower is not None and fw.upper is not None else "")
             st.markdown(f"{fw.target_date.date()} (h = {req.horizon} after {fw.origin_date.date()}): "
-                        f"**{fw.y_pred:,.6g}**{interval}")
+                        f"**{fmt(fw.y_pred)}**{interval}")
             st.caption(f"Model fit on {fw.fit_start.date()} to {fw.fit_end.date()}. No actual value "
                        "exists yet, so this forecast is not part of any metric.")
         with right:
@@ -233,10 +292,13 @@ def render_classification(result: RunResult) -> None:
     names = {"model": registry.get(req.model).label, "majority": "Majority class (baseline)",
              "persistence": "Same as last h bars (baseline)"}
     table = sc.metrics.rename(index=names)[list(CLASS_SCORE_LABELS)].rename(columns=CLASS_SCORE_LABELS)
-    st.dataframe(table.style.format(precision=4, na_rep="n/a"), key="clf_metrics")
-    st.markdown("**Confusion matrix** (rows: actual class, columns: predicted class)")
+    pcts = {c: th.pct for c in ("Accuracy", "Balanced accuracy", "Macro-F1",
+                                 "Directional accuracy (up/down calls)", "Flat calls")}
+    st.dataframe(th.table(table, cols={**pcts, "Log loss": th.fixed(3), "Scored days": th.count},
+                          highlight=names["model"]), key="clf_metrics")
+    st.markdown("**Confusion matrix** (rows: actual class, columns: predicted class; darker = more days)")
     cm = res.confusion.rename(index=CLASS_NAMES, columns=CLASS_NAMES)
-    st.dataframe(cm, key="clf_confusion")
+    st.dataframe(th.sequential_cells(cm), key="clf_confusion")
 
     with st.expander("Report", expanded=False):
         st.json(result.report, expanded=1)
@@ -326,9 +388,9 @@ def summary_display(b: BacktestResult):
     table = b.summary[list(SUMMARY_COLUMNS)].rename(columns=SUMMARY_COLUMNS)
     table = table.rename(index=SUMMARY_ROWS)
     table.index.name = "Measure"
-    counts = [r for r in COUNT_ROWS if r in table.index]
-    return (table.style.format(precision=4, na_rep="n/a")
-            .format("{:,.0f}", subset=pd.IndexSlice[counts, :]))
+    rows = {**{m: th.pct for m in PCT_MEASURES}, "Sharpe": th.fixed(2), "Calmar": th.fixed(2),
+            "Turnover": th.fixed(1), **{m: th.count for m in COUNT_ROWS}}
+    return th.table(table, rows=rows, signed_rows=SIGNED_MEASURES)
 
 
 def settings_line(b: BacktestResult) -> str:
@@ -360,6 +422,7 @@ def render_backtest(result: RunResult, prices: pd.DataFrame, knobs: bt.BacktestK
                 SIGNAL_LABELS.get(knobs.signal_mode, knobs.signal_mode),
                 f"cost {knobs.cost_per_side * 100:g}% per side"])
     backtest_kpis(b)
+    how_to_read("backtest")
     chart(equity_chart(b, prices), "bt_equity")
     left, right = st.columns(2)
     with left:
@@ -367,7 +430,8 @@ def render_backtest(result: RunResult, prices: pd.DataFrame, knobs: bt.BacktestK
     with right:
         chart(position_chart(b), "bt_position")
     st.markdown("**Performance** (before and after transaction costs)")
-    st.dataframe(summary_display(b), key="bt_summary")
+    st.dataframe(summary_display(b), key="bt_summary",
+                 height=36 * (len(b.summary) + 1) + 4)   # every measure visible, no inner scroll
     st.caption(settings_line(b))
     for note in d.notes:
         st.caption(note)
@@ -399,10 +463,12 @@ def render_backtest_settings(sb, settings) -> bt.BacktestKnobs:
     for key, value in _knob_widget_values(bt.default_knobs()).items():
         state.setdefault(key, value)
     with sb.expander("Backtest settings"):
-        mode = st.radio("Signal", list(SIGNAL_MODES), key="bt_signal_mode", format_func=SIGNAL_LABELS.get)
+        mode = st.segmented_control("Signal", list(SIGNAL_MODES), key="bt_signal_mode", required=True,
+                                    format_func=SIGNAL_LABELS.get, width="stretch")
         band = st.number_input("Dead band (%)", min_value=0.0, max_value=ui.max_dead_band * 100,
                                step=ui.dead_band_step * 100, format="%.3f", key="bt_dead_band")
-        fill = st.radio("Fill", list(FILLS), key="bt_fill", format_func=FILL_LABELS.get)
+        fill = st.segmented_control("Fill", list(FILLS), key="bt_fill", required=True,
+                                    format_func=FILL_LABELS.get, width="stretch")
         cost = st.number_input("Cost per side (%)", min_value=0.0, max_value=ui.max_cost_per_side * 100,
                                step=ui.cost_step * 100, format="%.3f", key="bt_cost")
         min_conf = st.number_input("Minimum confidence (classifiers)", min_value=0.0,
@@ -448,6 +514,40 @@ def overlay_chart(lb: bt.Leaderboard, prices: pd.DataFrame) -> go.Figure:
     return th.style(fig, height=420, ytitle="Net equity (start = 1)", yformat=".2f")
 
 
+def sharpe_chart(lb: bt.Leaderboard, basis: str) -> go.Figure:
+    """Horizontal bars ranking every row by Sharpe (best on top), coloured by model."""
+    s = lb.table[f"sharpe_{basis}"].dropna().sort_values()
+    fig = go.Figure(go.Bar(
+        x=s.to_numpy(), y=[bt.display_label(k) for k in s.index], orientation="h",
+        marker={"color": [th.bar_color(k) for k in s.index], "cornerradius": 4},
+        text=[f"{v:.2f}" for v in s], textposition="outside", textfont={"color": th.INK, "size": 12},
+        cliponaxis=False, hovertemplate="%{y}: Sharpe %{x:.2f}<extra></extra>", showlegend=False))
+    fig.add_vline(x=0, line={"color": th.AXIS, "width": 1})
+    th.style(fig, height=70 + 38 * len(s))
+    span = max(float(s.abs().max()), 0.1) if len(s) else 1.0
+    fig.update_xaxes(title_text=f"Sharpe ratio ({basis})", showgrid=True, gridcolor=th.GRID,
+                     range=[min(0.0, float(s.min())) - 0.25 * span, max(0.0, float(s.max())) + 0.25 * span])
+    fig.update_yaxes(showgrid=False, ticks="")
+    fig.update_layout(hovermode="closest", bargap=0.35, margin={"l": 8, "r": 8, "t": 10, "b": 8})
+    return fig
+
+
+def leaderboard_table(lb: bt.Leaderboard, basis: str):
+    view = bt.measure_view(lb, basis)
+    pcts = ("Total return", "Annual return", "Annual volatility", "Max drawdown", "Time in market",
+            "Hit rate", "Total cost")
+    cols = {**{f"{m} ({basis})": th.pct for m in pcts},
+            **{f"{m} ({basis})": th.fixed(2) for m in ("Sharpe", "Calmar")},
+            f"Turnover ({basis})": th.fixed(1), "RMSE": (lambda v: th.num(v, 4)), "MAE": (lambda v: th.num(v, 4)),
+            "MAPE (%)": th.fixed(2), "Directional accuracy": th.pct, "RMSE / naive": th.fixed(3),
+            "Balanced accuracy": th.pct, "Log loss": th.fixed(3), "Flat calls": th.pct}
+    sharpe = view[f"Sharpe ({basis})"].drop(index=[bt.display_label(th.BUY_HOLD_KEY)], errors="ignore")
+    best = sharpe.astype(float).idxmax() if sharpe.notna().any() else None
+    return th.table(view, cols=cols, highlight=best,
+                    signed_cols=[f"{m} ({basis})" for m in ("Total return", "Annual return", "Sharpe")],
+                    muted=[bt.display_label(th.BUY_HOLD_KEY), bt.display_label(th.NAIVE_KEY)])
+
+
 def compare_kpis(lb: bt.Leaderboard) -> None:
     t = lb.table
     models = t.drop(index=[k for k in (th.BUY_HOLD_KEY,) if k in t.index])
@@ -477,12 +577,16 @@ def render_leaderboard(lb: bt.Leaderboard, run: bt.ComparisonRun, prices: pd.Dat
     st.markdown(th.chips([f"evaluation: {d['evaluation']}", "out of sample, never the holdout",
                           f"{start.date()} → {end.date()}", f"{n} days"]), unsafe_allow_html=True)
     compare_kpis(lb)
-    basis = st.radio("Figures", ["net", "gross"], key="cmp_basis", horizontal=True,
-                     format_func=lambda b: "Net of costs" if b == "net" else "Gross (before costs)")
+    how_to_read("compare")
+    basis = st.segmented_control("Figures", ["net", "gross"], key="cmp_basis", default="net", required=True,
+                                 format_func=lambda b: "Net of costs" if b == "net" else "Gross (before costs)")
     st.caption(f"Showing {'net' if basis == 'net' else 'gross'} figures · sorted by net Sharpe "
                "(click a column to sort) · cost "
                f"{d['cost_per_side'] * 100:g}% per side · {d['signal_mode']} · fill {d['fill']}")
-    st.dataframe(bt.measure_view(lb, basis).style.format(precision=4, na_rep="n/a"), key="cmp_table")
+    st.markdown(f"**Sharpe ranking** ({'net of costs' if basis == 'net' else 'before costs'})")
+    chart(sharpe_chart(lb, basis), "cmp_sharpe")
+    st.dataframe(leaderboard_table(lb, basis), key="cmp_table")
+    st.markdown("**Net equity over the common period**")
     chart(overlay_chart(lb, prices), "cmp_equity")
     for model, message in lb.failed.items():
         st.warning(f"{registry.get(model).label} failed and is not in the leaderboard: {message}")
@@ -630,17 +734,22 @@ def main() -> None:
     sb.markdown(th.section_label("Model"), unsafe_allow_html=True)
     models = [s.key for s in registry.selectable()]
     model = sb.selectbox("Model", models, key="model", format_func=lambda k: registry.get(k).label)
+    if model in MODEL_NOTES:
+        sb.caption(MODEL_NOTES[model])
     model_msg = sb.empty()
-    target = sb.radio("Target", list(TARGET_LABELS), key="target", format_func=TARGET_LABELS.get)
+    target = sb.segmented_control("Target", list(TARGET_LABELS), key="target", default="log_return",
+                                  required=True, format_func=TARGET_LABELS.get, width="stretch")
     if registry.is_classifier(model):
         sb.caption("Ignored for direction classifiers (target: direction).")
     horizons = list(settings.allowed_horizons)
-    horizon = sb.selectbox("Horizon (trading days)", horizons, key="horizon",
-                           index=horizons.index(cfg.experiment.horizon))
+    horizon = sb.segmented_control("Horizon (days ahead)", horizons, key="horizon",
+                                   default=cfg.experiment.horizon, required=True, width="stretch",
+                                   format_func=lambda h: f"{h} day{'s' if h > 1 else ''}")
     horizon_msg = sb.empty()
     sb.markdown(th.section_label("Evaluation"), unsafe_allow_html=True)
-    scheme = sb.radio("Evaluation scheme", list(SCHEMES), key="scheme",
-                      index=list(SCHEMES).index(settings.default_scheme), format_func=SCHEME_LABELS.get)
+    scheme = sb.segmented_control("Evaluation scheme", list(SCHEMES), key="scheme",
+                                  default=settings.default_scheme, required=True, width="stretch",
+                                  format_func=SCHEME_LABELS.get)
     scheme_msg = sb.empty()
 
     req = RunRequest(ticker=ticker, start=start, end=end, model=model, target=target,
@@ -705,7 +814,7 @@ def main() -> None:
 
     # -- results
     tab_forecast, tab_backtest, tab_compare = st.tabs(
-        ["Forecast", "Backtest", "Compare models"], key="main_tabs")   # keeps the open tab across reruns
+        TAB_LABELS, key="main_tabs")   # keeps the open tab across reruns
     with tab_forecast:
         if state.last_error is not None:
             show_error(state.last_error)

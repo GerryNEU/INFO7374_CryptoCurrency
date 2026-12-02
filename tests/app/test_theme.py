@@ -86,3 +86,46 @@ def test_html_fragments_escape_text():
     assert "&lt;script&gt;" in th.hero("<script>", "t", "l")
     assert 'class="footer"' in th.footer("x") and 'class="section-label"' in th.section_label("x")
     assert 'class="step"' in th.step_card(1, "t", "b")
+
+
+def test_number_formatters():
+    assert th.fixed(2)(1.23456) == "1.23" and th.fixed(1)(None) == "n/a"
+    assert th.count(366.0) == "366" and th.count(12345) == "12,345" and th.count("x") == "n/a"
+    assert th.signed_pct(0.0123, 2) == "+1.23%"
+
+
+def test_sign_colour_marks_gains_and_losses_only():
+    assert th.POS_TEXT in th.sign_color(0.1)
+    assert th.NEG_TEXT in th.sign_color(-0.1)
+    assert th.sign_color(0.0) == "" and th.sign_color(math.nan) == "" and th.sign_color("note") == ""
+
+
+def test_table_formats_without_touching_values_and_highlights_one_row():
+    import pandas as pd
+    df = pd.DataFrame({"Total return": [-0.2982, 0.05], "Sharpe": [-0.6286, 1.2], "Note": ["", "x"]},
+                      index=["A", "B"])
+    sty = th.table(df, cols={"Total return": th.pct, "Sharpe": th.fixed(2)},
+                   signed_cols=["Total return"], highlight="B", muted=["A"])
+    html = sty.to_html()
+    assert "-29.8%" in html and "1.20" in html and "-0.63" in html
+    assert th.ROW_HIGHLIGHT in html and th.INK_MUTED in html and th.NEG_TEXT in html
+    assert sty.data.equals(df)                                   # raw numbers stay sortable
+
+
+def test_table_row_formats_apply_per_measure():
+    import pandas as pd
+    df = pd.DataFrame({"Strategy net": [0.4974, 2.0, 250.0]}, index=["Max drawdown", "Turnover", "Days"])
+    html = th.table(df, rows={"Max drawdown": th.pct, "Turnover": th.fixed(1), "Days": th.count}).to_html()
+    assert "49.7%" in html and ">2.0<" in html and ">250<" in html
+
+
+def test_sequential_cells_shade_by_count():
+    import pandas as pd
+    cm = pd.DataFrame([[0, 5], [10, 20]], index=["down", "up"], columns=["down", "up"])
+    html = th.sequential_cells(cm).to_html()
+    assert "#f6f7f9" in html and "#2370cd" in html             # empty cell lightest, largest darkest
+
+
+def test_bar_colours_follow_the_line_colours():
+    assert th.bar_color("garch") == th.series_line("garch")["color"]
+    assert th.bar_color(th.NAIVE_KEY) not in th.SERIES and th.bar_color(th.BUY_HOLD_KEY) not in th.SERIES

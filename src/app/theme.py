@@ -11,6 +11,7 @@ from __future__ import annotations
 import math
 from typing import Iterable
 
+import pandas as pd
 import plotly.graph_objects as go
 import plotly.io as pio
 
@@ -25,7 +26,10 @@ PLANE = "#f6f7f9"           # sidebar and secondary surfaces
 ACCENT = "#257de0"          # the selected model
 ACCENT_FILL = "rgba(37, 125, 224, 0.14)"
 HIGHLIGHT = "#f47230"       # the unscored forward forecast
-FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif'
+FONT = 'Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif'  # Inter: config.toml
+POS_TEXT = "#006c10"        # gains in tables (text ink, AA contrast on white)
+NEG_TEXT = "#b3261e"        # losses in tables
+ROW_HIGHLIGHT = "#e9f2fd"   # the best row of a leaderboard
 
 # Fixed categorical order (validated: adjacent CVD ΔE ≥ 11.8, normal-vision ΔE ≥ 20.5 on white).
 # Four slots are below 3:1 contrast on white, so charts that use them carry direct labels and the
@@ -77,11 +81,19 @@ PLOTLY_CONFIG = {"displaylogo": False, "modeBarButtonsToRemove": ["lasso2d", "se
 
 
 def style(fig: go.Figure, *, height: int, ytitle: str | None = None,
-          yformat: str | None = None) -> go.Figure:
-    """Apply the page template, a height, a y-axis title and tick format."""
+          yformat: str | None = None, hoverformat: str | None = None) -> go.Figure:
+    """Apply the page template, a height, a y-axis title, tick format and hover format."""
     fig.update_layout(template=TEMPLATE, height=height)
-    fig.update_yaxes(title_text=ytitle, tickformat=yformat)
+    fig.update_yaxes(title_text=ytitle, tickformat=yformat, hoverformat=hoverformat or yformat)
     return fig
+
+
+REFERENCE_BARS = {NAIVE_KEY: "#b0b0b0", BUY_HOLD_KEY: "#7a7a7a"}
+
+
+def bar_color(key: str) -> str:
+    """Bar fill for a model or reference series (same fixed slot as its line)."""
+    return REFERENCE_BARS.get(key) or series_line(key)["color"]
 
 
 def end_labels(fig: go.Figure, items: Iterable[tuple[str, object, float]], *,
@@ -168,6 +180,72 @@ def diff_delta(a, b, *, against: str, digits: int = 2) -> str | None:
     if abs(d) < 0.5 * 10 ** -digits:
         return same_as(against)
     return f"{d:+.{digits}f} vs {against}"
+
+
+def signed_pct(x, digits: int = 1) -> str:
+    return pct(x, digits, signed=True)
+
+
+def fixed(digits: int):
+    """Formatter with a fixed number of decimals (``n/a`` when missing)."""
+    return lambda x: f"{float(x):,.{digits}f}" if _finite(x) else "n/a"
+
+
+def count(x) -> str:
+    return f"{float(x):,.0f}" if _finite(x) else "n/a"
+
+
+def sign_color(x) -> str:
+    """CSS for a gain (green) or a loss (red); nothing for zero or non-numbers."""
+    if not _finite(x) or float(x) == 0:
+        return ""
+    return f"color: {POS_TEXT}" if float(x) > 0 else f"color: {NEG_TEXT}"
+
+
+def table(df: pd.DataFrame, *, cols: dict | None = None, rows: dict | None = None,
+          signed_cols: Iterable[str] = (), signed_rows: Iterable[str] = (),
+          highlight: object | None = None, muted: Iterable[object] = ()):
+    """A readable Styler: per-column / per-row formatters, green/red signs, one highlighted row.
+
+    The underlying values are untouched (sorting and downloads still see raw numbers).
+    """
+    sty = df.style.format(precision=4, na_rep="n/a")
+    for col, fmt in (cols or {}).items():
+        if col in df.columns:
+            sty = sty.format(fmt, subset=[col], na_rep="n/a")
+    for row, fmt in (rows or {}).items():
+        if row in df.index:
+            sty = sty.format(fmt, subset=pd.IndexSlice[[row], :], na_rep="n/a")
+    signed_cols = [c for c in signed_cols if c in df.columns]
+    if signed_cols:
+        sty = sty.map(sign_color, subset=signed_cols)
+    signed_rows = [r for r in signed_rows if r in df.index]
+    if signed_rows:
+        sty = sty.map(sign_color, subset=pd.IndexSlice[signed_rows, :])
+    muted = [m for m in muted if m in df.index]
+    if (highlight is not None and highlight in df.index) or muted:
+        def _row_css(row: pd.Series) -> list[str]:
+            if row.name == highlight:
+                return [f"background-color: {ROW_HIGHLIGHT}; font-weight: 600"] * len(row)
+            if row.name in muted:
+                return [f"color: {INK_MUTED}"] * len(row)
+            return [""] * len(row)
+        sty = sty.apply(_row_css, axis=1)
+    return sty
+
+
+def sequential_cells(df: pd.DataFrame):
+    """One-hue (blue) light→dark cell shading for counts, e.g. a confusion matrix."""
+    ramp = ["#f6f7f9", "#cce3fd", "#9dc8f7", "#6aabf1", "#338ced", "#2370cd"]
+    top = float(df.to_numpy().max()) if df.size else 0.0
+
+    def _css(x) -> str:
+        if not _finite(x) or top <= 0:
+            return ""
+        i = min(int(float(x) / top * (len(ramp) - 1) + 0.5), len(ramp) - 1)
+        ink = SURFACE if i >= 4 else INK
+        return f"background-color: {ramp[i]}; color: {ink}"
+    return df.style.format(count).map(_css)
 
 
 # ----------------------------------------------------------------------------- html fragments
