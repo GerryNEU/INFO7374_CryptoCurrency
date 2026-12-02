@@ -33,7 +33,7 @@ US4 is P3.
 - [X] T002 [P] Add `min_confidence: 0.0` with its comment to `configs/backtest.yaml`, per contracts/config_schema.md.
 - [X] T003 [P] Update `configs/app.yaml`: change `slow_models` to `[rnn, lstm, rnn_dir, lstm_dir]` and add `backtest_ui.max_min_confidence: 0.95` and `backtest_ui.min_confidence_step: 0.05`, per contracts/config_schema.md.
 - [X] T004 [P] Create `tests/models/_direction_sim.py` with two simulators (research R10). `regime_drift(n, *, mu, sigma, persistence, seed)` returns a Markov-switching ±μ drift plus Gaussian noise. `random_walk(n, *, sigma, seed)` returns i.i.d. Gaussian returns. Both return a frame indexed by a `DatetimeIndex` with `close` and `log_return` columns, shaped like a `load_series` frame.
-- [X] T005 [P] Add `"rnn_dir"` and `"lstm_dir"` entries to `TINY` in `tests/app/conftest.py`, using the tiny settings `n_layers=1, hidden_size=4, window=5, max_epochs≤5, patience=2, min_fit_samples` small (research R10). Add a shared `TINY_DIR` dict in `tests/models/conftest.py` with the same values.
+- [X] T005 [P] Add `"rnn_dir"` and `"lstm_dir"` entries to `TINY` in `tests/app/conftest.py`, using `TINY_NN` (`n_layers=1, hidden_size=4, max_epochs=3, patience=2`). Add a shared `TINY_DIR` dict in `tests/models/conftest.py` equal to the 005 `TINY` (`n_layers=1, hidden_size=4, window=5, max_epochs=3, patience=2, batch_size=32, min_fit_samples=8`; research R10).
 
 ---
 
@@ -221,7 +221,7 @@ passes on fixture data with tiny networks.
 ### Implementation for User Story 3
 
 - [X] T034 [US3] Make `comparison_table` in `src/validation/compare.py` accept `ClassificationResult` values. It reindexes the aggregate columns so that missing error metrics become NaN, and it keeps `bal_acc`, `log_loss` and `flat_share` when they are present. Update the type hints of `ComparisonResult.results` in `src/validation/results.py`. This makes T033 pass.
-- [X] T035 [US3] Confirm that `backtest_comparison` in `src/strategy/compare.py` works with mixed results through the `backtest()` dispatch from T031, and adjust its horizon and span checks if needed. Add `bal_acc`, `log_loss` and `flat_share` only if the table needs them there; otherwise leave them to the app leaderboard. This makes T032 pass.
+- [X] T035 [US3] Confirm that `backtest_comparison` in `src/strategy/compare.py` works with mixed results through the `backtest()` dispatch from T031, and adjust its horizon and span checks if needed. No column change in `src/strategy/compare.py`: `bal_acc`, `log_loss` and `flat_share` are added by the app leaderboard (T046). This makes T032 pass. (As built: no code change was needed.)
 
 **Checkpoint**: a mixed comparison backtests end to end at the library level.
 

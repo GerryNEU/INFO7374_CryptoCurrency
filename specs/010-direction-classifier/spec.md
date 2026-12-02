@@ -181,13 +181,16 @@ behaviour of every tab for the regression models does not change.
   through the model's probabilities. A warning names the missing class, and per-class scores for
   it are reported as undefined, not as zero.
 - **Exact ties.** A move exactly on the band edge is assigned by a fixed, documented rule (on the
-  edge counts as flat). When two class probabilities tie, the decision is flat.
+  edge counts as flat). When the two highest class probabilities tie (differ by less than
+  1e-12), the decision is flat.
 - **Too few samples.** A training window too short to form the configured minimum number of
   labelled samples is refused with a clear message, as in 005.
 - **Collapse to one class.** If the classifier predicts the same class on nearly every test day,
   the result is flagged, just as 005 flags a regressor that collapses to "no change".
-- **Non-positive prices.** A day whose log return is undefined (CL=F, April 2020) produces no
-  label and no input window that contains it. The day is excluded from the scores and counted.
+- **Non-positive prices.** A day whose log return is undefined (CL=F, April 2020) gives no
+  label to any h-step move that spans it: those days are unscored and counted. Input windows that
+  contain the missing return still produce a prediction; as in 005, the missing input is set to
+  the training mean.
 - **Holdout.** The classifier uses only the data the validation layer gives it, so it can reach
   the holdout only through the gated, logged final evaluation.
 - **Missing predictions in the backtest.** These follow the existing missing-forecast policy:
