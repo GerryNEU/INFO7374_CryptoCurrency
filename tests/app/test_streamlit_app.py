@@ -34,7 +34,7 @@ def _page(**inputs) -> AppTest:
     for key, value in inputs.items():
         widget = at.sidebar.date_input(key=key) if key in ("start", "end") else None
         if widget is None:
-            for kind in ("selectbox", "radio"):
+            for kind in ("selectbox", "radio", "segmented_control"):
                 try:
                     widget = getattr(at.sidebar, kind)(key=key)
                     break
@@ -117,7 +117,7 @@ def test_identical_run_reuses_result_and_target_change_does_not_download(fetcher
     assert len(calls) == 1 and n_fetch >= 1
     _run(at)                                         # identical: served from session (FR-014a)
     assert len(calls) == 1
-    at.sidebar.radio(key="target").set_value("price").run()
+    at.sidebar.segmented_control(key="target").set_value("price").run()
     _run(at)                                         # new target: refit, no new download (SC-003)
     assert len(calls) == 2 and len(fetcher.calls) == n_fetch
     at.sidebar.selectbox(key="model").set_value("garch").run()
@@ -141,7 +141,7 @@ def test_fit_failure_shows_plain_error_and_keeps_previous_result(fetcher, monkey
     def boom(self, train_df):
         raise RuntimeError("optimizer exploded")
     monkeypatch.setattr(KalmanForecaster, "fit", boom)
-    at.sidebar.radio(key="target").set_value("price").run()
+    at.sidebar.segmented_control(key="target").set_value("price").run()
     _run(at)
     assert at.error and at.error[0].value.startswith("fit:")
     assert "Traceback" not in at.error[0].value
@@ -246,7 +246,8 @@ def _values(v):
 
 def test_backtest_tab_before_and_after_run(fetcher):
     at = _page(**SHORT)
-    assert [t.label for t in at.tabs] == ["Forecast", "Backtest", "Compare models"]
+    # labels carry a Material icon prefix (":material/show_chart: Forecast")
+    assert [t.label.split(": ", 1)[-1] for t in at.tabs] == ["Forecast", "Backtest", "Compare models"]
     assert any("Run a forecast first" in i.value for i in _backtest(at).info)
     _run(at)
     tab = _backtest(at)
@@ -307,15 +308,15 @@ def test_compare_runs_and_shows_leaderboard(fetcher):
     assert set(table.index) == {registry.get("garch").label, registry.get("kalman").label,
                                 "Naive (baseline)", "Buy-and-hold"}
     assert "Sharpe (net)" in table.columns
-    assert tab.radio(key="cmp_basis").value == "net"
-    assert _keys(tab, "plotly_chart") == ["cmp_equity"]
+    assert tab.segmented_control(key="cmp_basis").value == "net"
+    assert _keys(tab, "plotly_chart") == ["cmp_sharpe", "cmp_equity"]
     assert _keys(tab, "download_button") == ["dl_cmp_csv", "dl_cmp_json"]
     # header line = the subheader plus its chip row (ui-polish moved the details into chips)
     header = " ".join([h.value for h in tab.subheader] + [m.value for m in tab.markdown
                                                           if 'class="chips"' in m.value])
     for word in ("BTC-USD", "Log return", "h = 1", "Quick (single split)", "walk_forward", "days"):
         assert word in header, word
-    tab.radio(key="cmp_basis").set_value("gross").run()
+    tab.segmented_control(key="cmp_basis").set_value("gross").run()
     assert "Sharpe (gross)" in _compare(at).dataframe[0].value.columns
     at.sidebar.selectbox(key="asset").set_value("ETH-USD").run()
     assert any("previous selections" in c.value for c in _compare(at).caption)
@@ -332,8 +333,8 @@ def test_compare_blocked_in_final_eval(fetcher, tmp_config_dir):
 def test_settings_panel_defaults_cost_change_and_reset(fetcher, monkeypatch):
     at = _run(_page(**SHORT))
     sb = at.sidebar
-    assert sb.radio(key="bt_signal_mode").value == "long_short"
-    assert sb.radio(key="bt_fill").value == "close_next"
+    assert sb.segmented_control(key="bt_signal_mode").value == "long_short"
+    assert sb.segmented_control(key="bt_fill").value == "close_next"
     assert sb.number_input(key="bt_cost").value == pytest.approx(0.1)
     assert sb.number_input(key="bt_dead_band").value == pytest.approx(0.0)
     before = _summary(at)
@@ -362,7 +363,7 @@ def test_long_only_setting_applies_to_both_tabs(fetcher):
     _run(at)
     _compare(at).multiselect(key="cmp_models").set_value(["kalman"]).run()
     _compare(at).button(key="cmp_run").click().run()
-    at.sidebar.radio(key="bt_signal_mode").set_value("long_only").run()
+    at.sidebar.segmented_control(key="bt_signal_mode").set_value("long_only").run()
     assert not at.exception, at.exception
     assert any("long_only" in c.value for c in _backtest(at).caption)
     assert any("long_only" in c.value for c in _compare(at).caption)
