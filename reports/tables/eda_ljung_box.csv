@@ -1,0 +1,7 @@
+,test,series,lag,statistic,p_value,alpha,reject,verdict,p_value_bounded,note,params
+0,ljung_box,log_return,5,4.235996373,0.5159625091,0.05,False,no autocorrelation,False,,"{""n_dropped"": 1, ""nobs"": 4274}"
+1,ljung_box,log_return,10,20.61763439,0.02392336773,0.05,True,autocorrelated,False,,"{""n_dropped"": 1, ""nobs"": 4274}"
+2,ljung_box,log_return,20,30.30494707,0.06506081753,0.05,False,no autocorrelation,False,,"{""n_dropped"": 1, ""nobs"": 4274}"
+3,ljung_box_sq,log_return^2,5,134.4499633,2.70318138e-27,0.05,True,autocorrelated,False,,"{""n_dropped"": 1, ""nobs"": 4274}"
+4,ljung_box_sq,log_return^2,10,201.7076901,7.106970486e-38,0.05,True,autocorrelated,False,,"{""n_dropped"": 1, ""nobs"": 4274}"
+5,ljung_box_sq,log_return^2,20,251.7277868,5.120270243e-42,0.05,True,autocorrelated,False,,"{""n_dropped"": 1, ""nobs"": 4274}"

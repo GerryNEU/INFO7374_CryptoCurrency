@@ -1,0 +1,5 @@
+,test,series,lag,statistic,p_value,alpha,reject,verdict,combined,p_value_bounded,note,params
+0,adf,log_price,10,-1.459611589,0.8425556251,0.05,False,non-stationary,both agree: non-stationary,False,,"{""autolag"": ""AIC"", ""n_dropped"": 0, ""nobs"": 4264, ""regression"": ""ct""}"
+1,kpss,log_price,40,1.346442064,0.01,0.05,True,non-stationary,both agree: non-stationary,True,p-value is at the edge of the KPSS table (true value is beyond it),"{""n_dropped"": 0, ""nlags"": ""auto"", ""nobs"": 4275, ""regression"": ""ct""}"
+2,adf,log_return,9,-19.86824611,0,0.05,True,stationary,both agree: stationary,False,,"{""autolag"": ""AIC"", ""n_dropped"": 1, ""nobs"": 4264, ""regression"": ""c""}"
+3,kpss,log_return,13,0.141024522,0.1,0.05,False,stationary,both agree: stationary,True,p-value is at the edge of the KPSS table (true value is beyond it),"{""n_dropped"": 1, ""nlags"": ""auto"", ""nobs"": 4274, ""regression"": ""c""}"

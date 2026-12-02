@@ -1,0 +1,8 @@
+,test,series,lag,statistic,p_value,alpha,reject,verdict,p_value_bounded,note,params
+0,ljung_box,kalman_innovation,5,17.14080483,0.004240354973,0.05,True,autocorrelated,False,,"{""n_dropped"": 2, ""nobs"": 3071}"
+1,ljung_box,kalman_innovation,10,23.36933695,0.009462402226,0.05,True,autocorrelated,False,,"{""n_dropped"": 2, ""nobs"": 3071}"
+2,ljung_box,kalman_innovation,20,30.86061857,0.05705761407,0.05,False,no autocorrelation,False,,"{""n_dropped"": 2, ""nobs"": 3071}"
+3,ljung_box_sq,kalman_innovation^2,5,48.18554186,3.255252034e-09,0.05,True,autocorrelated,False,,"{""n_dropped"": 2, ""nobs"": 3071}"
+4,ljung_box_sq,kalman_innovation^2,10,96.12323096,3.243194345e-16,0.05,True,autocorrelated,False,,"{""n_dropped"": 2, ""nobs"": 3071}"
+5,ljung_box_sq,kalman_innovation^2,20,118.5450385,5.299508099e-16,0.05,True,autocorrelated,False,,"{""n_dropped"": 2, ""nobs"": 3071}"
+6,jarque_bera,kalman_innovation,,27423.46542,0,0.05,True,non-normal,False,,"{""n_dropped"": 2, ""nobs"": 3071}"

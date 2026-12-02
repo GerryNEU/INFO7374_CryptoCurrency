@@ -1,0 +1,2637 @@
+{
+ "run_id": "6474db8fa7f7/run-001",
+ "fingerprint": "6474db8fa7f7cfad7205bb6732c7395fe586f51ec3debbce77fb678a256d27e4",
+ "end_exclusive": "2026-12-01",
+ "models": {
+  "garch/log_return/1": {
+   "file": "garch_log_return_1",
+   "description": {
+    "asset": "BTC-USD",
+    "model": "garch",
+    "start": "2018-01-01",
+    "end": "2026-11-30",
+    "target": "log_return",
+    "horizon": 1,
+    "fold_spec": {
+     "scheme": "expanding",
+     "train_size": 365,
+     "test_size": 30,
+     "step": 30,
+     "purge_gap": 1,
+     "horizon": 1,
+     "min_last_test": 15,
+     "max_folds": 500
+    },
+    "n_folds": 1,
+    "seed": 42,
+    "evaluation": "final_holdout",
+    "dropped_last": null
+   },
+   "aggregate": {
+    "n_test": 183.0,
+    "n_scored": 183.0,
+    "n_unscored": 0.0,
+    "rmse": 0.021172996584217556,
+    "mae": 0.014836552771982878,
+    "dir_acc": 0.47540983606557374,
+    "n_dir_excluded": 0.0
+   },
+   "mean_of_folds": {
+    "rmse": 0.021172996584217556,
+    "mae": 0.014836552771982878,
+    "dir_acc": 0.47540983606557374
+   },
+   "plan": {
+    "spec": {
+     "scheme": "expanding",
+     "train_size": 365,
+     "test_size": 30,
+     "step": 30,
+     "purge_gap": 1,
+     "horizon": 1,
+     "min_last_test": 15,
+     "max_folds": 500
+    },
+    "n_rows": 3256,
+    "dropped_last": null,
+    "folds": [
+     {
+      "number": 0,
+      "train": [
+       0,
+       3072
+      ],
+      "purge": [
+       3072,
+       3073
+      ],
+      "test": [
+       3073,
+       3256
+      ],
+      "train_dates": [
+       "2018-01-01T00:00:00",
+       "2026-05-30T00:00:00"
+      ],
+      "purge_dates": [
+       "2026-05-31T00:00:00",
+       "2026-05-31T00:00:00"
+      ],
+      "test_dates": [
+       "2026-06-01T00:00:00",
+       "2026-11-30T00:00:00"
+      ]
+     }
+    ]
+   },
+   "backtest": {
+    "description": {
+     "asset": "BTC-USD",
+     "model": "garch",
+     "target": "log_return",
+     "horizon": 1,
+     "start": "2026-06-01",
+     "end": "2026-11-30",
+     "n_days": 183,
+     "validation_scheme": "expanding",
+     "evaluation": "final_holdout",
+     "fold_spec": {
+      "scheme": "expanding",
+      "train_size": 365,
+      "test_size": 30,
+      "step": 30,
+      "purge_gap": 1,
+      "horizon": 1,
+      "min_last_test": 15,
+      "max_folds": 500
+     },
+     "signal_mode": "long_short",
+     "dead_band": 0.0,
+     "fill": "close_next",
+     "missing_forecast": "flat",
+     "cost_per_side": 0.001,
+     "risk_free_rate": 0.0,
+     "annualization_factor": 365,
+     "calendar": "7d",
+     "n_missing_forecast_days": 0,
+     "n_undefined_return_days": 0,
+     "n_open_fallback_days": 0,
+     "notes": []
+    },
+    "summary": "{\"columns\":[\"strategy_net\",\"strategy_gross\",\"buy_hold_net\",\"buy_hold_gross\"],\"index\":[\"total_return\",\"annual_return\",\"annual_vol\",\"sharpe\",\"max_drawdown\",\"calmar\",\"turnover\",\"n_rebalance_days\",\"exposure_share\",\"mean_abs_exposure\",\"hit_rate\",\"total_cost\",\"n_days\"],\"data\":[[-0.166897965209234,-0.165229258496969,-0.166897965209234,-0.165229258496969],[-0.305248115280359,-0.302469773440288,-0.305248115280359,-0.302469773440288],[0.401706194171771,0.401673883775609,0.401706194171771,0.401673883775609],[-0.707024047053632,-0.697184899983237,-0.707024047053632,-0.697184899983237],[0.321050785585394,0.321050785585394,0.321050785585394,0.321050785585394],[-0.950778284886544,-0.942124383495196,-0.950778284886544,-0.942124383495196],[2.0,2.0,2.0,2.0],[2.0,2.0,2.0,2.0],[0.994535519125683,0.994535519125683,0.994535519125683,0.994535519125683],[0.994535519125683,0.994535519125683,0.994535519125683,0.994535519125683],[0.478021978021978,0.478021978021978,0.478021978021978,0.478021978021978],[0.001992931489936,0.001992931489936,0.001992931489936,0.001992931489936],[183.0,183.0,183.0,183.0]]}"
+   }
+  },
+  "garch/log_return/5": {
+   "file": "garch_log_return_5",
+   "description": {
+    "asset": "BTC-USD",
+    "model": "garch",
+    "start": "2018-01-01",
+    "end": "2026-11-30",
+    "target": "log_return",
+    "horizon": 5,
+    "fold_spec": {
+     "scheme": "expanding",
+     "train_size": 365,
+     "test_size": 30,
+     "step": 30,
+     "purge_gap": 5,
+     "horizon": 5,
+     "min_last_test": 15,
+     "max_folds": 500
+    },
+    "n_folds": 1,
+    "seed": 42,
+    "evaluation": "final_holdout",
+    "dropped_last": null
+   },
+   "aggregate": {
+    "n_test": 183.0,
+    "n_scored": 183.0,
+    "n_unscored": 0.0,
+    "rmse": 0.021175657778327996,
+    "mae": 0.014839602861259885,
+    "dir_acc": 0.47540983606557374,
+    "n_dir_excluded": 0.0
+   },
+   "mean_of_folds": {
+    "rmse": 0.021175657778327996,
+    "mae": 0.014839602861259885,
+    "dir_acc": 0.47540983606557374
+   },
+   "plan": {
+    "spec": {
+     "scheme": "expanding",
+     "train_size": 365,
+     "test_size": 30,
+     "step": 30,
+     "purge_gap": 5,
+     "horizon": 5,
+     "min_last_test": 15,
+     "max_folds": 500
+    },
+    "n_rows": 3256,
+    "dropped_last": null,
+    "folds": [
+     {
+      "number": 0,
+      "train": [
+       0,
+       3068
+      ],
+      "purge": [
+       3068,
+       3073
+      ],
+      "test": [
+       3073,
+       3256
+      ],
+      "train_dates": [
+       "2018-01-01T00:00:00",
+       "2026-05-26T00:00:00"
+      ],
+      "purge_dates": [
+       "2026-05-27T00:00:00",
+       "2026-05-31T00:00:00"
+      ],
+      "test_dates": [
+       "2026-06-01T00:00:00",
+       "2026-11-30T00:00:00"
+      ]
+     }
+    ]
+   },
+   "backtest": {
+    "description": {
+     "asset": "BTC-USD",
+     "model": "garch",
+     "target": "log_return",
+     "horizon": 5,
+     "start": "2026-05-28",
+     "end": "2026-11-30",
+     "n_days": 187,
+     "validation_scheme": "expanding",
+     "evaluation": "final_holdout",
+     "fold_spec": {
+      "scheme": "expanding",
+      "train_size": 365,
+      "test_size": 30,
+      "step": 30,
+      "purge_gap": 5,
+      "horizon": 5,
+      "min_last_test": 15,
+      "max_folds": 500
+     },
+     "signal_mode": "long_short",
+     "dead_band": 0.0,
+     "fill": "close_next",
+     "missing_forecast": "flat",
+     "cost_per_side": 0.001,
+     "risk_free_rate": 0.0,
+     "annualization_factor": 365,
+     "calendar": "7d",
+     "n_missing_forecast_days": 0,
+     "n_undefined_return_days": 0,
+     "n_open_fallback_days": 0,
+     "notes": []
+    },
+    "summary": "{\"columns\":[\"strategy_net\",\"strategy_gross\",\"buy_hold_net\",\"buy_hold_gross\"],\"index\":[\"total_return\",\"annual_return\",\"annual_vol\",\"sharpe\",\"max_drawdown\",\"calmar\",\"turnover\",\"n_rebalance_days\",\"exposure_share\",\"mean_abs_exposure\",\"hit_rate\",\"total_cost\",\"n_days\"],\"data\":[[-0.185706410826342,-0.18407599811799,-0.192012073123443,-0.190393670069914],[-0.330337479492866,-0.327717864708134,-0.340421952046395,-0.337840803068945],[0.398424405090468,0.398392038622695,0.399659893351904,0.399629529864041],[-0.808303670294201,-0.798610988979923,-0.842488524083151,-0.832818654085581],[0.321050785585394,0.321050785585394,0.321050785585394,0.321050785585394],[-1.028925934227319,-1.020766431424808,-1.060336767049737,-1.052297076467001],[2.0,2.0,2.0,2.0],[9.0,9.0,2.0,2.0],[0.994652406417112,0.994652406417112,0.994652406417112,0.994652406417112],[0.977540106951872,0.977540106951872,0.994652406417112,0.994652406417112],[0.473118279569892,0.473118279569892,0.473118279569892,0.473118279569892],[0.001991754420823,0.001991754420823,0.001992931489936,0.001992931489936],[187.0,187.0,187.0,187.0]]}"
+   }
+  },
+  "garch/log_return/10": {
+   "file": "garch_log_return_10",
+   "description": {
+    "asset": "BTC-USD",
+    "model": "garch",
+    "start": "2018-01-01",
+    "end": "2026-11-30",
+    "target": "log_return",
+    "horizon": 10,
+    "fold_spec": {
+     "scheme": "expanding",
+     "train_size": 365,
+     "test_size": 30,
+     "step": 30,
+     "purge_gap": 10,
+     "horizon": 10,
+     "min_last_test": 15,
+     "max_folds": 500
+    },
+    "n_folds": 1,
+    "seed": 42,
+    "evaluation": "final_holdout",
+    "dropped_last": null
+   },
+   "aggregate": {
+    "n_test": 183.0,
+    "n_scored": 183.0,
+    "n_unscored": 0.0,
+    "rmse": 0.02117790348384954,
+    "mae": 0.014842152579597255,
+    "dir_acc": 0.47540983606557374,
+    "n_dir_excluded": 0.0
+   },
+   "mean_of_folds": {
+    "rmse": 0.02117790348384954,
+    "mae": 0.014842152579597255,
+    "dir_acc": 0.47540983606557374
+   },
+   "plan": {
+    "spec": {
+     "scheme": "expanding",
+     "train_size": 365,
+     "test_size": 30,
+     "step": 30,
+     "purge_gap": 10,
+     "horizon": 10,
+     "min_last_test": 15,
+     "max_folds": 500
+    },
+    "n_rows": 3256,
+    "dropped_last": null,
+    "folds": [
+     {
+      "number": 0,
+      "train": [
+       0,
+       3063
+      ],
+      "purge": [
+       3063,
+       3073
+      ],
+      "test": [
+       3073,
+       3256
+      ],
+      "train_dates": [
+       "2018-01-01T00:00:00",
+       "2026-05-21T00:00:00"
+      ],
+      "purge_dates": [
+       "2026-05-22T00:00:00",
+       "2026-05-31T00:00:00"
+      ],
+      "test_dates": [
+       "2026-06-01T00:00:00",
+       "2026-11-30T00:00:00"
+      ]
+     }
+    ]
+   },
+   "backtest": {
+    "description": {
+     "asset": "BTC-USD",
+     "model": "garch",
+     "target": "log_return",
+     "horizon": 10,
+     "start": "2026-05-23",
+     "end": "2026-11-30",
+     "n_days": 192,
+     "validation_scheme": "expanding",
+     "evaluation": "final_holdout",
+     "fold_spec": {
+      "scheme": "expanding",
+      "train_size": 365,
+      "test_size": 30,
+      "step": 30,
+      "purge_gap": 10,
+      "horizon": 10,
+      "min_last_test": 15,
+      "max_folds": 500
+     },
+     "signal_mode": "long_short",
+     "dead_band": 0.0,
+     "fill": "close_next",
+     "missing_forecast": "flat",
+     "cost_per_side": 0.001,
+     "risk_free_rate": 0.0,
+     "annualization_factor": 365,
+     "calendar": "7d",
+     "n_missing_forecast_days": 0,
+     "n_undefined_return_days": 0,
+     "n_open_fallback_days": 0,
+     "notes": []
+    },
+    "summary": "{\"columns\":[\"strategy_net\",\"strategy_gross\",\"buy_hold_net\",\"buy_hold_gross\"],\"index\":[\"total_return\",\"annual_return\",\"annual_vol\",\"sharpe\",\"max_drawdown\",\"calmar\",\"turnover\",\"n_rebalance_days\",\"exposure_share\",\"mean_abs_exposure\",\"hit_rate\",\"total_cost\",\"n_days\"],\"data\":[[-0.196016703607882,-0.194407039353788,-0.225067966217031,-0.223515774249758],[-0.339503305927376,-0.336987123725896,-0.384135010630932,-0.381787807520083],[0.392800536083674,0.392787646720482,0.396341750508735,0.396313773131479],[-0.86052166270367,-0.850892166073319,-1.025628419797382,-1.016141110339914],[0.321050785585394,0.321050785585394,0.321050785585394,0.321050785585394],[-1.05747539383321,-1.049638059945699,-1.196492978300963,-1.18918197575484],[2.0,2.0,2.0,2.0],[19.0,19.0,2.0,2.0],[0.994791666666667,0.994791666666667,0.994791666666667,0.994791666666667],[0.952604166666667,0.952604166666667,0.994791666666667,0.994791666666667],[0.471204188481675,0.471204188481675,0.471204188481675,0.471204188481675],[0.001995452789541,0.001995452789541,0.001992931489936,0.001992931489936],[192.0,192.0,192.0,192.0]]}"
+   }
+  },
+  "garch/price/1": {
+   "file": "garch_price_1",
+   "description": {
+    "asset": "BTC-USD",
+    "model": "garch",
+    "start": "2018-01-01",
+    "end": "2026-11-30",
+    "target": "price",
+    "horizon": 1,
+    "fold_spec": {
+     "scheme": "expanding",
+     "train_size": 365,
+     "test_size": 30,
+     "step": 30,
+     "purge_gap": 1,
+     "horizon": 1,
+     "min_last_test": 15,
+     "max_folds": 500
+    },
+    "n_folds": 1,
+    "seed": 42,
+    "evaluation": "final_holdout",
+    "dropped_last": null
+   },
+   "aggregate": {
+    "n_test": 183.0,
+    "n_scored": 183.0,
+    "n_unscored": 0.0,
+    "rmse": 1516.1627949871154,
+    "mae": 1051.1503406307531,
+    "mape": 1.486948757101382,
+    "dir_acc": 0.47540983606557374,
+    "n_dir_excluded": 0.0,
+    "n_mape_excluded": 0.0
+   },
+   "mean_of_folds": {
+    "rmse": 1516.1627949871154,
+    "mae": 1051.1503406307531,
+    "mape": 1.486948757101382,
+    "dir_acc": 0.47540983606557374
+   },
+   "plan": {
+    "spec": {
+     "scheme": "expanding",
+     "train_size": 365,
+     "test_size": 30,
+     "step": 30,
+     "purge_gap": 1,
+     "horizon": 1,
+     "min_last_test": 15,
+     "max_folds": 500
+    },
+    "n_rows": 3256,
+    "dropped_last": null,
+    "folds": [
+     {
+      "number": 0,
+      "train": [
+       0,
+       3072
+      ],
+      "purge": [
+       3072,
+       3073
+      ],
+      "test": [
+       3073,
+       3256
+      ],
+      "train_dates": [
+       "2018-01-01T00:00:00",
+       "2026-05-30T00:00:00"
+      ],
+      "purge_dates": [
+       "2026-05-31T00:00:00",
+       "2026-05-31T00:00:00"
+      ],
+      "test_dates": [
+       "2026-06-01T00:00:00",
+       "2026-11-30T00:00:00"
+      ]
+     }
+    ]
+   },
+   "backtest": {
+    "description": {
+     "asset": "BTC-USD",
+     "model": "garch",
+     "target": "price",
+     "horizon": 1,
+     "start": "2026-06-01",
+     "end": "2026-11-30",
+     "n_days": 183,
+     "validation_scheme": "expanding",
+     "evaluation": "final_holdout",
+     "fold_spec": {
+      "scheme": "expanding",
+      "train_size": 365,
+      "test_size": 30,
+      "step": 30,
+      "purge_gap": 1,
+      "horizon": 1,
+      "min_last_test": 15,
+      "max_folds": 500
+     },
+     "signal_mode": "long_short",
+     "dead_band": 0.0,
+     "fill": "close_next",
+     "missing_forecast": "flat",
+     "cost_per_side": 0.001,
+     "risk_free_rate": 0.0,
+     "annualization_factor": 365,
+     "calendar": "7d",
+     "n_missing_forecast_days": 0,
+     "n_undefined_return_days": 0,
+     "n_open_fallback_days": 0,
+     "notes": []
+    },
+    "summary": "{\"columns\":[\"strategy_net\",\"strategy_gross\",\"buy_hold_net\",\"buy_hold_gross\"],\"index\":[\"total_return\",\"annual_return\",\"annual_vol\",\"sharpe\",\"max_drawdown\",\"calmar\",\"turnover\",\"n_rebalance_days\",\"exposure_share\",\"mean_abs_exposure\",\"hit_rate\",\"total_cost\",\"n_days\"],\"data\":[[-0.166897965209234,-0.165229258496969,-0.166897965209234,-0.165229258496969],[-0.305248115280359,-0.302469773440288,-0.305248115280359,-0.302469773440288],[0.401706194171771,0.401673883775609,0.401706194171771,0.401673883775609],[-0.707024047053632,-0.697184899983237,-0.707024047053632,-0.697184899983237],[0.321050785585394,0.321050785585394,0.321050785585394,0.321050785585394],[-0.950778284886544,-0.942124383495196,-0.950778284886544,-0.942124383495196],[2.0,2.0,2.0,2.0],[2.0,2.0,2.0,2.0],[0.994535519125683,0.994535519125683,0.994535519125683,0.994535519125683],[0.994535519125683,0.994535519125683,0.994535519125683,0.994535519125683],[0.478021978021978,0.478021978021978,0.478021978021978,0.478021978021978],[0.001992931489936,0.001992931489936,0.001992931489936,0.001992931489936],[183.0,183.0,183.0,183.0]]}"
+   }
+  },
+  "garch/price/5": {
+   "file": "garch_price_5",
+   "description": {
+    "asset": "BTC-USD",
+    "model": "garch",
+    "start": "2018-01-01",
+    "end": "2026-11-30",
+    "target": "price",
+    "horizon": 5,
+    "fold_spec": {
+     "scheme": "expanding",
+     "train_size": 365,
+     "test_size": 30,
+     "step": 30,
+     "purge_gap": 5,
+     "horizon": 5,
+     "min_last_test": 15,
+     "max_folds": 500
+    },
+    "n_folds": 1,
+    "seed": 42,
+    "evaluation": "final_holdout",
+    "dropped_last": null
+   },
+   "aggregate": {
+    "n_test": 183.0,
+    "n_scored": 183.0,
+    "n_unscored": 0.0,
+    "rmse": 3939.306519424183,
+    "mae": 2744.863388097407,
+    "mape": 3.90848246410792,
+    "dir_acc": 0.3879781420765027,
+    "n_dir_excluded": 0.0,
+    "n_mape_excluded": 0.0
+   },
+   "mean_of_folds": {
+    "rmse": 3939.306519424183,
+    "mae": 2744.863388097407,
+    "mape": 3.90848246410792,
+    "dir_acc": 0.3879781420765027
+   },
+   "plan": {
+    "spec": {
+     "scheme": "expanding",
+     "train_size": 365,
+     "test_size": 30,
+     "step": 30,
+     "purge_gap": 5,
+     "horizon": 5,
+     "min_last_test": 15,
+     "max_folds": 500
+    },
+    "n_rows": 3256,
+    "dropped_last": null,
+    "folds": [
+     {
+      "number": 0,
+      "train": [
+       0,
+       3068
+      ],
+      "purge": [
+       3068,
+       3073
+      ],
+      "test": [
+       3073,
+       3256
+      ],
+      "train_dates": [
+       "2018-01-01T00:00:00",
+       "2026-05-26T00:00:00"
+      ],
+      "purge_dates": [
+       "2026-05-27T00:00:00",
+       "2026-05-31T00:00:00"
+      ],
+      "test_dates": [
+       "2026-06-01T00:00:00",
+       "2026-11-30T00:00:00"
+      ]
+     }
+    ]
+   },
+   "backtest": {
+    "description": {
+     "asset": "BTC-USD",
+     "model": "garch",
+     "target": "price",
+     "horizon": 5,
+     "start": "2026-05-28",
+     "end": "2026-11-30",
+     "n_days": 187,
+     "validation_scheme": "expanding",
+     "evaluation": "final_holdout",
+     "fold_spec": {
+      "scheme": "expanding",
+      "train_size": 365,
+      "test_size": 30,
+      "step": 30,
+      "purge_gap": 5,
+      "horizon": 5,
+      "min_last_test": 15,
+      "max_folds": 500
+     },
+     "signal_mode": "long_short",
+     "dead_band": 0.0,
+     "fill": "close_next",
+     "missing_forecast": "flat",
+     "cost_per_side": 0.001,
+     "risk_free_rate": 0.0,
+     "annualization_factor": 365,
+     "calendar": "7d",
+     "n_missing_forecast_days": 0,
+     "n_undefined_return_days": 0,
+     "n_open_fallback_days": 0,
+     "notes": []
+    },
+    "summary": "{\"columns\":[\"strategy_net\",\"strategy_gross\",\"buy_hold_net\",\"buy_hold_gross\"],\"index\":[\"total_return\",\"annual_return\",\"annual_vol\",\"sharpe\",\"max_drawdown\",\"calmar\",\"turnover\",\"n_rebalance_days\",\"exposure_share\",\"mean_abs_exposure\",\"hit_rate\",\"total_cost\",\"n_days\"],\"data\":[[-0.185706410826342,-0.18407599811799,-0.192012073123443,-0.190393670069914],[-0.330337479492866,-0.327717864708134,-0.340421952046395,-0.337840803068945],[0.398424405090468,0.398392038622695,0.399659893351904,0.399629529864041],[-0.808303670294201,-0.798610988979923,-0.842488524083151,-0.832818654085581],[0.321050785585394,0.321050785585394,0.321050785585394,0.321050785585394],[-1.028925934227319,-1.020766431424808,-1.060336767049737,-1.052297076467001],[2.0,2.0,2.0,2.0],[9.0,9.0,2.0,2.0],[0.994652406417112,0.994652406417112,0.994652406417112,0.994652406417112],[0.977540106951872,0.977540106951872,0.994652406417112,0.994652406417112],[0.473118279569892,0.473118279569892,0.473118279569892,0.473118279569892],[0.001991754420823,0.001991754420823,0.001992931489936,0.001992931489936],[187.0,187.0,187.0,187.0]]}"
+   }
+  },
+  "garch/price/10": {
+   "file": "garch_price_10",
+   "description": {
+    "asset": "BTC-USD",
+    "model": "garch",
+    "start": "2018-01-01",
+    "end": "2026-11-30",
+    "target": "price",
+    "horizon": 10,
+    "fold_spec": {
+     "scheme": "expanding",
+     "train_size": 365,
+     "test_size": 30,
+     "step": 30,
+     "purge_gap": 10,
+     "horizon": 10,
+     "min_last_test": 15,
+     "max_folds": 500
+    },
+    "n_folds": 1,
+    "seed": 42,
+    "evaluation": "final_holdout",
+    "dropped_last": null
+   },
+   "aggregate": {
+    "n_test": 183.0,
+    "n_scored": 183.0,
+    "n_unscored": 0.0,
+    "rmse": 6195.461216031903,
+    "mae": 4436.760112641621,
+    "mape": 6.413614963785995,
+    "dir_acc": 0.41530054644808745,
+    "n_dir_excluded": 0.0,
+    "n_mape_excluded": 0.0
+   },
+   "mean_of_folds": {
+    "rmse": 6195.461216031903,
+    "mae": 4436.760112641621,
+    "mape": 6.413614963785995,
+    "dir_acc": 0.41530054644808745
+   },
+   "plan": {
+    "spec": {
+     "scheme": "expanding",
+     "train_size": 365,
+     "test_size": 30,
+     "step": 30,
+     "purge_gap": 10,
+     "horizon": 10,
+     "min_last_test": 15,
+     "max_folds": 500
+    },
+    "n_rows": 3256,
+    "dropped_last": null,
+    "folds": [
+     {
+      "number": 0,
+      "train": [
+       0,
+       3063
+      ],
+      "purge": [
+       3063,
+       3073
+      ],
+      "test": [
+       3073,
+       3256
+      ],
+      "train_dates": [
+       "2018-01-01T00:00:00",
+       "2026-05-21T00:00:00"
+      ],
+      "purge_dates": [
+       "2026-05-22T00:00:00",
+       "2026-05-31T00:00:00"
+      ],
+      "test_dates": [
+       "2026-06-01T00:00:00",
+       "2026-11-30T00:00:00"
+      ]
+     }
+    ]
+   },
+   "backtest": {
+    "description": {
+     "asset": "BTC-USD",
+     "model": "garch",
+     "target": "price",
+     "horizon": 10,
+     "start": "2026-05-23",
+     "end": "2026-11-30",
+     "n_days": 192,
+     "validation_scheme": "expanding",
+     "evaluation": "final_holdout",
+     "fold_spec": {
+      "scheme": "expanding",
+      "train_size": 365,
+      "test_size": 30,
+      "step": 30,
+      "purge_gap": 10,
+      "horizon": 10,
+      "min_last_test": 15,
+      "max_folds": 500
+     },
+     "signal_mode": "long_short",
+     "dead_band": 0.0,
+     "fill": "close_next",
+     "missing_forecast": "flat",
+     "cost_per_side": 0.001,
+     "risk_free_rate": 0.0,
+     "annualization_factor": 365,
+     "calendar": "7d",
+     "n_missing_forecast_days": 0,
+     "n_undefined_return_days": 0,
+     "n_open_fallback_days": 0,
+     "notes": []
+    },
+    "summary": "{\"columns\":[\"strategy_net\",\"strategy_gross\",\"buy_hold_net\",\"buy_hold_gross\"],\"index\":[\"total_return\",\"annual_return\",\"annual_vol\",\"sharpe\",\"max_drawdown\",\"calmar\",\"turnover\",\"n_rebalance_days\",\"exposure_share\",\"mean_abs_exposure\",\"hit_rate\",\"total_cost\",\"n_days\"],\"data\":[[-0.196016703607882,-0.194407039353788,-0.225067966217031,-0.223515774249758],[-0.339503305927376,-0.336987123725896,-0.384135010630932,-0.381787807520083],[0.392800536083674,0.392787646720482,0.396341750508735,0.396313773131479],[-0.86052166270367,-0.850892166073319,-1.025628419797382,-1.016141110339914],[0.321050785585394,0.321050785585394,0.321050785585394,0.321050785585394],[-1.05747539383321,-1.049638059945699,-1.196492978300963,-1.18918197575484],[2.0,2.0,2.0,2.0],[19.0,19.0,2.0,2.0],[0.994791666666667,0.994791666666667,0.994791666666667,0.994791666666667],[0.952604166666667,0.952604166666667,0.994791666666667,0.994791666666667],[0.471204188481675,0.471204188481675,0.471204188481675,0.471204188481675],[0.001995452789541,0.001995452789541,0.001992931489936,0.001992931489936],[192.0,192.0,192.0,192.0]]}"
+   }
+  },
+  "kalman/log_return/1": {
+   "file": "kalman_log_return_1",
+   "description": {
+    "asset": "BTC-USD",
+    "model": "kalman",
+    "start": "2018-01-01",
+    "end": "2026-11-30",
+    "target": "log_return",
+    "horizon": 1,
+    "fold_spec": {
+     "scheme": "expanding",
+     "train_size": 365,
+     "test_size": 30,
+     "step": 30,
+     "purge_gap": 1,
+     "horizon": 1,
+     "min_last_test": 15,
+     "max_folds": 500
+    },
+    "n_folds": 1,
+    "seed": 42,
+    "evaluation": "final_holdout",
+    "dropped_last": null
+   },
+   "aggregate": {
+    "n_test": 183.0,
+    "n_scored": 183.0,
+    "n_unscored": 0.0,
+    "rmse": 0.021115087448584584,
+    "mae": 0.014767403355506066,
+    "dir_acc": 0.47540983606557374,
+    "n_dir_excluded": 0.0
+   },
+   "mean_of_folds": {
+    "rmse": 0.021115087448584584,
+    "mae": 0.014767403355506066,
+    "dir_acc": 0.47540983606557374
+   },
+   "plan": {
+    "spec": {
+     "scheme": "expanding",
+     "train_size": 365,
+     "test_size": 30,
+     "step": 30,
+     "purge_gap": 1,
+     "horizon": 1,
+     "min_last_test": 15,
+     "max_folds": 500
+    },
+    "n_rows": 3256,
+    "dropped_last": null,
+    "folds": [
+     {
+      "number": 0,
+      "train": [
+       0,
+       3072
+      ],
+      "purge": [
+       3072,
+       3073
+      ],
+      "test": [
+       3073,
+       3256
+      ],
+      "train_dates": [
+       "2018-01-01T00:00:00",
+       "2026-05-30T00:00:00"
+      ],
+      "purge_dates": [
+       "2026-05-31T00:00:00",
+       "2026-05-31T00:00:00"
+      ],
+      "test_dates": [
+       "2026-06-01T00:00:00",
+       "2026-11-30T00:00:00"
+      ]
+     }
+    ]
+   },
+   "backtest": {
+    "description": {
+     "asset": "BTC-USD",
+     "model": "kalman",
+     "target": "log_return",
+     "horizon": 1,
+     "start": "2026-06-01",
+     "end": "2026-11-30",
+     "n_days": 183,
+     "validation_scheme": "expanding",
+     "evaluation": "final_holdout",
+     "fold_spec": {
+      "scheme": "expanding",
+      "train_size": 365,
+      "test_size": 30,
+      "step": 30,
+      "purge_gap": 1,
+      "horizon": 1,
+      "min_last_test": 15,
+      "max_folds": 500
+     },
+     "signal_mode": "long_short",
+     "dead_band": 0.0,
+     "fill": "close_next",
+     "missing_forecast": "flat",
+     "cost_per_side": 0.001,
+     "risk_free_rate": 0.0,
+     "annualization_factor": 365,
+     "calendar": "7d",
+     "n_missing_forecast_days": 0,
+     "n_undefined_return_days": 0,
+     "n_open_fallback_days": 0,
+     "notes": []
+    },
+    "summary": "{\"columns\":[\"strategy_net\",\"strategy_gross\",\"buy_hold_net\",\"buy_hold_gross\"],\"index\":[\"total_return\",\"annual_return\",\"annual_vol\",\"sharpe\",\"max_drawdown\",\"calmar\",\"turnover\",\"n_rebalance_days\",\"exposure_share\",\"mean_abs_exposure\",\"hit_rate\",\"total_cost\",\"n_days\"],\"data\":[[-0.166897965209234,-0.165229258496969,-0.166897965209234,-0.165229258496969],[-0.305248115280359,-0.302469773440288,-0.305248115280359,-0.302469773440288],[0.401706194171771,0.401673883775609,0.401706194171771,0.401673883775609],[-0.707024047053632,-0.697184899983237,-0.707024047053632,-0.697184899983237],[0.321050785585394,0.321050785585394,0.321050785585394,0.321050785585394],[-0.950778284886544,-0.942124383495196,-0.950778284886544,-0.942124383495196],[2.0,2.0,2.0,2.0],[2.0,2.0,2.0,2.0],[0.994535519125683,0.994535519125683,0.994535519125683,0.994535519125683],[0.994535519125683,0.994535519125683,0.994535519125683,0.994535519125683],[0.478021978021978,0.478021978021978,0.478021978021978,0.478021978021978],[0.001992931489936,0.001992931489936,0.001992931489936,0.001992931489936],[183.0,183.0,183.0,183.0]]}"
+   }
+  },
+  "kalman/log_return/5": {
+   "file": "kalman_log_return_5",
+   "description": {
+    "asset": "BTC-USD",
+    "model": "kalman",
+    "start": "2018-01-01",
+    "end": "2026-11-30",
+    "target": "log_return",
+    "horizon": 5,
+    "fold_spec": {
+     "scheme": "expanding",
+     "train_size": 365,
+     "test_size": 30,
+     "step": 30,
+     "purge_gap": 5,
+     "horizon": 5,
+     "min_last_test": 15,
+     "max_folds": 500
+    },
+    "n_folds": 1,
+    "seed": 42,
+    "evaluation": "final_holdout",
+    "dropped_last": null
+   },
+   "aggregate": {
+    "n_test": 183.0,
+    "n_scored": 183.0,
+    "n_unscored": 0.0,
+    "rmse": 0.021117632414038624,
+    "mae": 0.014767805978982085,
+    "dir_acc": 0.47540983606557374,
+    "n_dir_excluded": 0.0
+   },
+   "mean_of_folds": {
+    "rmse": 0.021117632414038624,
+    "mae": 0.014767805978982085,
+    "dir_acc": 0.47540983606557374
+   },
+   "plan": {
+    "spec": {
+     "scheme": "expanding",
+     "train_size": 365,
+     "test_size": 30,
+     "step": 30,
+     "purge_gap": 5,
+     "horizon": 5,
+     "min_last_test": 15,
+     "max_folds": 500
+    },
+    "n_rows": 3256,
+    "dropped_last": null,
+    "folds": [
+     {
+      "number": 0,
+      "train": [
+       0,
+       3068
+      ],
+      "purge": [
+       3068,
+       3073
+      ],
+      "test": [
+       3073,
+       3256
+      ],
+      "train_dates": [
+       "2018-01-01T00:00:00",
+       "2026-05-26T00:00:00"
+      ],
+      "purge_dates": [
+       "2026-05-27T00:00:00",
+       "2026-05-31T00:00:00"
+      ],
+      "test_dates": [
+       "2026-06-01T00:00:00",
+       "2026-11-30T00:00:00"
+      ]
+     }
+    ]
+   },
+   "backtest": {
+    "description": {
+     "asset": "BTC-USD",
+     "model": "kalman",
+     "target": "log_return",
+     "horizon": 5,
+     "start": "2026-05-28",
+     "end": "2026-11-30",
+     "n_days": 187,
+     "validation_scheme": "expanding",
+     "evaluation": "final_holdout",
+     "fold_spec": {
+      "scheme": "expanding",
+      "train_size": 365,
+      "test_size": 30,
+      "step": 30,
+      "purge_gap": 5,
+      "horizon": 5,
+      "min_last_test": 15,
+      "max_folds": 500
+     },
+     "signal_mode": "long_short",
+     "dead_band": 0.0,
+     "fill": "close_next",
+     "missing_forecast": "flat",
+     "cost_per_side": 0.001,
+     "risk_free_rate": 0.0,
+     "annualization_factor": 365,
+     "calendar": "7d",
+     "n_missing_forecast_days": 0,
+     "n_undefined_return_days": 0,
+     "n_open_fallback_days": 0,
+     "notes": []
+    },
+    "summary": "{\"columns\":[\"strategy_net\",\"strategy_gross\",\"buy_hold_net\",\"buy_hold_gross\"],\"index\":[\"total_return\",\"annual_return\",\"annual_vol\",\"sharpe\",\"max_drawdown\",\"calmar\",\"turnover\",\"n_rebalance_days\",\"exposure_share\",\"mean_abs_exposure\",\"hit_rate\",\"total_cost\",\"n_days\"],\"data\":[[-0.185706410826342,-0.18407599811799,-0.192012073123443,-0.190393670069914],[-0.330337479492866,-0.327717864708134,-0.340421952046395,-0.337840803068945],[0.398424405090468,0.398392038622695,0.399659893351904,0.399629529864041],[-0.808303670294201,-0.798610988979923,-0.842488524083151,-0.832818654085581],[0.321050785585394,0.321050785585394,0.321050785585394,0.321050785585394],[-1.028925934227319,-1.020766431424808,-1.060336767049737,-1.052297076467001],[2.0,2.0,2.0,2.0],[9.0,9.0,2.0,2.0],[0.994652406417112,0.994652406417112,0.994652406417112,0.994652406417112],[0.977540106951872,0.977540106951872,0.994652406417112,0.994652406417112],[0.473118279569892,0.473118279569892,0.473118279569892,0.473118279569892],[0.001991754420823,0.001991754420823,0.001992931489936,0.001992931489936],[187.0,187.0,187.0,187.0]]}"
+   }
+  },
+  "kalman/log_return/10": {
+   "file": "kalman_log_return_10",
+   "description": {
+    "asset": "BTC-USD",
+    "model": "kalman",
+    "start": "2018-01-01",
+    "end": "2026-11-30",
+    "target": "log_return",
+    "horizon": 10,
+    "fold_spec": {
+     "scheme": "expanding",
+     "train_size": 365,
+     "test_size": 30,
+     "step": 30,
+     "purge_gap": 10,
+     "horizon": 10,
+     "min_last_test": 15,
+     "max_folds": 500
+    },
+    "n_folds": 1,
+    "seed": 42,
+    "evaluation": "final_holdout",
+    "dropped_last": null
+   },
+   "aggregate": {
+    "n_test": 183.0,
+    "n_scored": 183.0,
+    "n_unscored": 0.0,
+    "rmse": 0.021118195754578937,
+    "mae": 0.014768541736215696,
+    "dir_acc": 0.47540983606557374,
+    "n_dir_excluded": 0.0
+   },
+   "mean_of_folds": {
+    "rmse": 0.021118195754578937,
+    "mae": 0.014768541736215696,
+    "dir_acc": 0.47540983606557374
+   },
+   "plan": {
+    "spec": {
+     "scheme": "expanding",
+     "train_size": 365,
+     "test_size": 30,
+     "step": 30,
+     "purge_gap": 10,
+     "horizon": 10,
+     "min_last_test": 15,
+     "max_folds": 500
+    },
+    "n_rows": 3256,
+    "dropped_last": null,
+    "folds": [
+     {
+      "number": 0,
+      "train": [
+       0,
+       3063
+      ],
+      "purge": [
+       3063,
+       3073
+      ],
+      "test": [
+       3073,
+       3256
+      ],
+      "train_dates": [
+       "2018-01-01T00:00:00",
+       "2026-05-21T00:00:00"
+      ],
+      "purge_dates": [
+       "2026-05-22T00:00:00",
+       "2026-05-31T00:00:00"
+      ],
+      "test_dates": [
+       "2026-06-01T00:00:00",
+       "2026-11-30T00:00:00"
+      ]
+     }
+    ]
+   },
+   "backtest": {
+    "description": {
+     "asset": "BTC-USD",
+     "model": "kalman",
+     "target": "log_return",
+     "horizon": 10,
+     "start": "2026-05-23",
+     "end": "2026-11-30",
+     "n_days": 192,
+     "validation_scheme": "expanding",
+     "evaluation": "final_holdout",
+     "fold_spec": {
+      "scheme": "expanding",
+      "train_size": 365,
+      "test_size": 30,
+      "step": 30,
+      "purge_gap": 10,
+      "horizon": 10,
+      "min_last_test": 15,
+      "max_folds": 500
+     },
+     "signal_mode": "long_short",
+     "dead_band": 0.0,
+     "fill": "close_next",
+     "missing_forecast": "flat",
+     "cost_per_side": 0.001,
+     "risk_free_rate": 0.0,
+     "annualization_factor": 365,
+     "calendar": "7d",
+     "n_missing_forecast_days": 0,
+     "n_undefined_return_days": 0,
+     "n_open_fallback_days": 0,
+     "notes": []
+    },
+    "summary": "{\"columns\":[\"strategy_net\",\"strategy_gross\",\"buy_hold_net\",\"buy_hold_gross\"],\"index\":[\"total_return\",\"annual_return\",\"annual_vol\",\"sharpe\",\"max_drawdown\",\"calmar\",\"turnover\",\"n_rebalance_days\",\"exposure_share\",\"mean_abs_exposure\",\"hit_rate\",\"total_cost\",\"n_days\"],\"data\":[[-0.196016703607882,-0.194407039353788,-0.225067966217031,-0.223515774249758],[-0.339503305927376,-0.336987123725896,-0.384135010630932,-0.381787807520083],[0.392800536083674,0.392787646720482,0.396341750508735,0.396313773131479],[-0.86052166270367,-0.850892166073319,-1.025628419797382,-1.016141110339914],[0.321050785585394,0.321050785585394,0.321050785585394,0.321050785585394],[-1.05747539383321,-1.049638059945699,-1.196492978300963,-1.18918197575484],[2.0,2.0,2.0,2.0],[19.0,19.0,2.0,2.0],[0.994791666666667,0.994791666666667,0.994791666666667,0.994791666666667],[0.952604166666667,0.952604166666667,0.994791666666667,0.994791666666667],[0.471204188481675,0.471204188481675,0.471204188481675,0.471204188481675],[0.001995452789541,0.001995452789541,0.001992931489936,0.001992931489936],[192.0,192.0,192.0,192.0]]}"
+   }
+  },
+  "kalman/price/1": {
+   "file": "kalman_price_1",
+   "description": {
+    "asset": "BTC-USD",
+    "model": "kalman",
+    "start": "2018-01-01",
+    "end": "2026-11-30",
+    "target": "price",
+    "horizon": 1,
+    "fold_spec": {
+     "scheme": "expanding",
+     "train_size": 365,
+     "test_size": 30,
+     "step": 30,
+     "purge_gap": 1,
+     "horizon": 1,
+     "min_last_test": 15,
+     "max_folds": 500
+    },
+    "n_folds": 1,
+    "seed": 42,
+    "evaluation": "final_holdout",
+    "dropped_last": null
+   },
+   "aggregate": {
+    "n_test": 183.0,
+    "n_scored": 183.0,
+    "n_unscored": 0.0,
+    "rmse": 1516.3319188334826,
+    "mae": 1042.6071351816172,
+    "mape": 1.4750801312957549,
+    "dir_acc": 0.5191256830601093,
+    "n_dir_excluded": 0.0,
+    "n_mape_excluded": 0.0
+   },
+   "mean_of_folds": {
+    "rmse": 1516.3319188334826,
+    "mae": 1042.6071351816172,
+    "mape": 1.4750801312957549,
+    "dir_acc": 0.5191256830601093
+   },
+   "plan": {
+    "spec": {
+     "scheme": "expanding",
+     "train_size": 365,
+     "test_size": 30,
+     "step": 30,
+     "purge_gap": 1,
+     "horizon": 1,
+     "min_last_test": 15,
+     "max_folds": 500
+    },
+    "n_rows": 3256,
+    "dropped_last": null,
+    "folds": [
+     {
+      "number": 0,
+      "train": [
+       0,
+       3072
+      ],
+      "purge": [
+       3072,
+       3073
+      ],
+      "test": [
+       3073,
+       3256
+      ],
+      "train_dates": [
+       "2018-01-01T00:00:00",
+       "2026-05-30T00:00:00"
+      ],
+      "purge_dates": [
+       "2026-05-31T00:00:00",
+       "2026-05-31T00:00:00"
+      ],
+      "test_dates": [
+       "2026-06-01T00:00:00",
+       "2026-11-30T00:00:00"
+      ]
+     }
+    ]
+   },
+   "backtest": {
+    "description": {
+     "asset": "BTC-USD",
+     "model": "kalman",
+     "target": "price",
+     "horizon": 1,
+     "start": "2026-06-01",
+     "end": "2026-11-30",
+     "n_days": 183,
+     "validation_scheme": "expanding",
+     "evaluation": "final_holdout",
+     "fold_spec": {
+      "scheme": "expanding",
+      "train_size": 365,
+      "test_size": 30,
+      "step": 30,
+      "purge_gap": 1,
+      "horizon": 1,
+      "min_last_test": 15,
+      "max_folds": 500
+     },
+     "signal_mode": "long_short",
+     "dead_band": 0.0,
+     "fill": "close_next",
+     "missing_forecast": "flat",
+     "cost_per_side": 0.001,
+     "risk_free_rate": 0.0,
+     "annualization_factor": 365,
+     "calendar": "7d",
+     "n_missing_forecast_days": 0,
+     "n_undefined_return_days": 0,
+     "n_open_fallback_days": 0,
+     "notes": []
+    },
+    "summary": "{\"columns\":[\"strategy_net\",\"strategy_gross\",\"buy_hold_net\",\"buy_hold_gross\"],\"index\":[\"total_return\",\"annual_return\",\"annual_vol\",\"sharpe\",\"max_drawdown\",\"calmar\",\"turnover\",\"n_rebalance_days\",\"exposure_share\",\"mean_abs_exposure\",\"hit_rate\",\"total_cost\",\"n_days\"],\"data\":[[-0.31474022983294,-0.177803651004502,-0.166897965209234,-0.165229258496969],[-0.529448200677001,-0.323269574830178,-0.305248115280359,-0.302469773440288],[0.401449442369022,0.401615247598249,0.401706194171771,0.401673883775609],[-1.673720870425668,-0.76955486868467,-0.707024047053632,-0.697184899983237],[0.389148893086582,0.33229174638925,0.321050785585394,0.321050785585394],[-1.360528605073542,-0.972848643828477,-0.950778284886544,-0.942124383495196],[182.0,182.0,2.0,2.0],[92.0,92.0,2.0,2.0],[0.994535519125683,0.994535519125683,0.994535519125683,0.994535519125683],[0.994535519125683,0.994535519125683,0.994535519125683,0.994535519125683],[0.505494505494506,0.505494505494506,0.478021978021978,0.478021978021978],[0.181921724385036,0.181921724385036,0.001992931489936,0.001992931489936],[183.0,183.0,183.0,183.0]]}"
+   }
+  },
+  "kalman/price/5": {
+   "file": "kalman_price_5",
+   "description": {
+    "asset": "BTC-USD",
+    "model": "kalman",
+    "start": "2018-01-01",
+    "end": "2026-11-30",
+    "target": "price",
+    "horizon": 5,
+    "fold_spec": {
+     "scheme": "expanding",
+     "train_size": 365,
+     "test_size": 30,
+     "step": 30,
+     "purge_gap": 5,
+     "horizon": 5,
+     "min_last_test": 15,
+     "max_folds": 500
+    },
+    "n_folds": 1,
+    "seed": 42,
+    "evaluation": "final_holdout",
+    "dropped_last": null
+   },
+   "aggregate": {
+    "n_test": 183.0,
+    "n_scored": 183.0,
+    "n_unscored": 0.0,
+    "rmse": 3876.3369247000364,
+    "mae": 2627.918349464292,
+    "mape": 3.735999238121262,
+    "dir_acc": 0.46994535519125685,
+    "n_dir_excluded": 0.0,
+    "n_mape_excluded": 0.0
+   },
+   "mean_of_folds": {
+    "rmse": 3876.3369247000364,
+    "mae": 2627.918349464292,
+    "mape": 3.735999238121262,
+    "dir_acc": 0.46994535519125685
+   },
+   "plan": {
+    "spec": {
+     "scheme": "expanding",
+     "train_size": 365,
+     "test_size": 30,
+     "step": 30,
+     "purge_gap": 5,
+     "horizon": 5,
+     "min_last_test": 15,
+     "max_folds": 500
+    },
+    "n_rows": 3256,
+    "dropped_last": null,
+    "folds": [
+     {
+      "number": 0,
+      "train": [
+       0,
+       3068
+      ],
+      "purge": [
+       3068,
+       3073
+      ],
+      "test": [
+       3073,
+       3256
+      ],
+      "train_dates": [
+       "2018-01-01T00:00:00",
+       "2026-05-26T00:00:00"
+      ],
+      "purge_dates": [
+       "2026-05-27T00:00:00",
+       "2026-05-31T00:00:00"
+      ],
+      "test_dates": [
+       "2026-06-01T00:00:00",
+       "2026-11-30T00:00:00"
+      ]
+     }
+    ]
+   },
+   "backtest": {
+    "description": {
+     "asset": "BTC-USD",
+     "model": "kalman",
+     "target": "price",
+     "horizon": 5,
+     "start": "2026-05-28",
+     "end": "2026-11-30",
+     "n_days": 187,
+     "validation_scheme": "expanding",
+     "evaluation": "final_holdout",
+     "fold_spec": {
+      "scheme": "expanding",
+      "train_size": 365,
+      "test_size": 30,
+      "step": 30,
+      "purge_gap": 5,
+      "horizon": 5,
+      "min_last_test": 15,
+      "max_folds": 500
+     },
+     "signal_mode": "long_short",
+     "dead_band": 0.0,
+     "fill": "close_next",
+     "missing_forecast": "flat",
+     "cost_per_side": 0.001,
+     "risk_free_rate": 0.0,
+     "annualization_factor": 365,
+     "calendar": "7d",
+     "n_missing_forecast_days": 0,
+     "n_undefined_return_days": 0,
+     "n_open_fallback_days": 0,
+     "notes": []
+    },
+    "summary": "{\"columns\":[\"strategy_net\",\"strategy_gross\",\"buy_hold_net\",\"buy_hold_gross\"],\"index\":[\"total_return\",\"annual_return\",\"annual_vol\",\"sharpe\",\"max_drawdown\",\"calmar\",\"turnover\",\"n_rebalance_days\",\"exposure_share\",\"mean_abs_exposure\",\"hit_rate\",\"total_cost\",\"n_days\"],\"data\":[[-0.133904843011475,-0.101072788162582,-0.192012073123443,-0.190393670069914],[-0.244671130996344,-0.18777525490799,-0.340421952046395,-0.337840803068945],[0.172320056923815,0.172532933062404,0.399659893351904,0.399629529864041],[-1.541348846243024,-1.118596404082115,-0.842488524083151,-0.832818654085581],[0.176753452080546,0.161797826140399,0.321050785585394,0.321050785585394],[-1.384250933242585,-1.160554868920484,-1.060336767049737,-1.052297076467001],[37.199999999999996,37.199999999999996,2.0,2.0],[97.0,97.0,2.0,2.0],[0.989304812834224,0.989304812834224,0.994652406417112,0.994652406417112],[0.365775401069519,0.365775401069519,0.994652406417112,0.994652406417112],[0.524324324324324,0.524324324324324,0.473118279569892,0.473118279569892],[0.037200500415207,0.037200500415207,0.001992931489936,0.001992931489936],[187.0,187.0,187.0,187.0]]}"
+   }
+  },
+  "kalman/price/10": {
+   "file": "kalman_price_10",
+   "description": {
+    "asset": "BTC-USD",
+    "model": "kalman",
+    "start": "2018-01-01",
+    "end": "2026-11-30",
+    "target": "price",
+    "horizon": 10,
+    "fold_spec": {
+     "scheme": "expanding",
+     "train_size": 365,
+     "test_size": 30,
+     "step": 30,
+     "purge_gap": 10,
+     "horizon": 10,
+     "min_last_test": 15,
+     "max_folds": 500
+    },
+    "n_folds": 1,
+    "seed": 42,
+    "evaluation": "final_holdout",
+    "dropped_last": null
+   },
+   "aggregate": {
+    "n_test": 183.0,
+    "n_scored": 183.0,
+    "n_unscored": 0.0,
+    "rmse": 5995.495136429501,
+    "mae": 4173.764211586073,
+    "mape": 6.017898952711176,
+    "dir_acc": 0.5245901639344263,
+    "n_dir_excluded": 0.0,
+    "n_mape_excluded": 0.0
+   },
+   "mean_of_folds": {
+    "rmse": 5995.495136429501,
+    "mae": 4173.764211586073,
+    "mape": 6.017898952711176,
+    "dir_acc": 0.5245901639344263
+   },
+   "plan": {
+    "spec": {
+     "scheme": "expanding",
+     "train_size": 365,
+     "test_size": 30,
+     "step": 30,
+     "purge_gap": 10,
+     "horizon": 10,
+     "min_last_test": 15,
+     "max_folds": 500
+    },
+    "n_rows": 3256,
+    "dropped_last": null,
+    "folds": [
+     {
+      "number": 0,
+      "train": [
+       0,
+       3063
+      ],
+      "purge": [
+       3063,
+       3073
+      ],
+      "test": [
+       3073,
+       3256
+      ],
+      "train_dates": [
+       "2018-01-01T00:00:00",
+       "2026-05-21T00:00:00"
+      ],
+      "purge_dates": [
+       "2026-05-22T00:00:00",
+       "2026-05-31T00:00:00"
+      ],
+      "test_dates": [
+       "2026-06-01T00:00:00",
+       "2026-11-30T00:00:00"
+      ]
+     }
+    ]
+   },
+   "backtest": {
+    "description": {
+     "asset": "BTC-USD",
+     "model": "kalman",
+     "target": "price",
+     "horizon": 10,
+     "start": "2026-05-23",
+     "end": "2026-11-30",
+     "n_days": 192,
+     "validation_scheme": "expanding",
+     "evaluation": "final_holdout",
+     "fold_spec": {
+      "scheme": "expanding",
+      "train_size": 365,
+      "test_size": 30,
+      "step": 30,
+      "purge_gap": 10,
+      "horizon": 10,
+      "min_last_test": 15,
+      "max_folds": 500
+     },
+     "signal_mode": "long_short",
+     "dead_band": 0.0,
+     "fill": "close_next",
+     "missing_forecast": "flat",
+     "cost_per_side": 0.001,
+     "risk_free_rate": 0.0,
+     "annualization_factor": 365,
+     "calendar": "7d",
+     "n_missing_forecast_days": 0,
+     "n_undefined_return_days": 0,
+     "n_open_fallback_days": 0,
+     "notes": []
+    },
+    "summary": "{\"columns\":[\"strategy_net\",\"strategy_gross\",\"buy_hold_net\",\"buy_hold_gross\"],\"index\":[\"total_return\",\"annual_return\",\"annual_vol\",\"sharpe\",\"max_drawdown\",\"calmar\",\"turnover\",\"n_rebalance_days\",\"exposure_share\",\"mean_abs_exposure\",\"hit_rate\",\"total_cost\",\"n_days\"],\"data\":[[0.067044055060203,0.089255276802459,-0.225067966217031,-0.223515774249758],[0.131294882579056,0.17648137043601,-0.384135010630932,-0.381787807520083],[0.12465873563283,0.124554770802296,0.396341750508735,0.396313773131479],[1.051578735144816,1.366914339632943,-1.025628419797382,-1.016141110339914],[0.069031711670838,0.061365617043478,0.321050785585394,0.321050785585394],[1.901950268959091,2.875899875837153,-1.196492978300963,-1.18918197575484],[20.600000000000001,20.600000000000001,2.0,2.0],[112.0,112.0,2.0,2.0],[0.739583333333333,0.739583333333333,0.994791666666667,0.994791666666667],[0.225520833333333,0.225520833333333,0.994791666666667,0.994791666666667],[0.577464788732394,0.577464788732394,0.471204188481675,0.471204188481675],[0.020603034338803,0.020603034338803,0.001992931489936,0.001992931489936],[192.0,192.0,192.0,192.0]]}"
+   }
+  },
+  "lstm/log_return/1": {
+   "file": "lstm_log_return_1",
+   "description": {
+    "asset": "BTC-USD",
+    "model": "lstm",
+    "start": "2018-01-01",
+    "end": "2026-11-30",
+    "target": "log_return",
+    "horizon": 1,
+    "fold_spec": {
+     "scheme": "expanding",
+     "train_size": 365,
+     "test_size": 30,
+     "step": 30,
+     "purge_gap": 1,
+     "horizon": 1,
+     "min_last_test": 15,
+     "max_folds": 500
+    },
+    "n_folds": 1,
+    "seed": 42,
+    "evaluation": "final_holdout",
+    "dropped_last": null
+   },
+   "aggregate": {
+    "n_test": 183.0,
+    "n_scored": 183.0,
+    "n_unscored": 0.0,
+    "rmse": 0.021148942069661576,
+    "mae": 0.014893726303510406,
+    "dir_acc": 0.44808743169398907,
+    "n_dir_excluded": 0.0
+   },
+   "mean_of_folds": {
+    "rmse": 0.021148942069661576,
+    "mae": 0.014893726303510406,
+    "dir_acc": 0.44808743169398907
+   },
+   "plan": {
+    "spec": {
+     "scheme": "expanding",
+     "train_size": 365,
+     "test_size": 30,
+     "step": 30,
+     "purge_gap": 1,
+     "horizon": 1,
+     "min_last_test": 15,
+     "max_folds": 500
+    },
+    "n_rows": 3256,
+    "dropped_last": null,
+    "folds": [
+     {
+      "number": 0,
+      "train": [
+       0,
+       3072
+      ],
+      "purge": [
+       3072,
+       3073
+      ],
+      "test": [
+       3073,
+       3256
+      ],
+      "train_dates": [
+       "2018-01-01T00:00:00",
+       "2026-05-30T00:00:00"
+      ],
+      "purge_dates": [
+       "2026-05-31T00:00:00",
+       "2026-05-31T00:00:00"
+      ],
+      "test_dates": [
+       "2026-06-01T00:00:00",
+       "2026-11-30T00:00:00"
+      ]
+     }
+    ]
+   },
+   "backtest": {
+    "description": {
+     "asset": "BTC-USD",
+     "model": "lstm",
+     "target": "log_return",
+     "horizon": 1,
+     "start": "2026-06-01",
+     "end": "2026-11-30",
+     "n_days": 183,
+     "validation_scheme": "expanding",
+     "evaluation": "final_holdout",
+     "fold_spec": {
+      "scheme": "expanding",
+      "train_size": 365,
+      "test_size": 30,
+      "step": 30,
+      "purge_gap": 1,
+      "horizon": 1,
+      "min_last_test": 15,
+      "max_folds": 500
+     },
+     "signal_mode": "long_short",
+     "dead_band": 0.0,
+     "fill": "close_next",
+     "missing_forecast": "flat",
+     "cost_per_side": 0.001,
+     "risk_free_rate": 0.0,
+     "annualization_factor": 365,
+     "calendar": "7d",
+     "n_missing_forecast_days": 0,
+     "n_undefined_return_days": 0,
+     "n_open_fallback_days": 0,
+     "notes": []
+    },
+    "summary": "{\"columns\":[\"strategy_net\",\"strategy_gross\",\"buy_hold_net\",\"buy_hold_gross\"],\"index\":[\"total_return\",\"annual_return\",\"annual_vol\",\"sharpe\",\"max_drawdown\",\"calmar\",\"turnover\",\"n_rebalance_days\",\"exposure_share\",\"mean_abs_exposure\",\"hit_rate\",\"total_cost\",\"n_days\"],\"data\":[[-0.045429000974075,-0.000448095261998,-0.166897965209234,-0.165229258496969],[-0.088562676094843,-0.000893542769298,-0.305248115280359,-0.302469773440288],[0.401012047714713,0.401921229150039,0.401706194171771,0.401673883775609],[-0.032413870790861,0.197011561056119,-0.707024047053632,-0.697184899983237],[0.257583869475335,0.248612178848928,0.321050785585394,0.321050785585394],[-0.343820737980347,-0.003594123077297,-0.950778284886544,-0.942124383495196],[46.0,46.0,2.0,2.0],[24.0,24.0,2.0,2.0],[0.994535519125683,0.994535519125683,0.994535519125683,0.994535519125683],[0.994535519125683,0.994535519125683,0.994535519125683,0.994535519125683],[0.483516483516484,0.483516483516484,0.478021978021978,0.478021978021978],[0.046217016740346,0.046217016740346,0.001992931489936,0.001992931489936],[183.0,183.0,183.0,183.0]]}"
+   }
+  },
+  "lstm/price/1": {
+   "file": "lstm_price_1",
+   "description": {
+    "asset": "BTC-USD",
+    "model": "lstm",
+    "start": "2018-01-01",
+    "end": "2026-11-30",
+    "target": "price",
+    "horizon": 1,
+    "fold_spec": {
+     "scheme": "expanding",
+     "train_size": 365,
+     "test_size": 30,
+     "step": 30,
+     "purge_gap": 1,
+     "horizon": 1,
+     "min_last_test": 15,
+     "max_folds": 500
+    },
+    "n_folds": 1,
+    "seed": 42,
+    "evaluation": "final_holdout",
+    "dropped_last": null
+   },
+   "aggregate": {
+    "n_test": 183.0,
+    "n_scored": 183.0,
+    "n_unscored": 0.0,
+    "rmse": 1514.0753135457715,
+    "mae": 1055.3844649709506,
+    "mape": 1.4922446515247592,
+    "dir_acc": 0.44808743169398907,
+    "n_dir_excluded": 0.0,
+    "n_mape_excluded": 0.0
+   },
+   "mean_of_folds": {
+    "rmse": 1514.0753135457715,
+    "mae": 1055.3844649709506,
+    "mape": 1.4922446515247592,
+    "dir_acc": 0.44808743169398907
+   },
+   "plan": {
+    "spec": {
+     "scheme": "expanding",
+     "train_size": 365,
+     "test_size": 30,
+     "step": 30,
+     "purge_gap": 1,
+     "horizon": 1,
+     "min_last_test": 15,
+     "max_folds": 500
+    },
+    "n_rows": 3256,
+    "dropped_last": null,
+    "folds": [
+     {
+      "number": 0,
+      "train": [
+       0,
+       3072
+      ],
+      "purge": [
+       3072,
+       3073
+      ],
+      "test": [
+       3073,
+       3256
+      ],
+      "train_dates": [
+       "2018-01-01T00:00:00",
+       "2026-05-30T00:00:00"
+      ],
+      "purge_dates": [
+       "2026-05-31T00:00:00",
+       "2026-05-31T00:00:00"
+      ],
+      "test_dates": [
+       "2026-06-01T00:00:00",
+       "2026-11-30T00:00:00"
+      ]
+     }
+    ]
+   },
+   "backtest": {
+    "description": {
+     "asset": "BTC-USD",
+     "model": "lstm",
+     "target": "price",
+     "horizon": 1,
+     "start": "2026-06-01",
+     "end": "2026-11-30",
+     "n_days": 183,
+     "validation_scheme": "expanding",
+     "evaluation": "final_holdout",
+     "fold_spec": {
+      "scheme": "expanding",
+      "train_size": 365,
+      "test_size": 30,
+      "step": 30,
+      "purge_gap": 1,
+      "horizon": 1,
+      "min_last_test": 15,
+      "max_folds": 500
+     },
+     "signal_mode": "long_short",
+     "dead_band": 0.0,
+     "fill": "close_next",
+     "missing_forecast": "flat",
+     "cost_per_side": 0.001,
+     "risk_free_rate": 0.0,
+     "annualization_factor": 365,
+     "calendar": "7d",
+     "n_missing_forecast_days": 0,
+     "n_undefined_return_days": 0,
+     "n_open_fallback_days": 0,
+     "notes": []
+    },
+    "summary": "{\"columns\":[\"strategy_net\",\"strategy_gross\",\"buy_hold_net\",\"buy_hold_gross\"],\"index\":[\"total_return\",\"annual_return\",\"annual_vol\",\"sharpe\",\"max_drawdown\",\"calmar\",\"turnover\",\"n_rebalance_days\",\"exposure_share\",\"mean_abs_exposure\",\"hit_rate\",\"total_cost\",\"n_days\"],\"data\":[[-0.045429000974075,-0.000448095261998,-0.166897965209234,-0.165229258496969],[-0.088562676094843,-0.000893542769298,-0.305248115280359,-0.302469773440288],[0.401012047714713,0.401921229150039,0.401706194171771,0.401673883775609],[-0.032413870790861,0.197011561056119,-0.707024047053632,-0.697184899983237],[0.257583869475335,0.248612178848928,0.321050785585394,0.321050785585394],[-0.343820737980347,-0.003594123077297,-0.950778284886544,-0.942124383495196],[46.0,46.0,2.0,2.0],[24.0,24.0,2.0,2.0],[0.994535519125683,0.994535519125683,0.994535519125683,0.994535519125683],[0.994535519125683,0.994535519125683,0.994535519125683,0.994535519125683],[0.483516483516484,0.483516483516484,0.478021978021978,0.478021978021978],[0.046217016740346,0.046217016740346,0.001992931489936,0.001992931489936],[183.0,183.0,183.0,183.0]]}"
+   }
+  },
+  "naive/log_return/1": {
+   "file": "naive_log_return_1",
+   "description": {
+    "asset": "BTC-USD",
+    "model": "naive",
+    "start": "2018-01-01",
+    "end": "2026-11-30",
+    "target": "log_return",
+    "horizon": 1,
+    "fold_spec": {
+     "scheme": "expanding",
+     "train_size": 365,
+     "test_size": 30,
+     "step": 30,
+     "purge_gap": 1,
+     "horizon": 1,
+     "min_last_test": 15,
+     "max_folds": 500
+    },
+    "n_folds": 1,
+    "seed": 42,
+    "evaluation": "final_holdout",
+    "dropped_last": null
+   },
+   "aggregate": {
+    "n_test": 183.0,
+    "n_scored": 183.0,
+    "n_unscored": 0.0,
+    "rmse": 0.028157012735626423,
+    "mae": 0.021424356504372296,
+    "dir_acc": 0.4644808743169399,
+    "n_dir_excluded": 0.0
+   },
+   "mean_of_folds": {
+    "rmse": 0.028157012735626423,
+    "mae": 0.021424356504372296,
+    "dir_acc": 0.4644808743169399
+   },
+   "plan": {
+    "spec": {
+     "scheme": "expanding",
+     "train_size": 365,
+     "test_size": 30,
+     "step": 30,
+     "purge_gap": 1,
+     "horizon": 1,
+     "min_last_test": 15,
+     "max_folds": 500
+    },
+    "n_rows": 3256,
+    "dropped_last": null,
+    "folds": [
+     {
+      "number": 0,
+      "train": [
+       0,
+       3072
+      ],
+      "purge": [
+       3072,
+       3073
+      ],
+      "test": [
+       3073,
+       3256
+      ],
+      "train_dates": [
+       "2018-01-01T00:00:00",
+       "2026-05-30T00:00:00"
+      ],
+      "purge_dates": [
+       "2026-05-31T00:00:00",
+       "2026-05-31T00:00:00"
+      ],
+      "test_dates": [
+       "2026-06-01T00:00:00",
+       "2026-11-30T00:00:00"
+      ]
+     }
+    ]
+   },
+   "backtest": {
+    "description": {
+     "asset": "BTC-USD",
+     "model": "naive",
+     "target": "log_return",
+     "horizon": 1,
+     "start": "2026-06-01",
+     "end": "2026-11-30",
+     "n_days": 183,
+     "validation_scheme": "expanding",
+     "evaluation": "final_holdout",
+     "fold_spec": {
+      "scheme": "expanding",
+      "train_size": 365,
+      "test_size": 30,
+      "step": 30,
+      "purge_gap": 1,
+      "horizon": 1,
+      "min_last_test": 15,
+      "max_folds": 500
+     },
+     "signal_mode": "long_short",
+     "dead_band": 0.0,
+     "fill": "close_next",
+     "missing_forecast": "flat",
+     "cost_per_side": 0.001,
+     "risk_free_rate": 0.0,
+     "annualization_factor": 365,
+     "calendar": "7d",
+     "n_missing_forecast_days": 0,
+     "n_undefined_return_days": 0,
+     "n_open_fallback_days": 0,
+     "notes": []
+    },
+    "summary": "{\"columns\":[\"strategy_net\",\"strategy_gross\",\"buy_hold_net\",\"buy_hold_gross\"],\"index\":[\"total_return\",\"annual_return\",\"annual_vol\",\"sharpe\",\"max_drawdown\",\"calmar\",\"turnover\",\"n_rebalance_days\",\"exposure_share\",\"mean_abs_exposure\",\"hit_rate\",\"total_cost\",\"n_days\"],\"data\":[[-0.112086386220383,0.078220971748681,-0.166897965209234,-0.165229258496969],[-0.211097092221056,0.162082118317972,-0.305248115280359,-0.302469773440288],[0.401995839623776,0.401761918583831,0.401706194171771,0.401673883775609],[-0.391800716158174,0.571652320921739,-0.707024047053632,-0.697184899983237],[0.292032497635746,0.242164546071184,0.321050785585394,0.321050785585394],[-0.722854798455885,0.66930573012256,-0.950778284886544,-0.942124383495196],[194.0,194.0,2.0,2.0],[98.0,98.0,2.0,2.0],[0.994535519125683,0.994535519125683,0.994535519125683,0.994535519125683],[0.994535519125683,0.994535519125683,0.994535519125683,0.994535519125683],[0.489010989010989,0.489010989010989,0.478021978021978,0.478021978021978],[0.194115565935541,0.194115565935541,0.001992931489936,0.001992931489936],[183.0,183.0,183.0,183.0]]}"
+   }
+  },
+  "naive/log_return/5": {
+   "file": "naive_log_return_5",
+   "description": {
+    "asset": "BTC-USD",
+    "model": "naive",
+    "start": "2018-01-01",
+    "end": "2026-11-30",
+    "target": "log_return",
+    "horizon": 5,
+    "fold_spec": {
+     "scheme": "expanding",
+     "train_size": 365,
+     "test_size": 30,
+     "step": 30,
+     "purge_gap": 5,
+     "horizon": 5,
+     "min_last_test": 15,
+     "max_folds": 500
+    },
+    "n_folds": 1,
+    "seed": 42,
+    "evaluation": "final_holdout",
+    "dropped_last": null
+   },
+   "aggregate": {
+    "n_test": 183.0,
+    "n_scored": 183.0,
+    "n_unscored": 0.0,
+    "rmse": 0.029922719406741814,
+    "mae": 0.022966791442079856,
+    "dir_acc": 0.46994535519125685,
+    "n_dir_excluded": 0.0
+   },
+   "mean_of_folds": {
+    "rmse": 0.029922719406741814,
+    "mae": 0.022966791442079856,
+    "dir_acc": 0.46994535519125685
+   },
+   "plan": {
+    "spec": {
+     "scheme": "expanding",
+     "train_size": 365,
+     "test_size": 30,
+     "step": 30,
+     "purge_gap": 5,
+     "horizon": 5,
+     "min_last_test": 15,
+     "max_folds": 500
+    },
+    "n_rows": 3256,
+    "dropped_last": null,
+    "folds": [
+     {
+      "number": 0,
+      "train": [
+       0,
+       3068
+      ],
+      "purge": [
+       3068,
+       3073
+      ],
+      "test": [
+       3073,
+       3256
+      ],
+      "train_dates": [
+       "2018-01-01T00:00:00",
+       "2026-05-26T00:00:00"
+      ],
+      "purge_dates": [
+       "2026-05-27T00:00:00",
+       "2026-05-31T00:00:00"
+      ],
+      "test_dates": [
+       "2026-06-01T00:00:00",
+       "2026-11-30T00:00:00"
+      ]
+     }
+    ]
+   },
+   "backtest": {
+    "description": {
+     "asset": "BTC-USD",
+     "model": "naive",
+     "target": "log_return",
+     "horizon": 5,
+     "start": "2026-05-28",
+     "end": "2026-11-30",
+     "n_days": 187,
+     "validation_scheme": "expanding",
+     "evaluation": "final_holdout",
+     "fold_spec": {
+      "scheme": "expanding",
+      "train_size": 365,
+      "test_size": 30,
+      "step": 30,
+      "purge_gap": 5,
+      "horizon": 5,
+      "min_last_test": 15,
+      "max_folds": 500
+     },
+     "signal_mode": "long_short",
+     "dead_band": 0.0,
+     "fill": "close_next",
+     "missing_forecast": "flat",
+     "cost_per_side": 0.001,
+     "risk_free_rate": 0.0,
+     "annualization_factor": 365,
+     "calendar": "7d",
+     "n_missing_forecast_days": 0,
+     "n_undefined_return_days": 0,
+     "n_open_fallback_days": 0,
+     "notes": []
+    },
+    "summary": "{\"columns\":[\"strategy_net\",\"strategy_gross\",\"buy_hold_net\",\"buy_hold_gross\"],\"index\":[\"total_return\",\"annual_return\",\"annual_vol\",\"sharpe\",\"max_drawdown\",\"calmar\",\"turnover\",\"n_rebalance_days\",\"exposure_share\",\"mean_abs_exposure\",\"hit_rate\",\"total_cost\",\"n_days\"],\"data\":[[0.022786020214287,0.063258126497544,-0.192012073123443,-0.190393670069914],[0.044957533271526,0.127185372907218,-0.340421952046395,-0.337840803068945],[0.167951242868933,0.167753087536977,0.399659893351904,0.399629529864041],[0.344753858842942,0.7966019521552,-0.842488524083151,-0.832818654085581],[0.162911812094896,0.149067584472571,0.321050785585394,0.321050785585394],[0.275962391513625,0.853206103508172,-1.060336767049737,-1.052297076467001],[38.799999999999997,38.799999999999997,2.0,2.0],[101.0,101.0,2.0,2.0],[0.989304812834224,0.989304812834224,0.994652406417112,0.994652406417112],[0.348663101604278,0.348663101604278,0.994652406417112,0.994652406417112],[0.47027027027027,0.47027027027027,0.473118279569892,0.473118279569892],[0.038798963873796,0.038798963873796,0.001992931489936,0.001992931489936],[187.0,187.0,187.0,187.0]]}"
+   }
+  },
+  "naive/log_return/10": {
+   "file": "naive_log_return_10",
+   "description": {
+    "asset": "BTC-USD",
+    "model": "naive",
+    "start": "2018-01-01",
+    "end": "2026-11-30",
+    "target": "log_return",
+    "horizon": 10,
+    "fold_spec": {
+     "scheme": "expanding",
+     "train_size": 365,
+     "test_size": 30,
+     "step": 30,
+     "purge_gap": 10,
+     "horizon": 10,
+     "min_last_test": 15,
+     "max_folds": 500
+    },
+    "n_folds": 1,
+    "seed": 42,
+    "evaluation": "final_holdout",
+    "dropped_last": null
+   },
+   "aggregate": {
+    "n_test": 183.0,
+    "n_scored": 183.0,
+    "n_unscored": 0.0,
+    "rmse": 0.03065178695209715,
+    "mae": 0.02317298919885204,
+    "dir_acc": 0.48633879781420764,
+    "n_dir_excluded": 0.0
+   },
+   "mean_of_folds": {
+    "rmse": 0.03065178695209715,
+    "mae": 0.02317298919885204,
+    "dir_acc": 0.48633879781420764
+   },
+   "plan": {
+    "spec": {
+     "scheme": "expanding",
+     "train_size": 365,
+     "test_size": 30,
+     "step": 30,
+     "purge_gap": 10,
+     "horizon": 10,
+     "min_last_test": 15,
+     "max_folds": 500
+    },
+    "n_rows": 3256,
+    "dropped_last": null,
+    "folds": [
+     {
+      "number": 0,
+      "train": [
+       0,
+       3063
+      ],
+      "purge": [
+       3063,
+       3073
+      ],
+      "test": [
+       3073,
+       3256
+      ],
+      "train_dates": [
+       "2018-01-01T00:00:00",
+       "2026-05-21T00:00:00"
+      ],
+      "purge_dates": [
+       "2026-05-22T00:00:00",
+       "2026-05-31T00:00:00"
+      ],
+      "test_dates": [
+       "2026-06-01T00:00:00",
+       "2026-11-30T00:00:00"
+      ]
+     }
+    ]
+   },
+   "backtest": {
+    "description": {
+     "asset": "BTC-USD",
+     "model": "naive",
+     "target": "log_return",
+     "horizon": 10,
+     "start": "2026-05-23",
+     "end": "2026-11-30",
+     "n_days": 192,
+     "validation_scheme": "expanding",
+     "evaluation": "final_holdout",
+     "fold_spec": {
+      "scheme": "expanding",
+      "train_size": 365,
+      "test_size": 30,
+      "step": 30,
+      "purge_gap": 10,
+      "horizon": 10,
+      "min_last_test": 15,
+      "max_folds": 500
+     },
+     "signal_mode": "long_short",
+     "dead_band": 0.0,
+     "fill": "close_next",
+     "missing_forecast": "flat",
+     "cost_per_side": 0.001,
+     "risk_free_rate": 0.0,
+     "annualization_factor": 365,
+     "calendar": "7d",
+     "n_missing_forecast_days": 0,
+     "n_undefined_return_days": 0,
+     "n_open_fallback_days": 0,
+     "notes": []
+    },
+    "summary": "{\"columns\":[\"strategy_net\",\"strategy_gross\",\"buy_hold_net\",\"buy_hold_gross\"],\"index\":[\"total_return\",\"annual_return\",\"annual_vol\",\"sharpe\",\"max_drawdown\",\"calmar\",\"turnover\",\"n_rebalance_days\",\"exposure_share\",\"mean_abs_exposure\",\"hit_rate\",\"total_cost\",\"n_days\"],\"data\":[[-0.128488692820449,-0.111059121871102,-0.225067966217031,-0.223515774249758],[-0.23006061820257,-0.200524405985706,-0.384135010630932,-0.381787807520083],[0.120651106858329,0.120734141704982,0.396341750508735,0.396313773131479],[-2.105890911335155,-1.792775792268374,-1.025628419797382,-1.016141110339914],[0.176764036690779,0.168347278526039,0.321050785585394,0.321050785585394],[-1.301512584287864,-1.191135418056017,-1.196492978300963,-1.18918197575484],[19.799999999999997,19.799999999999997,2.0,2.0],[108.0,108.0,2.0,2.0],[0.703125,0.703125,0.994791666666667,0.994791666666667],[0.208854166666667,0.208854166666667,0.994791666666667,0.994791666666667],[0.437037037037037,0.437037037037037,0.471204188481675,0.471204188481675],[0.019793791733387,0.019793791733387,0.001992931489936,0.001992931489936],[192.0,192.0,192.0,192.0]]}"
+   }
+  },
+  "naive/price/1": {
+   "file": "naive_price_1",
+   "description": {
+    "asset": "BTC-USD",
+    "model": "naive",
+    "start": "2018-01-01",
+    "end": "2026-11-30",
+    "target": "price",
+    "horizon": 1,
+    "fold_spec": {
+     "scheme": "expanding",
+     "train_size": 365,
+     "test_size": 30,
+     "step": 30,
+     "purge_gap": 1,
+     "horizon": 1,
+     "min_last_test": 15,
+     "max_folds": 500
+    },
+    "n_folds": 1,
+    "seed": 42,
+    "evaluation": "final_holdout",
+    "dropped_last": null
+   },
+   "aggregate": {
+    "n_test": 183.0,
+    "n_scored": 183.0,
+    "n_unscored": 0.0,
+    "rmse": 1509.1420365397948,
+    "mae": 1043.253650102459,
+    "mape": 1.474842159916355,
+    "dir_acc": null,
+    "n_dir_excluded": 183.0,
+    "n_mape_excluded": 0.0
+   },
+   "mean_of_folds": {
+    "rmse": 1509.1420365397948,
+    "mae": 1043.253650102459,
+    "mape": 1.474842159916355,
+    "dir_acc": null
+   },
+   "plan": {
+    "spec": {
+     "scheme": "expanding",
+     "train_size": 365,
+     "test_size": 30,
+     "step": 30,
+     "purge_gap": 1,
+     "horizon": 1,
+     "min_last_test": 15,
+     "max_folds": 500
+    },
+    "n_rows": 3256,
+    "dropped_last": null,
+    "folds": [
+     {
+      "number": 0,
+      "train": [
+       0,
+       3072
+      ],
+      "purge": [
+       3072,
+       3073
+      ],
+      "test": [
+       3073,
+       3256
+      ],
+      "train_dates": [
+       "2018-01-01T00:00:00",
+       "2026-05-30T00:00:00"
+      ],
+      "purge_dates": [
+       "2026-05-31T00:00:00",
+       "2026-05-31T00:00:00"
+      ],
+      "test_dates": [
+       "2026-06-01T00:00:00",
+       "2026-11-30T00:00:00"
+      ]
+     }
+    ]
+   },
+   "backtest": {
+    "description": {
+     "asset": "BTC-USD",
+     "model": "naive",
+     "target": "price",
+     "horizon": 1,
+     "start": "2026-06-01",
+     "end": "2026-11-30",
+     "n_days": 183,
+     "validation_scheme": "expanding",
+     "evaluation": "final_holdout",
+     "fold_spec": {
+      "scheme": "expanding",
+      "train_size": 365,
+      "test_size": 30,
+      "step": 30,
+      "purge_gap": 1,
+      "horizon": 1,
+      "min_last_test": 15,
+      "max_folds": 500
+     },
+     "signal_mode": "long_short",
+     "dead_band": 0.0,
+     "fill": "close_next",
+     "missing_forecast": "flat",
+     "cost_per_side": 0.001,
+     "risk_free_rate": 0.0,
+     "annualization_factor": 365,
+     "calendar": "7d",
+     "n_missing_forecast_days": 0,
+     "n_undefined_return_days": 0,
+     "n_open_fallback_days": 0,
+     "notes": []
+    },
+    "summary": "{\"columns\":[\"strategy_net\",\"strategy_gross\",\"buy_hold_net\",\"buy_hold_gross\"],\"index\":[\"total_return\",\"annual_return\",\"annual_vol\",\"sharpe\",\"max_drawdown\",\"calmar\",\"turnover\",\"n_rebalance_days\",\"exposure_share\",\"mean_abs_exposure\",\"hit_rate\",\"total_cost\",\"n_days\"],\"data\":[[0.0,0.0,-0.166897965209234,-0.165229258496969],[0.0,0.0,-0.305248115280359,-0.302469773440288],[0.0,0.0,0.401706194171771,0.401673883775609],[null,null,-0.707024047053632,-0.697184899983237],[0.0,0.0,0.321050785585394,0.321050785585394],[null,null,-0.950778284886544,-0.942124383495196],[0.0,0.0,2.0,2.0],[0.0,0.0,2.0,2.0],[0.0,0.0,0.994535519125683,0.994535519125683],[0.0,0.0,0.994535519125683,0.994535519125683],[null,null,0.478021978021978,0.478021978021978],[0.0,0.0,0.001992931489936,0.001992931489936],[183.0,183.0,183.0,183.0]]}"
+   }
+  },
+  "naive/price/5": {
+   "file": "naive_price_5",
+   "description": {
+    "asset": "BTC-USD",
+    "model": "naive",
+    "start": "2018-01-01",
+    "end": "2026-11-30",
+    "target": "price",
+    "horizon": 5,
+    "fold_spec": {
+     "scheme": "expanding",
+     "train_size": 365,
+     "test_size": 30,
+     "step": 30,
+     "purge_gap": 5,
+     "horizon": 5,
+     "min_last_test": 15,
+     "max_folds": 500
+    },
+    "n_folds": 1,
+    "seed": 42,
+    "evaluation": "final_holdout",
+    "dropped_last": null
+   },
+   "aggregate": {
+    "n_test": 183.0,
+    "n_scored": 183.0,
+    "n_unscored": 0.0,
+    "rmse": 3866.605034176656,
+    "mae": 2617.816555669399,
+    "mape": 3.7212888973010587,
+    "dir_acc": null,
+    "n_dir_excluded": 183.0,
+    "n_mape_excluded": 0.0
+   },
+   "mean_of_folds": {
+    "rmse": 3866.605034176656,
+    "mae": 2617.816555669399,
+    "mape": 3.7212888973010587,
+    "dir_acc": null
+   },
+   "plan": {
+    "spec": {
+     "scheme": "expanding",
+     "train_size": 365,
+     "test_size": 30,
+     "step": 30,
+     "purge_gap": 5,
+     "horizon": 5,
+     "min_last_test": 15,
+     "max_folds": 500
+    },
+    "n_rows": 3256,
+    "dropped_last": null,
+    "folds": [
+     {
+      "number": 0,
+      "train": [
+       0,
+       3068
+      ],
+      "purge": [
+       3068,
+       3073
+      ],
+      "test": [
+       3073,
+       3256
+      ],
+      "train_dates": [
+       "2018-01-01T00:00:00",
+       "2026-05-26T00:00:00"
+      ],
+      "purge_dates": [
+       "2026-05-27T00:00:00",
+       "2026-05-31T00:00:00"
+      ],
+      "test_dates": [
+       "2026-06-01T00:00:00",
+       "2026-11-30T00:00:00"
+      ]
+     }
+    ]
+   },
+   "backtest": {
+    "description": {
+     "asset": "BTC-USD",
+     "model": "naive",
+     "target": "price",
+     "horizon": 5,
+     "start": "2026-05-28",
+     "end": "2026-11-30",
+     "n_days": 187,
+     "validation_scheme": "expanding",
+     "evaluation": "final_holdout",
+     "fold_spec": {
+      "scheme": "expanding",
+      "train_size": 365,
+      "test_size": 30,
+      "step": 30,
+      "purge_gap": 5,
+      "horizon": 5,
+      "min_last_test": 15,
+      "max_folds": 500
+     },
+     "signal_mode": "long_short",
+     "dead_band": 0.0,
+     "fill": "close_next",
+     "missing_forecast": "flat",
+     "cost_per_side": 0.001,
+     "risk_free_rate": 0.0,
+     "annualization_factor": 365,
+     "calendar": "7d",
+     "n_missing_forecast_days": 0,
+     "n_undefined_return_days": 0,
+     "n_open_fallback_days": 0,
+     "notes": []
+    },
+    "summary": "{\"columns\":[\"strategy_net\",\"strategy_gross\",\"buy_hold_net\",\"buy_hold_gross\"],\"index\":[\"total_return\",\"annual_return\",\"annual_vol\",\"sharpe\",\"max_drawdown\",\"calmar\",\"turnover\",\"n_rebalance_days\",\"exposure_share\",\"mean_abs_exposure\",\"hit_rate\",\"total_cost\",\"n_days\"],\"data\":[[0.0,0.0,-0.192012073123443,-0.190393670069914],[0.0,0.0,-0.340421952046395,-0.337840803068945],[0.0,0.0,0.399659893351904,0.399629529864041],[null,null,-0.842488524083151,-0.832818654085581],[0.0,0.0,0.321050785585394,0.321050785585394],[null,null,-1.060336767049737,-1.052297076467001],[0.0,0.0,2.0,2.0],[0.0,0.0,2.0,2.0],[0.0,0.0,0.994652406417112,0.994652406417112],[0.0,0.0,0.994652406417112,0.994652406417112],[null,null,0.473118279569892,0.473118279569892],[0.0,0.0,0.001992931489936,0.001992931489936],[187.0,187.0,187.0,187.0]]}"
+   }
+  },
+  "naive/price/10": {
+   "file": "naive_price_10",
+   "description": {
+    "asset": "BTC-USD",
+    "model": "naive",
+    "start": "2018-01-01",
+    "end": "2026-11-30",
+    "target": "price",
+    "horizon": 10,
+    "fold_spec": {
+     "scheme": "expanding",
+     "train_size": 365,
+     "test_size": 30,
+     "step": 30,
+     "purge_gap": 10,
+     "horizon": 10,
+     "min_last_test": 15,
+     "max_folds": 500
+    },
+    "n_folds": 1,
+    "seed": 42,
+    "evaluation": "final_holdout",
+    "dropped_last": null
+   },
+   "aggregate": {
+    "n_test": 183.0,
+    "n_scored": 183.0,
+    "n_unscored": 0.0,
+    "rmse": 5988.666727670577,
+    "mae": 4170.343771345629,
+    "mape": 6.012958214162161,
+    "dir_acc": null,
+    "n_dir_excluded": 183.0,
+    "n_mape_excluded": 0.0
+   },
+   "mean_of_folds": {
+    "rmse": 5988.666727670577,
+    "mae": 4170.343771345629,
+    "mape": 6.012958214162161,
+    "dir_acc": null
+   },
+   "plan": {
+    "spec": {
+     "scheme": "expanding",
+     "train_size": 365,
+     "test_size": 30,
+     "step": 30,
+     "purge_gap": 10,
+     "horizon": 10,
+     "min_last_test": 15,
+     "max_folds": 500
+    },
+    "n_rows": 3256,
+    "dropped_last": null,
+    "folds": [
+     {
+      "number": 0,
+      "train": [
+       0,
+       3063
+      ],
+      "purge": [
+       3063,
+       3073
+      ],
+      "test": [
+       3073,
+       3256
+      ],
+      "train_dates": [
+       "2018-01-01T00:00:00",
+       "2026-05-21T00:00:00"
+      ],
+      "purge_dates": [
+       "2026-05-22T00:00:00",
+       "2026-05-31T00:00:00"
+      ],
+      "test_dates": [
+       "2026-06-01T00:00:00",
+       "2026-11-30T00:00:00"
+      ]
+     }
+    ]
+   },
+   "backtest": {
+    "description": {
+     "asset": "BTC-USD",
+     "model": "naive",
+     "target": "price",
+     "horizon": 10,
+     "start": "2026-05-23",
+     "end": "2026-11-30",
+     "n_days": 192,
+     "validation_scheme": "expanding",
+     "evaluation": "final_holdout",
+     "fold_spec": {
+      "scheme": "expanding",
+      "train_size": 365,
+      "test_size": 30,
+      "step": 30,
+      "purge_gap": 10,
+      "horizon": 10,
+      "min_last_test": 15,
+      "max_folds": 500
+     },
+     "signal_mode": "long_short",
+     "dead_band": 0.0,
+     "fill": "close_next",
+     "missing_forecast": "flat",
+     "cost_per_side": 0.001,
+     "risk_free_rate": 0.0,
+     "annualization_factor": 365,
+     "calendar": "7d",
+     "n_missing_forecast_days": 0,
+     "n_undefined_return_days": 0,
+     "n_open_fallback_days": 0,
+     "notes": []
+    },
+    "summary": "{\"columns\":[\"strategy_net\",\"strategy_gross\",\"buy_hold_net\",\"buy_hold_gross\"],\"index\":[\"total_return\",\"annual_return\",\"annual_vol\",\"sharpe\",\"max_drawdown\",\"calmar\",\"turnover\",\"n_rebalance_days\",\"exposure_share\",\"mean_abs_exposure\",\"hit_rate\",\"total_cost\",\"n_days\"],\"data\":[[0.0,0.0,-0.225067966217031,-0.223515774249758],[0.0,0.0,-0.384135010630932,-0.381787807520083],[0.0,0.0,0.396341750508735,0.396313773131479],[null,null,-1.025628419797382,-1.016141110339914],[0.0,0.0,0.321050785585394,0.321050785585394],[null,null,-1.196492978300963,-1.18918197575484],[0.0,0.0,2.0,2.0],[0.0,0.0,2.0,2.0],[0.0,0.0,0.994791666666667,0.994791666666667],[0.0,0.0,0.994791666666667,0.994791666666667],[null,null,0.471204188481675,0.471204188481675],[0.0,0.0,0.001992931489936,0.001992931489936],[192.0,192.0,192.0,192.0]]}"
+   }
+  },
+  "rnn/log_return/1": {
+   "file": "rnn_log_return_1",
+   "description": {
+    "asset": "BTC-USD",
+    "model": "rnn",
+    "start": "2018-01-01",
+    "end": "2026-11-30",
+    "target": "log_return",
+    "horizon": 1,
+    "fold_spec": {
+     "scheme": "expanding",
+     "train_size": 365,
+     "test_size": 30,
+     "step": 30,
+     "purge_gap": 1,
+     "horizon": 1,
+     "min_last_test": 15,
+     "max_folds": 500
+    },
+    "n_folds": 1,
+    "seed": 42,
+    "evaluation": "final_holdout",
+    "dropped_last": null
+   },
+   "aggregate": {
+    "n_test": 183.0,
+    "n_scored": 183.0,
+    "n_unscored": 0.0,
+    "rmse": 0.021328786250649462,
+    "mae": 0.014899786018242855,
+    "dir_acc": 0.48633879781420764,
+    "n_dir_excluded": 0.0
+   },
+   "mean_of_folds": {
+    "rmse": 0.021328786250649462,
+    "mae": 0.014899786018242855,
+    "dir_acc": 0.48633879781420764
+   },
+   "plan": {
+    "spec": {
+     "scheme": "expanding",
+     "train_size": 365,
+     "test_size": 30,
+     "step": 30,
+     "purge_gap": 1,
+     "horizon": 1,
+     "min_last_test": 15,
+     "max_folds": 500
+    },
+    "n_rows": 3256,
+    "dropped_last": null,
+    "folds": [
+     {
+      "number": 0,
+      "train": [
+       0,
+       3072
+      ],
+      "purge": [
+       3072,
+       3073
+      ],
+      "test": [
+       3073,
+       3256
+      ],
+      "train_dates": [
+       "2018-01-01T00:00:00",
+       "2026-05-30T00:00:00"
+      ],
+      "purge_dates": [
+       "2026-05-31T00:00:00",
+       "2026-05-31T00:00:00"
+      ],
+      "test_dates": [
+       "2026-06-01T00:00:00",
+       "2026-11-30T00:00:00"
+      ]
+     }
+    ]
+   },
+   "backtest": {
+    "description": {
+     "asset": "BTC-USD",
+     "model": "rnn",
+     "target": "log_return",
+     "horizon": 1,
+     "start": "2026-06-01",
+     "end": "2026-11-30",
+     "n_days": 183,
+     "validation_scheme": "expanding",
+     "evaluation": "final_holdout",
+     "fold_spec": {
+      "scheme": "expanding",
+      "train_size": 365,
+      "test_size": 30,
+      "step": 30,
+      "purge_gap": 1,
+      "horizon": 1,
+      "min_last_test": 15,
+      "max_folds": 500
+     },
+     "signal_mode": "long_short",
+     "dead_band": 0.0,
+     "fill": "close_next",
+     "missing_forecast": "flat",
+     "cost_per_side": 0.001,
+     "risk_free_rate": 0.0,
+     "annualization_factor": 365,
+     "calendar": "7d",
+     "n_missing_forecast_days": 0,
+     "n_undefined_return_days": 0,
+     "n_open_fallback_days": 0,
+     "notes": []
+    },
+    "summary": "{\"columns\":[\"strategy_net\",\"strategy_gross\",\"buy_hold_net\",\"buy_hold_gross\"],\"index\":[\"total_return\",\"annual_return\",\"annual_vol\",\"sharpe\",\"max_drawdown\",\"calmar\",\"turnover\",\"n_rebalance_days\",\"exposure_share\",\"mean_abs_exposure\",\"hit_rate\",\"total_cost\",\"n_days\"],\"data\":[[-0.208620285637753,-0.181223674738981,-0.166897965209234,-0.165229258496969],[-0.372916893562086,-0.328872461034812,-0.305248115280359,-0.302469773440288],[0.400725894627012,0.401595696640815,0.401706194171771,0.401673883775609],[-0.96398901178079,-0.792223291459902,-0.707024047053632,-0.697184899983237],[0.323600328632288,0.32088659145173,0.321050785585394,0.321050785585394],[-1.152399613245873,-1.024886890869929,-0.950778284886544,-0.942124383495196],[34.0,34.0,2.0,2.0],[18.0,18.0,2.0,2.0],[0.994535519125683,0.994535519125683,0.994535519125683,0.994535519125683],[0.994535519125683,0.994535519125683,0.994535519125683,0.994535519125683],[0.478021978021978,0.478021978021978,0.478021978021978,0.478021978021978],[0.03416429232477,0.03416429232477,0.001992931489936,0.001992931489936],[183.0,183.0,183.0,183.0]]}"
+   }
+  },
+  "rnn/price/1": {
+   "file": "rnn_price_1",
+   "description": {
+    "asset": "BTC-USD",
+    "model": "rnn",
+    "start": "2018-01-01",
+    "end": "2026-11-30",
+    "target": "price",
+    "horizon": 1,
+    "fold_spec": {
+     "scheme": "expanding",
+     "train_size": 365,
+     "test_size": 30,
+     "step": 30,
+     "purge_gap": 1,
+     "horizon": 1,
+     "min_last_test": 15,
+     "max_folds": 500
+    },
+    "n_folds": 1,
+    "seed": 42,
+    "evaluation": "final_holdout",
+    "dropped_last": null
+   },
+   "aggregate": {
+    "n_test": 183.0,
+    "n_scored": 183.0,
+    "n_unscored": 0.0,
+    "rmse": 1525.7177720003567,
+    "mae": 1054.8835373627912,
+    "mape": 1.4937594899798978,
+    "dir_acc": 0.48633879781420764,
+    "n_dir_excluded": 0.0,
+    "n_mape_excluded": 0.0
+   },
+   "mean_of_folds": {
+    "rmse": 1525.7177720003567,
+    "mae": 1054.8835373627912,
+    "mape": 1.4937594899798978,
+    "dir_acc": 0.48633879781420764
+   },
+   "plan": {
+    "spec": {
+     "scheme": "expanding",
+     "train_size": 365,
+     "test_size": 30,
+     "step": 30,
+     "purge_gap": 1,
+     "horizon": 1,
+     "min_last_test": 15,
+     "max_folds": 500
+    },
+    "n_rows": 3256,
+    "dropped_last": null,
+    "folds": [
+     {
+      "number": 0,
+      "train": [
+       0,
+       3072
+      ],
+      "purge": [
+       3072,
+       3073
+      ],
+      "test": [
+       3073,
+       3256
+      ],
+      "train_dates": [
+       "2018-01-01T00:00:00",
+       "2026-05-30T00:00:00"
+      ],
+      "purge_dates": [
+       "2026-05-31T00:00:00",
+       "2026-05-31T00:00:00"
+      ],
+      "test_dates": [
+       "2026-06-01T00:00:00",
+       "2026-11-30T00:00:00"
+      ]
+     }
+    ]
+   },
+   "backtest": {
+    "description": {
+     "asset": "BTC-USD",
+     "model": "rnn",
+     "target": "price",
+     "horizon": 1,
+     "start": "2026-06-01",
+     "end": "2026-11-30",
+     "n_days": 183,
+     "validation_scheme": "expanding",
+     "evaluation": "final_holdout",
+     "fold_spec": {
+      "scheme": "expanding",
+      "train_size": 365,
+      "test_size": 30,
+      "step": 30,
+      "purge_gap": 1,
+      "horizon": 1,
+      "min_last_test": 15,
+      "max_folds": 500
+     },
+     "signal_mode": "long_short",
+     "dead_band": 0.0,
+     "fill": "close_next",
+     "missing_forecast": "flat",
+     "cost_per_side": 0.001,
+     "risk_free_rate": 0.0,
+     "annualization_factor": 365,
+     "calendar": "7d",
+     "n_missing_forecast_days": 0,
+     "n_undefined_return_days": 0,
+     "n_open_fallback_days": 0,
+     "notes": []
+    },
+    "summary": "{\"columns\":[\"strategy_net\",\"strategy_gross\",\"buy_hold_net\",\"buy_hold_gross\"],\"index\":[\"total_return\",\"annual_return\",\"annual_vol\",\"sharpe\",\"max_drawdown\",\"calmar\",\"turnover\",\"n_rebalance_days\",\"exposure_share\",\"mean_abs_exposure\",\"hit_rate\",\"total_cost\",\"n_days\"],\"data\":[[-0.208620285637753,-0.181223674738981,-0.166897965209234,-0.165229258496969],[-0.372916893562086,-0.328872461034812,-0.305248115280359,-0.302469773440288],[0.400725894627012,0.401595696640815,0.401706194171771,0.401673883775609],[-0.96398901178079,-0.792223291459902,-0.707024047053632,-0.697184899983237],[0.323600328632288,0.32088659145173,0.321050785585394,0.321050785585394],[-1.152399613245873,-1.024886890869929,-0.950778284886544,-0.942124383495196],[34.0,34.0,2.0,2.0],[18.0,18.0,2.0,2.0],[0.994535519125683,0.994535519125683,0.994535519125683,0.994535519125683],[0.994535519125683,0.994535519125683,0.994535519125683,0.994535519125683],[0.478021978021978,0.478021978021978,0.478021978021978,0.478021978021978],[0.03416429232477,0.03416429232477,0.001992931489936,0.001992931489936],[183.0,183.0,183.0,183.0]]}"
+   }
+  }
+ },
+ "failed": {}
+}

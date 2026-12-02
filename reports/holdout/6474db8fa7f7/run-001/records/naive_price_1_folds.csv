@@ -1,0 +1,2 @@
+fold,test_start,test_end,n_test,n_scored,n_unscored,rmse,mae,mape,dir_acc,n_dir_excluded,n_mape_excluded
+0,2026-06-01,2026-11-30,183,183,0,1509.1420365397948,1043.253650102459,1.474842159916355,,183,0
