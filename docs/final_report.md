@@ -151,6 +151,21 @@ price; the naive baseline shows whether that adds anything. Two to three layers 
 inputs scaled on the training window only, early stopping on a validation slice cut from the end
 of the training window.
 
+**Direction classifiers (softmax).** The guideline's `ŷ(t) = softmax(o(t))` output is implemented
+as a separate pair of models, an RNN and an LSTM direction classifier, so that the regressors above
+keep their linear output. They use the same recurrent body (window of 20 past log returns, two
+layers of 16 units) with a three-logit head and a softmax over **down / flat / up**. The label is
+the h-step log move compared with a flat band `k · σ_train · √h` (`k = 0.25` by default), where
+`σ_train` is the standard deviation of returns in the training window only; training uses
+class-weighted cross-entropy with the same chronological early stopping. They are scored with
+accuracy, balanced accuracy, macro-F1, log loss and a confusion matrix against majority-class and
+persistence baselines on the same walk-forward folds, and they can drive a backtest (up → long,
+down → short, flat → no position). The classifiers were added **after** the configuration in
+section 6 was frozen and its holdout read, so they are not part of the frozen comparison or the
+holdout tables: evaluating them on a holdout that had already been seen would not be an
+out-of-sample test. They are available in the Streamlit UI (Model list, Forecast and Compare tabs)
+for walk-forward evaluation on development data.
+
 ## 4. Validation and backtest rules
 
 - **Purged walk-forward validation** on development data: an expanding training window, 30-day
@@ -273,6 +288,18 @@ BTC-USD · 2018-01-01..2026-05-31 · expanding scheme · walk-forward · 0.1% pe
 | 25 | kalman           | log_return |        10 |        -0.2858 |        -0.04438 |       0.5916 |   0.2209 |         0.9029 | -0.04915 |       22.4 |           0.9959 |     0.5056 |     0.02235  |     2707 |
 | 26 | naive (baseline) | log_return |        10 |         0.5702 |         0.06273 |       0.1965 |   0.4069 |         0.3965 |  0.1582  |      269.8 |           0.7348 |     0.4877 |     0.2698   |     2707 |
 | 27 | buy_and_hold     | log_return |        10 |        17.66   |         0.4837  |       0.6141 |   0.9536 |         0.7663 |  0.6312  |        2   |           0.9996 |     0.51   |     0.001998 |     2707 |
+
+**Why the Kalman price strategy loses almost everything.** The local-level filter runs on the log
+price, and its forecast for every horizon is the filtered level `a_{t|t}`. The implied move is
+therefore `a_{t|t} − y_t = (1 − K_t)(a_{t|t−1} − y_t)`, which always has the opposite sign of the
+latest innovation: after an up day the filtered level lies below the close and the strategy goes
+short, and after a down day it goes long. It is a one-day reversal bet of tiny size, so the
+position flips on roughly every other day; compare its `turnover` and `total_cost` with every other
+row. Its `hit_rate` stays near one half, so the reversal has no edge before costs either, and the
+0.1% per-side charge on almost daily flips turns that into a near-total loss net of costs. The
+log-return Kalman strategy does not have this problem: its forecast is the filtered mean return,
+which hardly changes sign. A dead band on the implied move (`dead_band` in
+`configs/backtest.yaml`) or a local linear trend would be the obvious remedies.
 
 ![GARCH strategy equity](../reports/figures/dev_equity_garch_log_return_h1.png)
 
@@ -442,9 +469,11 @@ standardized residuals show no remaining clustering in section 5) — not for di
   No holdout data enters any decision; only the profit-and-loss window is slightly wider.
 - The Kalman filter's standardized innovations remain autocorrelated, so the local-level model
   leaves structure unexplained; a local linear trend or an ARMA measurement error are candidates.
-- Extensions: a three-class direction classifier (down / flat / up) as a signal source, external
-  factors (DXY, VIX, S&P 500, ETH) as model inputs, and volatility-targeted position sizing from
-  GARCH's `σ_t`.
+- The softmax direction classifiers (section 3) were built after the holdout was read, so they have
+  walk-forward results on development data only; a clean out-of-sample test needs a new holdout
+  period that starts after they were frozen.
+- Extensions: external factors (DXY, VIX, S&P 500, ETH) as model inputs (the data layer already
+  builds them, lagged one bar) and volatility-targeted position sizing from GARCH's `σ_t`.
 
 ## 8. How to reproduce
 
