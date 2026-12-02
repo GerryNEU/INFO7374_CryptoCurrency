@@ -98,3 +98,6 @@ The app keeps refusing to run when `holdout.mode` is not `dev`.
 - Deviation: §3 (app) is covered by the AppTest page tests but was not clicked through by hand in this
   session.
 - Deviation: the SC-001 regime simulator uses μ/σ = 1 and persistence 0.99 (research R10 note).
+- Follow-up (`/speckit-analyze` I2, A1–A3): the spec's non-positive-price and tie wording, the T005 and T035
+  wording are fixed, and `tests/validation/test_classification.py::test_non_positive_close_is_unscored_and_counted`
+  covers the CL=F case.

@@ -148,3 +148,25 @@ def test_seeded_runs_are_identical(df):
     a = _run(LSTMDirectionClassifier(5, **TINY_DIR), df)
     b = _run(LSTMDirectionClassifier(5, **TINY_DIR), df)
     pd.testing.assert_frame_equal(a.records, b.records)
+
+
+def test_non_positive_close_is_unscored_and_counted():
+    """Spec 010 edge case (CL=F, April 2020): an undefined return gives no label for any h-step move
+    that spans it; those days are unscored and counted, and inputs follow 005 (missing -> train mean)."""
+    from tests.conftest import load_fixture
+    raw = load_fixture("cl_negative")
+    df = raw[["close"]].copy()
+    df["log_return"] = np.log(df["close"].where(df["close"] > 0)).diff()
+    h = 2
+    res = walk_forward_classifier(LSTMDirectionClassifier(h, **TINY_DIR), df, asset="CL=F",
+                                  train_size=30, test_size=15)
+    rec = res.records
+    bad_row = df.index.get_loc(df.index[df["close"] <= 0][0])
+    pos = df.index.get_indexer(rec.index)
+    spans = (pos - h < bad_row + 1) & (pos >= bad_row)          # moves r[d-h+1..d] that include it
+    assert spans.any()
+    assert rec.loc[spans, "move"].isna().all() and not rec.loc[spans, "scored"].any()
+    assert rec.loc[~spans, "scored"].all()
+    assert res.aggregate["n_unscored"] == spans.sum()
+    p = rec[["p_down", "p_flat", "p_up"]].to_numpy()
+    assert np.isfinite(p).all()                                  # predictions still made for every day
