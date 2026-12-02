@@ -20,7 +20,8 @@ START = date(2021, 6, 1)   # five years ending the day before the cutoff
 
 
 def test_universe_size():
-    assert len(TICKERS) == 11 and len(MODELS) == 4 and len(CLASSIFIERS) == 2
+    assert TICKERS == ["BTC-USD", "ETH-USD", "SOL-USD", "BNB-USD", "XRP-USD"]   # crypto scope
+    assert len(MODELS) == 4 and len(CLASSIFIERS) == 2
 
 
 def _check(res) -> None:

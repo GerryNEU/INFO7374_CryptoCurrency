@@ -1,0 +1,26 @@
+# Look of the forecast UI (streamlit run src/app/streamlit_app.py, run from the repository root).
+# Colours match src/app/theme.py (validated light palette); change both together.
+
+[theme]
+base = "light"
+primaryColor = "#257de0"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f6f7f9"
+textColor = "#191919"
+linkColor = "#1757ac"
+borderColor = "#e3e7ec"
+showWidgetBorder = true
+baseRadius = "0.6rem"
+buttonRadius = "0.6rem"
+headingFontWeights = [750, 700, 650, 650, 600, 600]
+metricValueFontSize = "1.7rem"
+dataframeHeaderBackgroundColor = "#f6f7f9"
+chartCategoricalColors = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17"]
+
+[theme.sidebar]
+backgroundColor = "#f6f7f9"
+secondaryBackgroundColor = "#ffffff"
+borderColor = "#e3e7ec"
+
+[client]
+toolbarMode = "minimal"     # no "Deploy" button in a course demo

@@ -44,7 +44,7 @@ horizon: 1
 
 ## Validation rules
 
-- **Assets.** Exactly 11 assets (10 at first; USD/CNY `CNY=X` added by spec 006). Tickers, aliases and factor keys are unique.
+- **Assets.** A non-empty list (10 at first; USD/CNY `CNY=X` added by spec 006; ETH, SOL, BNB, XRP added for the crypto-team scope). Optional `in_scope: true|false` (default true); at least one asset must be in scope, and `list_assets()` returns only in-scope assets. Tickers, aliases and factor keys are unique.
 - **Value ranges.**
   - `lag ≥ 0`
   - `horizon ≥ 1`

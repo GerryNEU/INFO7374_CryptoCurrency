@@ -2,7 +2,7 @@
 
 Final project for **INFO7374 Trading System Engineering** (Prof. Yizhen Zhao).
 
-The project forecasts daily **prices** or **log returns** for crypto, commodity and FX assets with
+The project forecasts daily **prices** or **log returns** for cryptocurrencies with
 four model families (**GARCH(1,1), Kalman filter, RNN, LSTM**). It turns the forecasts into
 trading signals, backtests them out of sample net of transaction costs, and puts everything behind
 a Streamlit UI. Bitcoin (`BTC-USD`) is the asset studied in the report.
@@ -12,9 +12,10 @@ a Streamlit UI. Bitcoin (`BTC-USD`) is the asset studied in the report.
 
 ## Features
 
-- **11 assets** from the guideline, all selectable in the UI: Bitcoin `BTC-USD`, gold `GC=F`,
-  crude oil `CL=F`, and the FX pairs `EURUSD=X`, `GBPUSD=X`, `USDJPY=X`, `USDCHF=X`, `AUDUSD=X`,
-  `USDCAD=X`, `NZDUSD=X`, `CNY=X` (configured in `configs/assets.yaml`).
+- **5 cryptocurrencies** selectable in the UI: Bitcoin `BTC-USD` (the focus asset), Ethereum
+  `ETH-USD`, Solana `SOL-USD`, BNB `BNB-USD` and XRP `XRP-USD`. This is the cryptocurrency team's
+  project (a separate team covers FX); the guideline's FX pairs and commodity futures stay
+  configured but hidden (`in_scope: false` in `configs/assets.yaml`).
 - **Models:** GARCH(1,1) (`arch`), a local-level Kalman filter fitted by maximum likelihood
   (`statsmodels`, filtered states only), and RNN / LSTM regressors (PyTorch). Each supports both
   targets and horizons of 1, 5 and 10 days. Softmax **direction classifiers** (down / flat / up),

@@ -20,7 +20,6 @@ from src.data.errors import ConfigError
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 CONFIG_ENV = "INFO7374_CONFIG_DIR"
 
-N_ASSETS = 11
 ASSET_CLASSES = ("crypto", "commodity", "fx")
 CALENDARS = ("7d", "weekday")
 TRANSFORMS = ("log_return", "level")
@@ -36,6 +35,7 @@ class AssetCfg:
     calendar: str
     has_volume: bool
     aliases: tuple[str, ...]
+    in_scope: bool = True       # offered in the UI and the sweeps; false = configured but hidden
 
 
 @dataclass(frozen=True)
@@ -162,9 +162,8 @@ def _path(value: Any, root: Path, file: str, key: str) -> Path:
 def _parse_assets(content: dict[str, Any]) -> tuple[tuple[AssetCfg, ...], tuple[FactorCfg, ...]]:
     file = "assets.yaml"
     raw_assets = _get(content, file, "assets")
-    if not isinstance(raw_assets, list) or len(raw_assets) != N_ASSETS:
-        n = len(raw_assets) if isinstance(raw_assets, list) else raw_assets
-        raise _fail(file, "assets", f"must list exactly {N_ASSETS} assets, got {n}")
+    if not isinstance(raw_assets, list) or not raw_assets:
+        raise _fail(file, "assets", f"must be a non-empty list, got {raw_assets!r}")
 
     assets: list[AssetCfg] = []
     seen_symbols: set[str] = set()
@@ -179,6 +178,9 @@ def _parse_assets(content: dict[str, Any]) -> tuple[tuple[AssetCfg, ...], tuple[
         has_volume = a.get("has_volume")
         if not isinstance(has_volume, bool):
             raise _fail(file, f"{where}.has_volume", f"must be true/false, got {has_volume!r}")
+        in_scope = a.get("in_scope", True)
+        if not isinstance(in_scope, bool):
+            raise _fail(file, f"{where}.in_scope", f"must be true/false, got {in_scope!r}")
         if ticker in seen_symbols:
             raise _fail(file, f"{where}.ticker", f"duplicate ticker or alias {ticker!r}")
         seen_symbols.add(ticker)
@@ -193,7 +195,10 @@ def _parse_assets(content: dict[str, Any]) -> tuple[tuple[AssetCfg, ...], tuple[
             calendar=_choice(a.get("calendar"), file, f"{where}.calendar", CALENDARS),
             has_volume=has_volume,
             aliases=tuple(aliases),
+            in_scope=in_scope,
         ))
+    if not any(a.in_scope for a in assets):
+        raise _fail(file, "assets", "at least one asset must have in_scope: true")
 
     raw_factors = content.get("factors") or []
     if not isinstance(raw_factors, list):

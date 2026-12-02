@@ -6,7 +6,7 @@ This file gives Claude Code guidance for working in this repository.
 
 This is a personal final project for **INFO7374 Trading System Engineering** (Prof. Yizhen Zhao).
 
-The project forecasts daily **prices** or **log returns** with four model families: **GARCH, Kalman Filter, RNN and LSTM**. Bitcoin (`BTC-USD`) is the main asset studied, but the pipeline must work for every ticker in the course guideline. On top of the forecasts, the project adds:
+The project forecasts daily **prices** or **log returns** with four model families: **GARCH, Kalman Filter, RNN and LSTM**. This is the **cryptocurrency team's** project; FX is covered by a separate FX team. Bitcoin (`BTC-USD`) is the main asset studied, and the UI offers BTC plus four major coins. On top of the forecasts, the project adds:
 
 1. **Backtesting**: turn model forecasts into trading signals and measure how a strategy performs out of sample.
 2. **A Streamlit UI**: the user picks an asset, a start date and an end date, a model, and a target (price or log return). The UI then shows the forecasts, error metrics and backtest results.
@@ -20,22 +20,20 @@ The source guideline is `docs/Final Project Guideline_FX_Cryptocurrency.pdf`. If
 - Models: **GARCH, Kalman Filter, RNN, LSTM**.
 - Data comes from Yahoo Finance via `yfinance`, as daily bars (`interval="1d"`).
 
-### Asset universe (all of these must be selectable in the UI)
-| Class       | Name              | Ticker       |
-|-------------|-------------------|--------------|
-| Crypto      | Bitcoin           | `BTC-USD`    |
-| Commodity   | Gold futures      | `GC=F`       |
-| Commodity   | Crude oil futures | `CL=F`       |
-| FX          | EUR/USD           | `EURUSD=X`   |
-| FX          | GBP/USD           | `GBPUSD=X`   |
-| FX          | USD/JPY           | `USDJPY=X`   |
-| FX          | USD/CHF           | `USDCHF=X`   |
-| FX          | AUD/USD           | `AUDUSD=X`   |
-| FX          | USD/CAD           | `USDCAD=X`   |
-| FX          | NZD/USD           | `NZDUSD=X`   |
-| FX          | USD/CNY           | `CNY=X`      |
+### Asset universe (crypto team scope)
+The guideline PDF is shared by two teams: an FX team and this cryptocurrency team. **Decision (2026-12-02):** this project's UI and sweeps cover cryptocurrencies only.
 
-> Page 3 of the guideline also lists the aliases `JPY=X`, `CAD=X`, `CHF=X` and an extra pair, **USD/CNY `CNY=X`**. The canonical list is the table above. It lives in `configs/assets.yaml`. The aliases are already recorded there. **Decision:** `CNY=X` (USD/CNY, FX, weekday calendar) was added to `configs/assets.yaml` in feature 006, making 11 assets.
+| Scope        | Class     | Name      | Ticker    |
+|--------------|-----------|-----------|-----------|
+| In (focus)   | Crypto    | Bitcoin   | `BTC-USD` |
+| In           | Crypto    | Ethereum  | `ETH-USD` |
+| In           | Crypto    | Solana    | `SOL-USD` |
+| In           | Crypto    | BNB       | `BNB-USD` |
+| In           | Crypto    | XRP       | `XRP-USD` |
+
+- The guideline lists only BTC as a crypto; ETH, SOL, BNB and XRP are this team's additions so the asset picker is a real choice.
+- The other guideline assets (gold `GC=F`, crude oil `CL=F`, the seven FX pairs and USD/CNY `CNY=X`, aliases `JPY=X`, `CAD=X`, `CHF=X`) stay in `configs/assets.yaml` with `in_scope: false`. `list_assets()` hides them; `resolve_asset()` still resolves them, so flipping the flag brings one back.
+- `ETH-USD` is also the `eth` factor; `build_panel` skips a default factor whose ticker is the target itself.
 
 ### Data conventions from the guideline
 - `yf.download(ticker, start, end, interval="1d", auto_adjust=False)`. **`end` is exclusive.**
