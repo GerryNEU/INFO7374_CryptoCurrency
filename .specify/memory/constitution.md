@@ -1,5 +1,13 @@
 <!--
 Sync Impact Report
+- Version: 2.0.1 → 2.1.0 (MINOR: §III guidance expanded with a declared direction-classifier contract)
+- Modified principle: III. Unified Model Interface — adds the direction-classification extension clause
+  (spec 010); consumers may depend on either declared contract.
+- Added/removed sections: none
+- Templates: .specify/templates/* — no change needed
+- Follow-up: CLAUDE.md Architecture Conventions (unified interface bullet); specs/010 plan.md row III.
+
+Previous report:
 - Version: 2.0.0 → 2.0.1 (PATCH: wording clarification, no rule added or removed)
 - Modified principle: I. Guideline Fidelity — the asset universe now names USD/CNY (CNY=X), which
   guideline page 3 lists; the guideline takes precedence (Governance).
@@ -85,9 +93,20 @@ Other rules for models:
 - Each model MUST declare its `target`, either `"price"` or `"log_return"`.
 - Models that work natively on returns, such as GARCH, MUST rebuild the price path when the
   target is price.
-- RNN and LSTM regressors MUST use a linear output layer and MSE loss. A softmax output is
-  reserved for an explicit direction-classification extension.
-- The UI, validation code and backtester MUST depend only on this interface and schema.
+- RNN and LSTM regressors MUST use a linear output layer and MSE loss.
+- **Direction-classification extension.** A softmax direction classifier is the one allowed
+  exception to the single forecaster interface. It MUST:
+  - subclass one shared, separately declared base class (`DirectionClassifier`) with
+    `fit(train_df) -> self` and `predict(test_df) -> pd.DataFrame`;
+  - return a frame indexed like `test_df` with exactly the declared columns `p_down`, `p_flat`,
+    `p_up` (probabilities summing to 1) and `y_class` (−1, 0 or +1), and no other columns;
+  - obey the same information-set rule as forecasters (row *i* uses only training data and test
+    rows ≤ *i − h*), verified by its own conformance check with a perturbation leakage test.
+
+  Consumers MAY depend on this contract as well as the forecaster contract, but only through the
+  model registry and the classifier's declared result types.
+- The UI, validation code and backtester MUST depend only on these declared interfaces and
+  schemas.
 
 Rationale: a single contract lets the four models be swapped, compared fairly and backtested by
 the same code paths.
@@ -206,4 +225,4 @@ test written specifically to catch them.
 - Deviations from principles that are not NON-NEGOTIABLE MUST be justified in the plan's
   Complexity Tracking section.
 
-**Version**: 2.0.1 | **Ratified**: 2026-11-30 | **Last Amended**: 2026-12-01
+**Version**: 2.1.0 | **Ratified**: 2026-11-30 | **Last Amended**: 2026-12-01
