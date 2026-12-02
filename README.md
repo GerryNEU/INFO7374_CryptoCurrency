@@ -37,6 +37,9 @@ source .venv/bin/activate
 pip install -r requirements.txt      # or: uv pip install -r requirements.txt
 ```
 
+To reproduce the exact environment the project was accepted with (Python 3.12), install the
+pinned versions instead: `pip install -r requirements.lock`.
+
 Market data is downloaded from Yahoo Finance on first use and cached under `data/raw/`.
 
 ## Run the UI
