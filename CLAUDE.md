@@ -88,8 +88,8 @@ Each feature maps to one `/speckit-specify` → `/speckit-plan` → `/speckit-ta
 | 006 | streamlit-forecast-ui       | User picks asset, dates, model and target. Shows the forecast chart, metrics and report metadata. Builds the model registry. Adds `CNY=X` to `assets.yaml`.     | 001, 002, ≥1 model    | Must  | Done     |
 | 007 | backtest-engine             | Turns forecasts into signals traded at t+1. Charges 0.1% per side. Reports gross and net stats. Annualization comes from the asset class.                       | 001, 002              | Bonus | Done     |
 | 008 | ui-backtest-comparison      | Adds a backtest tab (equity curve, gross vs net) and a multi-model leaderboard to the UI.                                                                      | 006, 007              | Bonus | Done     |
-| 009 | btc-analysis-report         | BTC EDA and diagnostics notebooks (ADF, Ljung-Box), the frozen-model holdout run and the final report. Imports from `src/` only.                               | 002–005 (008 optional) | Bonus | Code done; author run pending |
-| 010 | direction-classifier        | Softmax three-class (down / flat / up) classifier, an extension of the RNN/LSTM in 005. A source of trading signals.                                            | 002, 005              | Bonus | —        |
+| 009 | btc-analysis-report         | BTC EDA and diagnostics notebooks (ADF, Ljung-Box), the frozen-model holdout run and the final report. Imports from `src/` only.                               | 002–005 (008 optional) | Bonus | —        |
+| 010 | direction-classifier        | Softmax three-class (down / flat / up) classifier, an extension of the RNN/LSTM in 005. A source of trading signals.                                            | 002, 005              | Bonus | Done     |
 
 **Parallel work (git worktrees).** 003, 004 and 005 depend only on 001, so they can run alongside 002. Once 002 is merged, 006 and 007 can run in parallel. 008 and 010 can run in parallel after that. 009 comes last.
 - To avoid merge conflicts, each model keeps its own config file at `configs/models/<name>.yaml`. Model features do not touch shared files; the model registry is built in 006.
@@ -98,7 +98,7 @@ Each feature maps to one `/speckit-specify` → `/speckit-plan` → `/speckit-ta
 ## Directory Structure
 
 ```
-configs/                  # YAML configs: assets.yaml (assets + factors), data.yaml (cache, cleaning, panel, holdout), experiment.yaml (seed, horizon), validation.yaml (walk-forward folds, purge gap, final-eval log), app.yaml (UI, backtest_ui bounds), backtest.yaml (costs, signal, fill, annualization), analysis.yaml (EDA tests, comparison grid, outputs), models/
+configs/                  # YAML configs: assets.yaml (assets + factors), data.yaml (cache, cleaning, panel, holdout), experiment.yaml (seed, horizon), validation.yaml (walk-forward folds, purge gap, final-eval log), app.yaml (UI, backtest_ui bounds), backtest.yaml (costs, signal, fill, annualization, min_confidence), models/ (garch, kalman, rnn, lstm, rnn_dir, lstm_dir)
 data/
   raw/                    # Cached yfinance downloads (gitignored)
   processed/              # Cleaned / feature datasets (gitignored)
@@ -117,13 +117,14 @@ docs/                     # Course guideline, report template (docs/report/) and
 
 ## Architecture Conventions
 
-The constitution (`.specify/memory/constitution.md`, v2.0.0) is authoritative. If this file disagrees with it, the constitution wins. The rules below are its working summary.
+The constitution (`.specify/memory/constitution.md`, v2.1.0) is authoritative. If this file disagrees with it, the constitution wins. The rules below are its working summary.
 
 - **Unified model interface (NON-NEGOTIABLE).** Every model subclasses `BaseForecaster` in `src/models/base.py` and implements `fit(train_df) -> self` and `predict(test_df) -> DataFrame`.
   - **Output.** `predict` returns a frame indexed by `test_df.index`. It has a required `y_pred` column, optionally `sigma`, `lower` and `upper`, and `attrs = {model, target, horizon}`.
   - **Target and horizon.** Each model declares `target` as either `"price"` (column `close`) or `"log_return"`. The horizon comes from `configs/experiment.yaml` through `from_config()`.
   - **Conformance.** Every model must pass `check_conformance`, which includes a perturbation leakage test.
   - **Consumers.** The UI, validation code and backtester depend only on this interface.
+  - **Direction classifier exception (constitution 2.1.0).** `src/models/direction.py: DirectionClassifier` is the one other declared contract: `predict` returns `p_down`, `p_flat`, `p_up`, `y_class`; it passes `check_classifier_conformance` (same leakage probe). Consumers reach it only through the registry and its declared result types.
 - **Leakage prevention (NON-NEGOTIABLE).**
   - Scalers and every other feature transform are fit on the training window only (`src/data/transforms.py`).
   - Splits are chronological and never shuffled.
@@ -136,6 +137,11 @@ The constitution (`.specify/memory/constitution.md`, v2.0.0) is authoritative. I
 - **Data layer.** `src/data/loader.py` provides `load_series()` and `build_panel()`.
   - **Clean series.** Each series keeps the provider close as `close_raw` and the provider open, uncleaned, as `open_raw` (used only by the backtest's open fill; models never read it). One-day spikes that reverse the next day are corrected by default. Pass `price_source="raw"` for a series that is strictly faithful to real time.
   - **Factors.** Factor columns (DXY, VIX, S&P 500, ETH) are lagged one bar by default. They are forward-filled for at most 4 days, and each value is flagged `__filled` or `__unavailable`.
+- **Direction classifiers (010).** `src/models/direction.py`: `RNNDirectionClassifier` / `LSTMDirectionClassifier` (registry keys `rnn_dir`, `lstm_dir`, `kind="classifier"`, target `"direction"`).
+  - Labels: the h-step log move vs a flat band `k · σ_train · √h` (`labels.band_k` in `configs/models/<key>.yaml`), both from the training window only; weighted cross-entropy, softmax output.
+  - Evaluation: `walk_forward_classifier()` (same fold plans as `walk_forward`) → `ClassificationResult` (accuracy, balanced accuracy, macro-F1, log loss, confusion matrix, per-fold bands and class counts, majority and persistence baselines); `final_classification()` is gated and logged like `final_evaluation()`; `check_classifier_walk_forward_leakage()`.
+  - Trading: `run_class_backtest()` turns classes into ±1/0 (flat below `backtest.yaml → min_confidence`) and runs the forecaster engine path with the dead band off; `backtest()` dispatches on the result type.
+  - App: classifiers are in the sidebar Model list; the Forecast tab shows scores only (no chart, no forward forecast); the target choice is ignored (`RunRequest.target == "direction"`); the Compare tab offers them but does not select them by default.
 - **Validation layer.** `src/validation/` provides `walk_forward()` (refits a fresh model per fold; purge rows are history only), `compare_models()` (shared folds, naive baseline always added), `check_walk_forward_leakage()` and `final_evaluation()` (only in `holdout.mode: final_eval`, logged to `data/final_eval_runs.log`) and `comparison_table()` (the leaderboard table, shared by `compare_models` and the 008 comparison). Fold settings live in `configs/validation.yaml`.
 - **App layer.** `src/models/registry.py` is the only way consumers reach models (`REGISTRY`, `build()`, `model_config()`; the naive baseline is registered but not user-selectable).
   - `src/app/service.py` holds all UI logic and never imports Streamlit: `validate_request()` (offline, before any download), `run_scored()` (both schemes go through `compare_models`; `quick_split` is a one-fold plan from `configs/app.yaml`), `run_forward()` (one unscored h-step forecast past the last date), `run()` and `store_run()` (a result is stored only after the whole run finishes).

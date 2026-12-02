@@ -81,7 +81,9 @@ class WalkForwardResult:
 
 @dataclass(frozen=True, eq=False)
 class ComparisonResult:
+    """Forecasters on one plan. Since spec 010, values may also be ``ClassificationResult``."""
+
     table: pd.DataFrame
-    results: dict[str, WalkForwardResult]
+    results: dict[str, Any]          # WalkForwardResult | ClassificationResult
     plan: FoldPlan
     baseline_label: str

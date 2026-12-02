@@ -2,6 +2,8 @@
 
 Never imports Streamlit. Models are reached only through ``src.models.registry`` and the
 ``BaseForecaster`` contract; scoring reuses ``compare_models`` from feature 002 for both schemes.
+Direction classifiers (spec 010) use ``walk_forward_classifier`` on the same plan, have target
+``"direction"`` whatever the sidebar says, and get no forward forecast.
 """
 
 from __future__ import annotations
@@ -26,8 +28,8 @@ from src.data.loader import load_series
 from src.models import registry
 from src.models.base import OPTIONAL_COLUMNS
 from src.seed import set_seed
-from src.validation import (ComparisonResult, FoldPlan, OnFold, RunDescription, compare_models,
-                            make_fold_spec, make_folds)
+from src.validation import (ClassificationResult, ComparisonResult, FoldPlan, OnFold, RunDescription,
+                            compare_models, make_fold_spec, make_folds, walk_forward_classifier)
 from src.validation.compare import BASELINE_LABEL
 from src.validation.errors import FoldConfigError, WalkForwardError
 
@@ -71,6 +73,8 @@ class RunRequest:
             object.__setattr__(self, "ticker", resolve_asset(self.ticker).ticker)
         except UnknownAssetError:
             pass
+        if registry.is_classifier(self.model):   # spec 010 FR-019b: the target is ignored
+            object.__setattr__(self, "target", registry.DIRECTION_TARGET)
 
 
 @dataclass(frozen=True)
@@ -86,6 +90,16 @@ class ScoredForecast:
     plan: FoldPlan
     description: RunDescription    # the selected model's run description (report metadata)
     comparison: ComparisonResult | None = None   # model + naive on `plan`; reused by spec 008
+
+
+@dataclass(frozen=True, eq=False)
+class ScoredClassification:
+    """A direction classifier's out-of-sample scores (spec 010, data-model.md ScoredClassification)."""
+
+    result: ClassificationResult
+    plan: FoldPlan
+    description: RunDescription
+    metrics: pd.DataFrame          # rows model, majority, persistence
 
 
 @dataclass(frozen=True)
@@ -104,11 +118,16 @@ class ForwardForecast:
 @dataclass(frozen=True, eq=False)
 class RunResult:
     request: RunRequest
-    scored: ScoredForecast
-    forward: ForwardForecast
+    scored: ScoredForecast | ScoredClassification
+    forward: ForwardForecast | None          # None for direction classifiers (spec 010 FR-019a)
     report: dict[str, Any]
     quality: QualityReport
     notes: tuple[str, ...] = field(default_factory=tuple)
+
+    @property
+    def kind(self) -> str:
+        """``"classifier"`` for a direction-classifier run, ``"forecaster"`` otherwise."""
+        return "classifier" if isinstance(self.scored, ScoredClassification) else "forecaster"
 
 
 # ----------------------------------------------------------------------------- validation
@@ -177,7 +196,9 @@ def validate_request(req: RunRequest, *, settings: AppSettings | None = None) ->
     except KeyError:
         issues.append(ValidationIssue("model", f"Choose one of: "
                                       f"{', '.join(s.label for s in registry.selectable())}."))
-    if req.target not in TARGETS:
+    if registry.is_classifier(req.model):
+        pass                       # classifiers always use the direction target (FR-019b)
+    elif req.target not in TARGETS:
         issues.append(ValidationIssue("target", "The target must be price or log return."))
     horizon_ok = req.horizon in settings.allowed_horizons
     if not horizon_ok:
@@ -291,6 +312,30 @@ def run_scored(req: RunRequest, df: pd.DataFrame, *, on_fold: OnFold | None = No
                           comparison=cmp)
 
 
+CLASSIFICATION_COLUMNS = ["accuracy", "bal_acc", "macro_f1", "log_loss", "dir_acc", "flat_share",
+                          "n_scored"]
+
+
+def run_classified(req: RunRequest, df: pd.DataFrame, *, on_fold: OnFold | None = None,
+                   settings: AppSettings | None = None,
+                   model_overrides: ModelOverrides | None = None) -> ScoredClassification:
+    """Walk-forward scores of a direction classifier on the plan ``run_scored`` would use (spec 010)."""
+    settings = settings or load_app_settings()
+    try:
+        overrides = _fold_overrides(req, len(df), settings)
+        res = walk_forward_classifier(_build(req, model_overrides), df, asset=req.ticker,
+                                      label=req.model, on_fold=on_fold, **overrides)
+    except FoldConfigError as exc:
+        raise to_user_error(exc, step="input") from exc
+    except Exception as exc:  # noqa: BLE001 - WalkForwardError and model errors
+        raise to_user_error(exc, step="fit") from exc
+    rows = {"model": res.aggregate, "majority": res.baselines.loc["majority"],
+            "persistence": res.baselines.loc["persistence"]}
+    metrics = pd.DataFrame({k: v.reindex(CLASSIFICATION_COLUMNS) for k, v in rows.items()}).T
+    return ScoredClassification(result=res, plan=res.plan, description=res.description,
+                                metrics=metrics.astype("float64"))
+
+
 # ----------------------------------------------------------------------------- forward forecast
 
 def _future_index(last: pd.Timestamp, h: int, calendar: str) -> pd.DatetimeIndex:
@@ -337,8 +382,8 @@ def run_forward(req: RunRequest, df: pd.DataFrame, *, calendar: str,
 
 # ----------------------------------------------------------------------------- whole run
 
-def _report(req: RunRequest, quality: QualityReport, scored: ScoredForecast,
-            forward: ForwardForecast, settings: AppSettings) -> dict[str, Any]:
+def _report(req: RunRequest, quality: QualityReport, scored: ScoredForecast | ScoredClassification,
+            forward: ForwardForecast | None, settings: AppSettings) -> dict[str, Any]:
     from src.app.report import build_report  # local: report imports this module's entities
     return build_report(req, quality, scored, forward, settings=settings)
 
@@ -364,11 +409,16 @@ def run(req: RunRequest, *, fetcher: Fetcher | None = None, on_fold: OnFold | No
             step = "data"
             df, quality = data if data is not None else load_data(req, fetcher=fetcher)
             step = "fit"
-            scored = run_scored(req, df, on_fold=on_fold, settings=settings,
-                                model_overrides=model_overrides)
-            step = "forecast"
-            forward = run_forward(req, df, calendar=resolve_asset(req.ticker).calendar,
-                                  model_overrides=model_overrides)
+            forward: ForwardForecast | None = None
+            if registry.is_classifier(req.model):
+                scored = run_classified(req, df, on_fold=on_fold, settings=settings,
+                                        model_overrides=model_overrides)
+            else:
+                scored = run_scored(req, df, on_fold=on_fold, settings=settings,
+                                    model_overrides=model_overrides)
+                step = "forecast"
+                forward = run_forward(req, df, calendar=resolve_asset(req.ticker).calendar,
+                                      model_overrides=model_overrides)
         report = _report(req, quality, scored, forward, settings)
     except Exception as exc:  # noqa: BLE001 - BaseException (UI stop) is deliberately not caught
         raise to_user_error(exc, step=step) from exc
@@ -379,7 +429,7 @@ def run(req: RunRequest, *, fetcher: Fetcher | None = None, on_fold: OnFold | No
             text = str(w.message)
             if text not in notes:
                 notes.append(text)
-    if forward.calendar_note:
+    if forward is not None and forward.calendar_note:
         notes.append(forward.calendar_note)
     return RunResult(request=req, scored=scored, forward=forward, report=report, quality=quality,
                      notes=tuple(notes))

@@ -15,15 +15,22 @@ import pandas as pd
 import pytest
 
 FAST_LIMIT_S = 5.0
-GUARDED = ("test_sequence.py", "test_recurrent", "test_rnn.py", "test_lstm.py")
+GUARDED = ("test_sequence.py", "test_recurrent", "test_rnn.py", "test_lstm.py", "test_direction")
 
 TINY = dict(n_layers=1, hidden_size=4, window=5, max_epochs=3, patience=2, batch_size=32,
             min_fit_samples=8)
+# Direction classifiers (spec 010): the same tiny network, used by the test_direction* modules.
+TINY_DIR = dict(TINY)
 
 
 @pytest.fixture
 def tiny_overrides() -> dict:
     return dict(TINY)
+
+
+@pytest.fixture
+def tiny_dir() -> dict:
+    return dict(TINY_DIR)
 
 
 def ar1_returns(n: int, phi: float = 0.5, sigma: float = 0.01, seed: int = 0) -> np.ndarray:

@@ -381,3 +381,81 @@ def test_settings_bounds_come_from_app_yaml(tmp_config_dir):
     tmp_config_dir.set("app.yaml", "backtest_ui.max_cost_per_side", 0.002)
     assert bt.validate_knobs(replace(bt.default_knobs(), cost_per_side=0.003),
                              settings=load_app_settings())[0].field == "cost_per_side"
+
+
+# ----------------------------------------------------------------------------- spec 010 classifiers
+
+
+@pytest.fixture
+def clf_run(fetcher):
+    return service.run(make_request(model="lstm_dir"), fetcher=fetcher, model_overrides=TINY)
+
+
+def test_min_confidence_knob_default_and_bounds():
+    k = bt.default_knobs()
+    assert k.min_confidence == load_backtest_settings().min_confidence == 0.0
+    assert bt.validate_knobs(replace(k, min_confidence=0.95)) == []
+    for bad in (-0.1, 0.96, float("nan")):
+        issues = bt.validate_knobs(replace(k, min_confidence=bad))
+        assert [i.field for i in issues] == ["min_confidence"]
+    assert bt.to_settings(replace(k, min_confidence=0.6)).min_confidence == 0.6
+
+
+def test_classifier_backtest_uses_class_path_without_fit(clf_run, prices, monkeypatch):
+    from src.models.direction import LSTMDirectionClassifier
+    calls = _count_fits(monkeypatch, LSTMDirectionClassifier)
+    b = bt.backtest_run(clf_run, prices, bt.default_knobs())
+    assert calls == []
+    d = b.description
+    assert (d.signal_source, d.target, d.dead_band_used, d.band_k) == ("class", "direction", False, 0.25)
+    banded = bt.backtest_run(clf_run, prices, replace(bt.default_knobs(), dead_band=0.03))
+    pd.testing.assert_frame_equal(b.ledger, banded.ledger)
+    strict = bt.backtest_run(clf_run, prices, replace(bt.default_knobs(), min_confidence=0.9))
+    assert (strict.ledger["position"].abs() > 0).sum() <= (b.ledger["position"].abs() > 0).sum()
+
+
+@pytest.fixture
+def mixed(prices, clf_run):
+    run = bt.run_comparison(_creq(("garch", "lstm_dir")), prices, model_overrides=TINY,
+                            runs={clf_run.request: clf_run})
+    return run, bt.leaderboard(run, prices, bt.default_knobs())
+
+
+def test_mixed_comparison_one_plan_and_reuse(mixed, clf_run):
+    run, _ = mixed
+    assert run.reused == ("lstm_dir",)
+    assert run.result.results["lstm_dir"] is clf_run.scored.result
+    plans = {id(r.plan) for r in run.result.results.values()}
+    assert all(r.plan == clf_run.scored.plan for r in run.result.results.values()) and plans
+
+
+def test_failing_classifier_is_isolated(prices, monkeypatch):
+    from src.models.direction import RNNDirectionClassifier
+
+    def boom(self, train_df):
+        raise RuntimeError("softmax exploded")
+    monkeypatch.setattr(RNNDirectionClassifier, "fit", boom)
+    run = bt.run_comparison(_creq(("garch", "rnn_dir")), prices, model_overrides=TINY)
+    assert "rnn_dir" in run.failed and "garch" in run.result.results
+
+
+def test_leaderboard_classifier_row(mixed):
+    run, lb = mixed
+    row = lb.table.loc["lstm_dir"]
+    for col in ("rmse", "mae", "mape", "rmse_ratio"):
+        assert np.isnan(row[col]), col
+    agg = run.result.results["lstm_dir"].aggregate
+    assert row["dir_acc"] == agg["dir_acc"]
+    for col in ("bal_acc", "log_loss", "flat_share"):
+        assert row[col] == agg[col]
+        assert np.isnan(lb.table.loc["garch", col])
+    assert row["note"] == "direction classifier (band k=0.25, min confidence 0)"
+    assert lb.description["min_confidence"] == 0.0
+    view = bt.measure_view(lb, "net")
+    for label in ("Balanced accuracy", "Log loss", "Flat calls"):
+        assert label in view.columns
+    csv = bt.leaderboard_csv(lb).splitlines()[0]
+    assert "bal_acc" in csv and "flat_share" in csv
+    payload = json.loads(bt.comparison_json(lb))
+    assert payload["rows"]["lstm_dir"]["rmse"] is None
+    assert payload["rows"]["lstm_dir"]["bal_acc"] is not None

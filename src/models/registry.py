@@ -2,15 +2,21 @@
 
 The UI (006), the backtester (007) and the leaderboard (008) build models only through this module,
 so adding a model is one new ``ModelSpec`` line and no consumer change (FR-010).
+
+Spec 010 adds the direction classifiers (``kind="classifier"``, target ``"direction"``): they follow
+the separately declared ``DirectionClassifier`` contract (constitution 2.1.0 §III), and consumers
+branch on ``ModelSpec.kind``.
 """
 
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass
 from types import MappingProxyType
-from typing import Any, Callable, Mapping
+from typing import Any, Callable, Literal, Mapping
 
 from src.models.base import BaseForecaster
+from src.models.direction import (DirectionClassifier, LSTMDirectionClassifier, RNNDirectionClassifier,
+                                  load_direction_config)
 from src.models.garch import GarchForecaster, load_garch_config
 from src.models.kalman import KalmanForecaster, load_kalman_config
 from src.models.lstm import LSTMForecaster
@@ -19,7 +25,9 @@ from src.models.recurrent import load_recurrent_config
 from src.models.rnn import RNNForecaster
 
 TARGETS: tuple[str, ...] = ("price", "log_return")
+DIRECTION_TARGET = "direction"
 BASELINE_KEY = "naive"
+Kind = Literal["forecaster", "classifier"]
 
 
 @dataclass(frozen=True)
@@ -28,9 +36,10 @@ class ModelSpec:
 
     key: str
     label: str
-    cls: type[BaseForecaster]
+    cls: type[BaseForecaster] | type[DirectionClassifier]
     targets: tuple[str, ...] = TARGETS
     user_selectable: bool = True
+    kind: Kind = "forecaster"
 
 
 _SPECS = (
@@ -38,6 +47,10 @@ _SPECS = (
     ModelSpec("kalman", "Kalman Filter", KalmanForecaster),
     ModelSpec("rnn", "RNN", RNNForecaster),
     ModelSpec("lstm", "LSTM", LSTMForecaster),
+    ModelSpec("rnn_dir", "RNN direction classifier", RNNDirectionClassifier, targets=(DIRECTION_TARGET,),
+              kind="classifier"),
+    ModelSpec("lstm_dir", "LSTM direction classifier", LSTMDirectionClassifier,
+              targets=(DIRECTION_TARGET,), kind="classifier"),
     ModelSpec(BASELINE_KEY, "Naive (last value)", NaiveForecaster, user_selectable=False),
 )
 _REGISTRY: dict[str, ModelSpec] = {s.key: s for s in _SPECS}
@@ -48,6 +61,8 @@ _CONFIG_LOADERS: dict[str, Callable[[], Any]] = {
     "kalman": load_kalman_config,
     "rnn": lambda: load_recurrent_config("rnn"),
     "lstm": lambda: load_recurrent_config("lstm"),
+    "rnn_dir": lambda: load_direction_config("rnn_dir"),
+    "lstm_dir": lambda: load_direction_config("lstm_dir"),
 }
 
 
@@ -58,14 +73,25 @@ def get(key: str) -> ModelSpec:
         raise KeyError(f"unknown model {key!r}; known: {', '.join(_REGISTRY)}") from None
 
 
-def selectable() -> list[ModelSpec]:
-    """The guideline models offered to the user, in display order (the baseline is excluded)."""
-    return [s for s in _REGISTRY.values() if s.user_selectable]
+def selectable(kind: Kind | None = None) -> list[ModelSpec]:
+    """Models offered to the user in display order (forecasters, then classifiers; no baseline)."""
+    return [s for s in _REGISTRY.values() if s.user_selectable and (kind is None or s.kind == kind)]
 
 
-def build(key: str, target: str, horizon: int, **overrides: Any) -> BaseForecaster:
-    """A fresh, unfitted forecaster; ``overrides`` go to the constructor (tests use tiny settings)."""
+def is_classifier(key: str) -> bool:
+    """True for a registered direction classifier (unknown keys are not classifiers)."""
+    spec = _REGISTRY.get(key)
+    return spec is not None and spec.kind == "classifier"
+
+
+def build(key: str, target: str, horizon: int, **overrides: Any) -> BaseForecaster | DirectionClassifier:
+    """A fresh, unfitted model; ``overrides`` go to the constructor (tests use tiny settings).
+
+    Classifiers ignore ``target`` (their target is always ``"direction"``, FR-019b).
+    """
     spec = get(key)
+    if spec.kind == "classifier":
+        return spec.cls(horizon, **overrides)
     if target not in spec.targets:
         raise ValueError(f"model {key!r} does not support target {target!r}; supported: {spec.targets}")
     return spec.cls(target, horizon, **overrides)

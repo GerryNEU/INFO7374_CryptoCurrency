@@ -7,9 +7,11 @@ quick_split:
   test_fraction: 0.2          # chronological tail used as the single test window
   min_test_rows: 30           # >= max(allowed_horizons)
   min_train_rows: 120
-slow_models: [rnn, lstm]      # get the walk-forward duration warning
+slow_models: [rnn, lstm, rnn_dir, lstm_dir]      # get the walk-forward duration warning
 backtest_ui:                  # UI bounds for the editable trading-rule settings (spec 008 FR-020);
   max_cost_per_side: 0.01     # defaults stay in backtest.yaml. Cost must be > 0 (FR-007), <= 1% here
   cost_step: 0.0005           # 0.05% widget step
   max_dead_band: 0.05         # 5% implied move
   dead_band_step: 0.0005
+  max_min_confidence: 0.95    # spec 010: minimum-confidence knob upper bound; < 1, >= backtest.yaml min_confidence
+  min_confidence_step: 0.05   # widget step; <= max_min_confidence

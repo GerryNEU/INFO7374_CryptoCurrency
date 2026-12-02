@@ -19,6 +19,7 @@ The engine never loads data: it reads only the forecasts and prices it is given 
 
 from __future__ import annotations
 
+import dataclasses
 from typing import Any, Mapping
 
 import numpy as np
@@ -29,9 +30,10 @@ from src.strategy.errors import BacktestError
 from src.strategy.performance import measures, summary_frame
 from src.strategy.results import BacktestDescription, BacktestResult
 from src.strategy.settings import BacktestSettings, annualization_factor, load_backtest_settings
-from src.strategy.signals import decision_rows, directions, implied_move, sleeve_exposure
+from src.strategy.signals import (CLASS_COLUMNS, class_directions, decision_rows, directions, implied_move,
+                                  sleeve_exposure)
 
-__all__ = ["run_backtest", "backtest", "LEDGER_COLUMNS"]
+__all__ = ["run_backtest", "run_class_backtest", "backtest", "LEDGER_COLUMNS"]
 
 LEDGER_COLUMNS: tuple[str, ...] = (
     "close", "open", "forecast", "implied_move", "signal", "position", "trade", "traded",
@@ -105,7 +107,33 @@ def run_backtest(forecast: pd.Series, prices: pd.DataFrame, *, asset: str, targe
                  settings: BacktestSettings | None = None, meta: Mapping[str, Any] | None = None
                  ) -> BacktestResult:
     """Backtest one forecast series (``y_pred`` by target date) against ``prices`` (contracts)."""
+    return _run(forecast, prices, asset=asset, target=target, horizon=horizon,
+                settings=settings or load_backtest_settings(), meta=meta)
+
+
+def run_class_backtest(proba: pd.DataFrame, prices: pd.DataFrame, *, asset: str, horizon: int,
+                       settings: BacktestSettings | None = None, meta: Mapping[str, Any] | None = None
+                       ) -> BacktestResult:
+    """Backtest direction-classifier probabilities (spec 010, contracts/strategy_signals.md).
+
+    The classes become long/flat/short decisions (``class_directions``: argmax, flat on a tie or
+    below ``min_confidence``, long-only aware) and go through exactly the forecaster path as a
+    log-return "forecast" of ±1/0 with the dead band switched off, so timing, sleeves, fills, costs,
+    undefined returns, missing forecasts and buy-and-hold are shared code (SC-004).
+    """
     settings = settings or load_backtest_settings()
+    if not isinstance(proba, pd.DataFrame) or proba.empty:
+        raise BacktestError("class probabilities must be a non-empty frame indexed by target date")
+    decisions = class_directions(proba, settings)
+    return _run(decisions, prices, asset=asset, target="log_return", horizon=horizon,
+                settings=dataclasses.replace(settings, dead_band=0.0), meta=meta,
+                class_run=(settings, proba))
+
+
+def _run(forecast: pd.Series, prices: pd.DataFrame, *, asset: str, target: str, horizon: int,
+         settings: BacktestSettings, meta: Mapping[str, Any] | None,
+         class_run: tuple[BacktestSettings, pd.DataFrame] | None = None) -> BacktestResult:
+    """The shared forecast/decision -> ledger path (``class_run`` carries the class-run extras)."""
     meta = dict(meta or {})
     if isinstance(horizon, bool) or not isinstance(horizon, (int, np.integer)) or horizon < 1:
         raise BacktestError(f"horizon must be an integer >= 1, got {horizon!r}")
@@ -185,6 +213,13 @@ def run_backtest(forecast: pd.Series, prices: pd.DataFrame, *, asset: str, targe
         "flag_open_fallback": strat["fallback"],
     }, index=prices.index[span])
     ledger.index.name = "date"
+    if class_run is not None:
+        ledger["implied_move"] = np.nan
+        proba = class_run[1].sort_index()
+        p = np.full((len(prices), 3), np.nan)
+        p[k] = proba[list(CLASS_COLUMNS)].reindex(forecast.index).to_numpy(dtype="float64")
+        for j, col in enumerate(CLASS_COLUMNS):
+            ledger[col] = p[span, j]
 
     rf = settings.risk_free_rate
 
@@ -213,14 +248,27 @@ def run_backtest(forecast: pd.Series, prices: pd.DataFrame, *, asset: str, targe
         n_open_fallback_days=int(strat["fallback"].sum()),
         notes=notes,
     )
+    if class_run is not None:
+        user = class_run[0]
+        band_k = meta.get("band_k")
+        description = dataclasses.replace(
+            description, target="direction", dead_band=user.dead_band, signal_source="class",
+            min_confidence=user.min_confidence, dead_band_used=False,
+            band_k=None if band_k is None else float(band_k))
     return BacktestResult(description=description, ledger=ledger, summary=summary)
 
 
 def backtest(result: Any, prices: pd.DataFrame, *, settings: BacktestSettings | None = None
              ) -> BacktestResult:
-    """Backtest a ``WalkForwardResult`` (walk-forward or final holdout) against ``prices``."""
+    """Backtest a ``WalkForwardResult`` or a ``ClassificationResult`` (walk-forward or final holdout)."""
+    from src.validation.classification import ClassificationResult   # lazy: avoids an import cycle
+
     d = result.description
     meta = {"model": d.model, "validation_scheme": d.fold_spec.get("scheme", "unknown"),
             "evaluation": d.evaluation, "fold_spec": d.fold_spec}
+    if isinstance(result, ClassificationResult):
+        meta["band_k"] = result.band_k
+        return run_class_backtest(result.records[list(CLASS_COLUMNS)], prices, asset=d.asset,
+                                  horizon=d.horizon, settings=settings, meta=meta)
     return run_backtest(result.records["y_pred"], prices, asset=d.asset, target=d.target,
                         horizon=d.horizon, settings=settings, meta=meta)

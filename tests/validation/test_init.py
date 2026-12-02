@@ -7,6 +7,9 @@ CONTRACT = [
     "FoldProgress", "OnFold",  # spec 006 progress callback
     "rmse", "mae", "mape", "directional_accuracy", "compute_metrics",
     "FoldConfigError", "WalkForwardError", "HoldoutModeError", "HoldoutReuseWarning",
+    # spec 010 direction classifiers
+    "ClassificationResult", "walk_forward_classifier", "final_classification",
+    "check_classifier_walk_forward_leakage", "classification_metrics", "confusion_matrix",
 ]
 
 

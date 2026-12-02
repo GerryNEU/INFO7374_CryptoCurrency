@@ -136,3 +136,34 @@ def test_data_quality_lists_corrections_and_truncation():
     assert dq["actual_end"] == (CUTOFF - timedelta(days=1)).isoformat()
     assert any(c["date"] == "2025-03-10" and c.get("rule") for c in dq["corrected"])
     assert isinstance(dq["dropped"], list)
+
+
+# ----------------------------------------------------------------------------- spec 010 classifier report
+
+
+@pytest.fixture
+def clf_result(fetcher):
+    return service.run(make_request(model="rnn_dir", horizon=5), fetcher=fetcher, model_overrides=TINY)
+
+
+def test_classifier_report(clf_result):
+    r = clf_result.report
+    assert r["target"] == "direction" and r["model"] == "rnn_dir"
+    assert "forward" not in r
+    assert r["band_k"] == 0.25
+    assert len(r["bands"]) == r["n_folds"]
+    c = r["classification"]
+    assert set(c["scores"]) == {"model", "majority", "persistence"}
+    assert set(c["scores"]["model"]) >= {"accuracy", "bal_acc", "macro_f1", "log_loss", "dir_acc", "flat_share"}
+    assert np.array(c["confusion"]).shape == (3, 3)
+    assert isinstance(c["collapsed"], bool)
+    assert set(c["class_counts"][0]) == {"fold", "n_train_down", "n_train_flat", "n_train_up",
+                                         "n_test_down", "n_test_flat", "n_test_up"}
+    json.loads(report.report_json(clf_result))
+
+
+def test_classifier_csv(clf_result):
+    frame = pd.read_csv(io.BytesIO(report.forecasts_csv(clf_result)))
+    assert list(frame.columns) == ["date", "fold", "move", "band", "y_true", "p_down", "p_flat", "p_up",
+                                   "y_class", "base_majority", "base_persistence"]
+    assert len(frame) == len(clf_result.scored.result.records)

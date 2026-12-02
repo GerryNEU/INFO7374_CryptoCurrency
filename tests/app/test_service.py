@@ -355,3 +355,58 @@ def test_scored_forecast_keeps_its_comparison(btc):
     assert sf.comparison.plan == sf.plan
     assert set(sf.comparison.results) == {"kalman", BASELINE_LABEL}
     assert sf.comparison.results["kalman"].records["y_pred"].equals(sf.records["y_pred"])
+
+
+# ----------------------------------------------------------------------------- spec 010 direction classifiers
+
+
+def test_classifier_request_target_is_direction():
+    a = make_request(model="lstm_dir", target="price")
+    b = make_request(model="lstm_dir", target="log_return")
+    assert a.target == b.target == "direction"
+    assert a == b and hash(a) == hash(b)
+    assert make_request(model="lstm", target="price").target == "price"
+
+
+def test_direction_target_only_for_classifiers():
+    assert service.validate_request(make_request(model="rnn_dir")) == []
+    issues = service.validate_request(make_request(model="kalman", target="direction"))
+    assert _fields(issues) == ["target"]
+
+
+@pytest.fixture
+def clf_run(fetcher):
+    return service.run(make_request(model="lstm_dir", horizon=5), fetcher=fetcher, model_overrides=TINY)
+
+
+def test_classifier_run_has_scores_and_no_forward(clf_run):
+    from src.validation import ClassificationResult
+    assert clf_run.kind == "classifier"
+    assert clf_run.forward is None
+    sc = clf_run.scored
+    assert isinstance(sc, service.ScoredClassification)
+    assert isinstance(sc.result, ClassificationResult)
+    assert list(sc.metrics.index) == ["model", "majority", "persistence"]
+    for col in ("accuracy", "bal_acc", "macro_f1", "log_loss", "dir_acc", "flat_share", "n_scored"):
+        assert col in sc.metrics.columns
+    assert sc.description.target == "direction"
+    assert sc.plan is sc.result.plan
+    assert not any("past the end" in n for n in clf_run.notes)
+
+
+def test_classifier_uses_the_forecaster_plan(fetcher, clf_run):
+    df, _ = service.load_data(clf_run.request, fetcher=fetcher)
+    plan = service.plan_summary(clf_run.request, df)
+    assert clf_run.scored.plan == plan
+
+
+def test_forecaster_run_kind(fetcher):
+    r = service.run(make_request(), fetcher=fetcher)
+    assert r.kind == "forecaster" and r.forward is not None
+
+
+def test_classifier_reuse_when_only_target_changes(fetcher):
+    results = {}
+    req = make_request(model="rnn_dir", target="price")
+    service.store_run(results, req, lambda: service.run(req, fetcher=fetcher, model_overrides=TINY))
+    assert make_request(model="rnn_dir", target="log_return") in results

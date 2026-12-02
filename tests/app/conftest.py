@@ -10,7 +10,7 @@ from src.app.service import RunRequest
 from tests.conftest import FakeFetcher
 
 TINY_NN = {"hidden_size": 4, "n_layers": 1, "max_epochs": 3, "patience": 2}
-TINY = {"rnn": TINY_NN, "lstm": TINY_NN}
+TINY = {"rnn": TINY_NN, "lstm": TINY_NN, "rnn_dir": TINY_NN, "lstm_dir": TINY_NN}
 
 END = date(2026, 5, 31)        # day before the holdout cutoff
 START = date(2024, 6, 1)       # two years: enough for walk-forward, quick to run

@@ -51,6 +51,11 @@ class BacktestDescription:
     n_undefined_return_days: int
     n_open_fallback_days: int
     notes: tuple[str, ...] = field(default_factory=tuple)
+    # spec 010: class-signal backtests
+    signal_source: str = "forecast"          # "forecast" | "class"
+    min_confidence: float = 0.0
+    dead_band_used: bool = True
+    band_k: float | None = None              # the classifier's flat-band multiplier (class runs)
 
     def to_dict(self) -> dict[str, Any]:
         return {f.name: _jsonable(getattr(self, f.name)) for f in fields(self)}
@@ -62,7 +67,11 @@ class BacktestDescription:
             f"{self.target} h={self.horizon}",
             f"{self.start.date()}..{self.end.date()} ({self.n_days} days)",
             f"{self.validation_scheme} / {self.evaluation}",
-            f"{self.signal_mode} band={self.dead_band:g} fill={self.fill} missing={self.missing_forecast}",
+            (f"{self.signal_mode} band={self.dead_band:g} fill={self.fill} missing={self.missing_forecast}"
+             if self.dead_band_used else
+             f"{self.signal_mode} band=not used (class signal) min_conf={self.min_confidence:g}"
+             + (f" flat band k={self.band_k:g}" if self.band_k is not None else "")
+             + f" fill={self.fill} missing={self.missing_forecast}"),
             f"cost={self.cost_per_side:g}/side",
             f"annualization={self.annualization_factor} ({self.calendar})",
         ]

@@ -112,3 +112,21 @@ def test_annualization_factor_unmapped_calendar_names_asset():
     broken = BacktestSettings(**{**s.__dict__, "annualization": {"7d": 365}})
     with pytest.raises(ConfigError, match=r"EURUSD=X.*weekday"):
         annualization_factor("EURUSD=X", broken)
+
+
+# ----------------------------------------------------------------------------- spec 010: min_confidence
+
+
+def test_min_confidence_default_and_override():
+    s = load_backtest_settings()
+    assert s.min_confidence == 0.0
+    assert s.with_overrides(min_confidence=0.6).min_confidence == 0.6
+
+
+@pytest.mark.parametrize("value", [-0.1, 1.0, 1.5, True, "high"])
+def test_min_confidence_invalid(tmp_config_dir, value):
+    _expect(tmp_config_dir, "min_confidence", min_confidence=value)
+
+
+def test_min_confidence_missing(tmp_config_dir):
+    _expect(tmp_config_dir, "min_confidence", min_confidence=_DELETE)

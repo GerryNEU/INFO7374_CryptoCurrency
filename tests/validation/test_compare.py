@@ -88,3 +88,32 @@ def test_comparison_table_matches_compare_models(df):
     without = {k: v for k, v in cmp.results.items() if k != BASELINE_LABEL}
     with pytest.raises(ValueError, match="baseline"):
         comparison_table(without)
+
+
+# ----------------------------------------------------------------------------- spec 010: mixed comparison
+
+import numpy as np  # noqa: E402
+
+from src.validation import make_fold_spec, make_folds, walk_forward, walk_forward_classifier  # noqa: E402
+from src.validation.compare import comparison_table  # noqa: E402
+from tests.validation._direction_stubs import MomentumStub  # noqa: E402
+
+
+def test_comparison_table_accepts_classifier_results(df):
+    plan = make_folds(df.index, make_fold_spec(1, **FOLDS))
+    results = {
+        "sigma": walk_forward(SigmaForecaster("log_return", 1), df, asset="SYN", plan=plan),
+        "momentum_dir": walk_forward_classifier(MomentumStub(1), df, asset="SYN", plan=plan),
+        BASELINE_LABEL: walk_forward(NaiveForecaster("log_return", 1), df, asset="SYN", plan=plan),
+    }
+    table = comparison_table(results)
+    row = table.loc["momentum_dir"]
+    for col in ("rmse", "mae", "rmse_ratio", "mae_ratio"):
+        assert np.isnan(row[col]), col
+    agg = results["momentum_dir"].aggregate
+    assert row["dir_acc"] == agg["dir_acc"]
+    for col in ("bal_acc", "log_loss", "flat_share"):
+        assert row[col] == agg[col]
+        assert np.isnan(table.loc["sigma", col])
+    assert table.loc[BASELINE_LABEL, "rmse_ratio"] == 1.0
+    assert (table["evaluation"] == "walk_forward").all()

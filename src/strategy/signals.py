@@ -13,7 +13,11 @@ import pandas as pd
 from src.strategy.errors import BacktestError
 from src.strategy.settings import BacktestSettings
 
-__all__ = ["decision_rows", "implied_move", "directions", "sleeve_exposure"]
+__all__ = ["decision_rows", "implied_move", "directions", "sleeve_exposure", "class_directions",
+           "CLASS_COLUMNS"]
+
+CLASS_COLUMNS = ("p_down", "p_flat", "p_up")
+_TIE_TOL = 1e-12
 
 
 def decision_rows(forecast: pd.Series, prices: pd.DataFrame, horizon: int) -> np.ndarray:
@@ -83,3 +87,30 @@ def sleeve_exposure(s: np.ndarray, horizon: int, fill: str) -> np.ndarray:
     out = np.zeros(len(s))
     out[lag:] = window[:-lag]
     return out
+
+
+def class_directions(proba: pd.DataFrame, settings: BacktestSettings) -> pd.Series:
+    """Class probabilities -> directions in {−1, 0, +1} by target date (spec 010, research R8).
+
+    Argmax class (down −1, flat 0, up +1); flat when the top two probabilities differ by less than
+    1e-12, when the largest is below ``settings.min_confidence``, and for "down" in ``long_only``
+    mode. The dead band is never applied to class signals.
+    """
+    missing = [c for c in CLASS_COLUMNS if c not in proba.columns]
+    if missing:
+        raise BacktestError(f"class probabilities need columns {list(CLASS_COLUMNS)}; missing {missing}")
+    p = proba[list(CLASS_COLUMNS)].to_numpy(dtype="float64")
+    if p.size and (not np.all(np.isfinite(p)) or (p < 0).any() or (p > 1).any()):
+        raise BacktestError("class probabilities must be finite and in [0, 1]")
+    if p.size and np.max(np.abs(p.sum(axis=1) - 1.0)) > 1e-6:
+        raise BacktestError("class probabilities must sum to 1 in every row (within 1e-6)")
+    if p.shape[0] == 0:
+        return pd.Series(np.empty(0), index=proba.index, name="direction")
+    order = np.sort(p, axis=1)
+    top = order[:, -1]
+    d = np.array([-1.0, 0.0, 1.0])[np.argmax(p, axis=1)]
+    d = np.where(order[:, -1] - order[:, -2] < _TIE_TOL, 0.0, d)
+    d = np.where(top < settings.min_confidence, 0.0, d)
+    if settings.signal_mode == "long_only":
+        d = np.where(d < 0, 0.0, d)
+    return pd.Series(d, index=proba.index, name="direction")
