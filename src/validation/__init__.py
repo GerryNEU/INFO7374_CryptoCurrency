@@ -3,12 +3,14 @@
 This is the out-of-sample evaluation layer used by model comparisons, the backtester and the UI.
 """
 
+from src.validation.classification import ClassificationResult, walk_forward_classifier
+from src.validation.classification_metrics import classification_metrics, confusion_matrix
 from src.validation.compare import compare_models
 from src.validation.errors import (FoldConfigError, HoldoutModeError, HoldoutReuseWarning,
                                    WalkForwardError)
-from src.validation.final_eval import final_evaluation
+from src.validation.final_eval import final_classification, final_evaluation
 from src.validation.folds import Fold, FoldPlan, FoldSpec, make_fold_spec, make_folds
-from src.validation.leakage import check_walk_forward_leakage
+from src.validation.leakage import check_classifier_walk_forward_leakage, check_walk_forward_leakage
 from src.validation.metrics import compute_metrics, directional_accuracy, mae, mape, rmse
 from src.validation.results import (ComparisonResult, FoldProgress, OnFold, RunDescription,
                                     WalkForwardResult)
@@ -20,4 +22,7 @@ __all__ = [
     "WalkForwardResult", "ComparisonResult", "RunDescription", "FoldProgress", "OnFold",
     "rmse", "mae", "mape", "directional_accuracy", "compute_metrics",
     "FoldConfigError", "WalkForwardError", "HoldoutModeError", "HoldoutReuseWarning",
+    # spec 010: direction classifiers
+    "ClassificationResult", "walk_forward_classifier", "final_classification",
+    "check_classifier_walk_forward_leakage", "classification_metrics", "confusion_matrix",
 ]

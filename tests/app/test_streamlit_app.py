@@ -349,3 +349,49 @@ def test_long_only_setting_applies_to_both_tabs(fetcher):
     assert not at.exception, at.exception
     assert any("long_only" in c.value for c in _backtest(at).caption)
     assert any("long_only" in c.value for c in _compare(at).caption)
+
+
+# ----------------------------------------------------------------------------- spec 010 direction classifiers
+
+CLF = {"start": date(2024, 6, 1), "model": "lstm_dir", "scheme": "quick_split"}
+
+
+def test_classifier_forecast_tab_shows_scores_only(fetcher):
+    at = _page(**CLF)
+    assert any("Ignored for direction classifiers" in c.value for c in at.sidebar.caption)
+    at = _run(at)
+    tab = _forecast(at)
+    assert tab.get("plotly_chart") == [] or len(tab.get("plotly_chart")) == 0
+    frames = tab.dataframe
+    assert len(frames) == 2                           # classification scores + confusion matrix
+    scores = frames[0].value
+    assert "Balanced accuracy" in scores.columns and "Log loss" in scores.columns
+    assert list(scores.index) == ["LSTM direction classifier", "Majority class (baseline)",
+                                  "Same as last h bars (baseline)"]
+    assert list(frames[1].value.columns) == ["down", "flat", "up"]
+    assert any("Backtest tab" in i.value for i in tab.info)
+    assert not any("Forecast past the end date" in m.value for m in tab.markdown)
+    assert "Direction" in " ".join(h.value for h in tab.subheader)
+    assert _keys(tab, "download_button") == ["dl_csv", "dl_json"]
+
+
+def test_classifier_backtest_tab_and_confidence_knob(fetcher, monkeypatch):
+    at = _run(_page(**CLF))
+    bt_tab = _backtest(at)
+    assert any("band=not used (class signal)" in c.value and "flat band k=" in c.value for c in bt_tab.caption)
+    assert at.sidebar.number_input(key="bt_min_conf").value == pytest.approx(0.0)
+    from src.models.direction import LSTMDirectionClassifier
+    calls = []
+    monkeypatch.setattr(LSTMDirectionClassifier, "fit", lambda *a, **k: calls.append(1))
+    at.sidebar.number_input(key="bt_min_conf").set_value(0.6).run()
+    assert not at.exception, at.exception
+    assert calls == []
+    assert any("min_conf=0.6" in c.value for c in _backtest(at).caption)
+
+
+def test_compare_default_excludes_classifiers(fetcher):
+    at = _page()
+    tab = _compare(at)
+    ms = tab.multiselect(key="cmp_models")
+    assert ms.value == ["garch", "kalman", "rnn", "lstm"]
+    assert "lstm_dir" in ms.options or "LSTM direction classifier" in ms.options

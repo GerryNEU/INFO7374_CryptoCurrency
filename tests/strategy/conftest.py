@@ -59,3 +59,12 @@ def make_wf_result(prices: pd.DataFrame, forecast: pd.Series, *, target: str, ho
 def make_comparison(results: dict[str, WalkForwardResult], baseline_label: str = "naive (baseline)"
                     ) -> ComparisonResult:
     return ComparisonResult(table=pd.DataFrame(), results=results, plan=None, baseline_label=baseline_label)
+
+
+def random_proba(index: pd.Index, *, seed: int = 0, peaked: float = 2.0) -> pd.DataFrame:
+    """Random class probabilities (p_down, p_flat, p_up) by target date (spec 010)."""
+    rng = np.random.default_rng(seed)
+    logits = rng.normal(0.0, peaked, (len(index), 3))
+    p = np.exp(logits)
+    p = p / p.sum(axis=1, keepdims=True)
+    return pd.DataFrame(p, index=index, columns=["p_down", "p_flat", "p_up"])

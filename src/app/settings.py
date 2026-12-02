@@ -20,7 +20,8 @@ SCHEMES: tuple[str, ...] = ("walk_forward", "quick_split")
 _KEYS = ("default_asset", "default_years", "allowed_horizons", "default_scheme", "quick_split",
          "slow_models", "backtest_ui")
 _QUICK_KEYS = ("test_fraction", "min_test_rows", "min_train_rows")
-_BACKTEST_UI_KEYS = ("max_cost_per_side", "cost_step", "max_dead_band", "dead_band_step")
+_BACKTEST_UI_KEYS = ("max_cost_per_side", "cost_step", "max_dead_band", "dead_band_step",
+                     "max_min_confidence", "min_confidence_step")
 
 
 @dataclass(frozen=True)
@@ -38,6 +39,8 @@ class BacktestUiSettings:
     cost_step: float
     max_dead_band: float
     dead_band_step: float
+    max_min_confidence: float = 0.95     # spec 010: minimum-confidence knob (classifiers)
+    min_confidence_step: float = 0.05
 
 
 @dataclass(frozen=True)
@@ -74,7 +77,10 @@ def _backtest_ui(content: Any, root: Path) -> BacktestUiSettings:
 
     b = _mapping(content, _BACKTEST_UI_KEYS, "backtest_ui.")
     vals = {k: _positive(f"backtest_ui.{k}", b[k]) for k in _BACKTEST_UI_KEYS}
-    for step, top in (("cost_step", "max_cost_per_side"), ("dead_band_step", "max_dead_band")):
+    if vals["max_min_confidence"] >= 1.0:
+        raise _fail("backtest_ui.max_min_confidence", f"must be < 1, got {vals['max_min_confidence']:g}")
+    for step, top in (("cost_step", "max_cost_per_side"), ("dead_band_step", "max_dead_band"),
+                      ("min_confidence_step", "max_min_confidence")):
         if vals[step] > vals[top]:
             raise _fail(f"backtest_ui.{step}", f"must be <= {top} ({vals[top]:g}), got {vals[step]:g}")
     defaults = load_backtest_settings(root)
@@ -84,6 +90,9 @@ def _backtest_ui(content: Any, root: Path) -> BacktestUiSettings:
     if defaults.dead_band > vals["max_dead_band"]:
         raise _fail("backtest_ui.max_dead_band", f"must be >= the backtest.yaml dead_band default "
                     f"({defaults.dead_band:g})")
+    if defaults.min_confidence > vals["max_min_confidence"]:
+        raise _fail("backtest_ui.max_min_confidence", f"must be >= the backtest.yaml min_confidence "
+                    f"default ({defaults.min_confidence:g})")
     return BacktestUiSettings(**vals)
 
 

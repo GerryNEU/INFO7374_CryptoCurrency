@@ -1,4 +1,4 @@
-"""Forecast explorer page (spec 006 and 008, contracts/ui.md).
+"""Forecast explorer page (spec 006, 008 and 010, contracts/ui.md).
 
 Run with ``streamlit run src/app/streamlit_app.py``. The page only draws widgets and results; all
 logic is in ``src/app/service.py``, ``src/app/report.py`` and ``src/app/backtesting.py``.
@@ -29,7 +29,8 @@ from src.models import registry  # noqa: E402
 from src.strategy import BacktestResult, ledger_csv, load_backtest_settings, summary_json  # noqa: E402
 from src.strategy.settings import FILLS, SIGNAL_MODES  # noqa: E402
 
-TARGET_LABELS = {"log_return": "Log return", "price": "Price"}
+TARGET_LABELS = {"log_return": "Log return", "price": "Price"}            # sidebar choices
+SHOWN_TARGETS = {**TARGET_LABELS, "direction": "Direction"}               # headers (spec 010)
 SCHEME_LABELS = {"walk_forward": "Walk-forward", "quick_split": "Quick (single split)"}
 METRIC_LABELS = {"rmse": "RMSE", "mae": "MAE", "mape": "MAPE (%)", "dir_acc": "Directional accuracy",
                  "rmse_ratio": "RMSE / naive", "mae_ratio": "MAE / naive", "n_test": "Test rows"}
@@ -98,7 +99,7 @@ def metrics_table(result: RunResult) -> pd.DataFrame:
 def render_result(result: RunResult) -> None:
     req, q, fw = result.request, result.quality, result.forward
     label = registry.get(req.model).label
-    st.subheader(f"{req.ticker} · {label} · {TARGET_LABELS[req.target]} · h = {req.horizon} · "
+    st.subheader(f"{req.ticker} · {label} · {SHOWN_TARGETS[req.target]} · h = {req.horizon} · "
                  f"{SCHEME_LABELS[req.scheme]}")
     st.caption(f"Data used: {q.actual_start} to {q.actual_end} ({q.n_rows} rows). "
                f"Scored out of sample on {len(result.scored.plan.folds)} fold(s).")
@@ -142,6 +143,56 @@ def render_result(result: RunResult) -> None:
         if dq["dropped"]:
             st.markdown("Dropped rows")
             st.dataframe(pd.DataFrame(dq["dropped"]), key="dq_dropped")
+    if result.notes:
+        st.markdown("**Notes**")
+        for note in result.notes:
+            st.markdown(f"- {note}")
+
+
+# ----------------------------------------------------------------------------- classifier view (010)
+
+CLASS_SCORE_LABELS = {"accuracy": "Accuracy", "bal_acc": "Balanced accuracy", "macro_f1": "Macro-F1",
+                      "log_loss": "Log loss", "dir_acc": "Directional accuracy (up/down calls)",
+                      "flat_share": "Flat calls", "n_scored": "Scored days"}
+CLASS_NAMES = {-1: "down", 0: "flat", 1: "up"}
+
+
+def render_classification(result: RunResult) -> None:
+    """Forecast tab for a direction classifier: scores only, no forecast chart (spec 010 FR-019a)."""
+    req, q, sc = result.request, result.quality, result.scored
+    res = sc.result
+    st.subheader(f"{req.ticker} · {registry.get(req.model).label} · {SHOWN_TARGETS[req.target]} · "
+                 f"h = {req.horizon} · {SCHEME_LABELS[req.scheme]}")
+    st.caption(f"Data used: {q.actual_start} to {q.actual_end} ({q.n_rows} rows). "
+               f"Scored out of sample on {len(sc.plan.folds)} fold(s). Flat band = k × σ(train) × √h "
+               f"with k = {res.band_k:g}; per-fold band {res.bands.min():.4g} to {res.bands.max():.4g}.")
+    if q.truncated_by_holdout:
+        st.info(f"The requested end date {req.end} is on or after the holdout cutoff, so the data were "
+                f"cut at {q.actual_end}, the last trading day before it. The final holdout stays locked "
+                "in development mode.")
+    st.info("This model predicts direction (down / flat / up), not a price or return. "
+            "Trading results for this classifier are in the Backtest tab.")
+    if bool(res.aggregate["collapsed"]):
+        st.warning("The classifier predicted (almost) the same class on every test day (collapse); "
+                   "its scores say little about direction.")
+    st.markdown("**Classification scores** (same test days for the model and both baselines; "
+                "one-hot baselines have a very large log loss by design)")
+    names = {"model": registry.get(req.model).label, "majority": "Majority class (baseline)",
+             "persistence": "Same as last h bars (baseline)"}
+    table = sc.metrics.rename(index=names)[list(CLASS_SCORE_LABELS)].rename(columns=CLASS_SCORE_LABELS)
+    st.dataframe(table.style.format(precision=4, na_rep="n/a"), key="clf_metrics")
+    st.markdown("**Confusion matrix** (rows: actual class, columns: predicted class)")
+    cm = res.confusion.rename(index=CLASS_NAMES, columns=CLASS_NAMES)
+    st.dataframe(cm, key="clf_confusion")
+
+    with st.expander("Report", expanded=False):
+        st.json(result.report, expanded=1)
+    stem = f"{req.ticker}_{req.model}_{req.target}_h{req.horizon}_{req.scheme}".replace("=", "")
+    c1, c2 = st.columns(2)
+    c1.download_button("Predictions (CSV)", report.forecasts_csv(result), file_name=f"{stem}.csv",
+                       mime="text/csv", key="dl_csv")
+    c2.download_button("Report (JSON)", report.report_json(result), file_name=f"{stem}.json",
+                       mime="application/json", key="dl_json")
     if result.notes:
         st.markdown("**Notes**")
         for note in result.notes:
@@ -219,7 +270,7 @@ def render_backtest(result: RunResult, prices: pd.DataFrame, knobs: bt.BacktestK
         show_error(b)
         return
     d = b.description
-    st.subheader(f"{req.ticker} · {registry.get(req.model).label} · {TARGET_LABELS[req.target]} · "
+    st.subheader(f"{req.ticker} · {registry.get(req.model).label} · {SHOWN_TARGETS[req.target]} · "
                  f"h = {req.horizon} · {SCHEME_LABELS[req.scheme]} · backtest {d.start.date()} to "
                  f"{d.end.date()} ({d.n_days} days)")
     st.plotly_chart(equity_chart(b, prices), key="bt_equity")
@@ -240,12 +291,12 @@ def render_backtest(result: RunResult, prices: pd.DataFrame, knobs: bt.BacktestK
 
 # ----------------------------------------------------------------------------- settings panel (008 US3)
 
-_KNOB_KEYS = ("bt_signal_mode", "bt_dead_band", "bt_fill", "bt_cost")
+_KNOB_KEYS = ("bt_signal_mode", "bt_dead_band", "bt_fill", "bt_cost", "bt_min_conf")
 
 
 def _knob_widget_values(k: bt.BacktestKnobs) -> dict:
     return {"bt_signal_mode": k.signal_mode, "bt_dead_band": k.dead_band * 100, "bt_fill": k.fill,
-            "bt_cost": k.cost_per_side * 100}
+            "bt_cost": k.cost_per_side * 100, "bt_min_conf": k.min_confidence}
 
 
 def _reset_knobs() -> None:
@@ -264,8 +315,15 @@ def render_backtest_settings(sb, settings) -> bt.BacktestKnobs:
         fill = st.radio("Fill", list(FILLS), key="bt_fill", format_func=FILL_LABELS.get)
         cost = st.number_input("Cost per side (%)", min_value=0.0, max_value=ui.max_cost_per_side * 100,
                                step=ui.cost_step * 100, format="%.3f", key="bt_cost")
+        min_conf = st.number_input("Minimum confidence (classifiers)", min_value=0.0,
+                                   max_value=ui.max_min_confidence, step=ui.min_confidence_step,
+                                   format="%.2f", key="bt_min_conf",
+                                   help="Direction classifiers only: stay flat when the most likely "
+                                        "class has a lower probability. The dead band is not used "
+                                        "for classifiers.")
         knobs = bt.BacktestKnobs(signal_mode=mode, dead_band=round(float(band) / 100, 12), fill=fill,
-                                 cost_per_side=round(float(cost) / 100, 12))
+                                 cost_per_side=round(float(cost) / 100, 12),
+                                 min_confidence=round(float(min_conf), 12))
         issues = bt.validate_knobs(knobs, settings=settings)
         for issue in issues:
             st.error(issue.message)
@@ -295,7 +353,7 @@ def overlay_chart(lb: bt.Leaderboard, prices: pd.DataFrame) -> go.Figure:
 def render_leaderboard(lb: bt.Leaderboard, run: bt.ComparisonRun, prices: pd.DataFrame) -> None:
     r, d = lb.request, lb.description
     start, end, n = lb.period
-    st.subheader(f"{r.ticker} · {TARGET_LABELS[r.target]} · h = {r.horizon} · {SCHEME_LABELS[r.scheme]} · "
+    st.subheader(f"{r.ticker} · {SHOWN_TARGETS[r.target]} · h = {r.horizon} · {SCHEME_LABELS[r.scheme]} · "
                  f"evaluation: {d['evaluation']} (out of sample, never the holdout) · "
                  f"{start.date()} to {end.date()} ({n} days)")
     basis = st.radio("Figures", ["net", "gross"], key="cmp_basis", horizontal=True,
@@ -320,14 +378,18 @@ def render_leaderboard(lb: bt.Leaderboard, run: bt.ComparisonRun, prices: pd.Dat
                        mime="application/json", key="dl_cmp_json")
 
 
-def render_compare(req: RunRequest, settings, knobs: bt.BacktestKnobs, blocked: bool) -> None:
-    """Compare models tab (contracts/ui.md): shared folds, partial failure, reuse, stop."""
+def render_compare(req: RunRequest, target: str, settings, knobs: bt.BacktestKnobs, blocked: bool) -> None:
+    """Compare models tab (contracts/ui.md): shared folds, partial failure, reuse, stop.
+
+    ``target`` is the sidebar's forecaster target (a classifier ``req`` carries "direction").
+    Classifiers are offered but not selected by default (spec 010).
+    """
     state = st.session_state
     selectable = [s.key for s in registry.selectable()]
-    state.setdefault("cmp_models", selectable)
+    state.setdefault("cmp_models", [s.key for s in registry.selectable(kind="forecaster")])
     models = st.multiselect("Models to compare", selectable, key="cmp_models",
                             format_func=lambda k: registry.get(k).label)
-    creq = bt.ComparisonRequest(req.ticker, req.start, req.end, req.target, req.horizon, req.scheme,
+    creq = bt.ComparisonRequest(req.ticker, req.start, req.end, target, req.horizon, req.scheme,
                                 tuple(models))
     issues = bt.validate_comparison(creq, settings=settings)
     for issue in issues:
@@ -441,6 +503,8 @@ def main() -> None:
     model = sb.selectbox("Model", models, key="model", format_func=lambda k: registry.get(k).label)
     model_msg = sb.empty()
     target = sb.radio("Target", list(TARGET_LABELS), key="target", format_func=TARGET_LABELS.get)
+    if registry.is_classifier(model):
+        sb.caption("Ignored for direction classifiers (target: direction).")
     horizons = list(settings.allowed_horizons)
     horizon = sb.selectbox("Horizon (trading days)", horizons, key="horizon",
                            index=horizons.index(cfg.experiment.horizon))
@@ -463,7 +527,8 @@ def main() -> None:
     if not issues and scheme == "walk_forward":
         n = service.estimate_folds(req, settings=settings)
         if n is not None:
-            sb.caption(f"About {n} folds × 2 models (selected model and naive baseline).")
+            sb.caption(f"About {n} folds × 1 model (direction classifier)." if registry.is_classifier(model)
+                       else f"About {n} folds × 2 models (selected model and naive baseline).")
             if model in settings.slow_models:
                 sb.warning(f"{registry.get(model).label} refits once per fold: this run may take a "
                            "minute or more. You can stop it while it runs.")
@@ -513,7 +578,8 @@ def main() -> None:
         if state.current is not None:
             if state.current != req:
                 st.caption(STALE)
-            render_result(state.results[state.current])
+            shown = state.results[state.current]
+            (render_classification if shown.kind == "classifier" else render_result)(shown)
         elif state.last_error is None:
             st.info("Choose the inputs in the sidebar and press Run.")
     with tab_backtest:
@@ -524,7 +590,7 @@ def main() -> None:
             prices, _ = load_data(cur.ticker, cur.start, cur.end)
             render_backtest(state.results[cur], prices, knobs, stale=cur != req)
     with tab_compare:
-        render_compare(req, settings, knobs, blocked=final_eval)
+        render_compare(req, target, settings, knobs, blocked=final_eval)
 
 
 main()

@@ -27,10 +27,12 @@ from src.data.errors import UnknownAssetError
 from src.models import registry
 from src.models.naive import NaiveForecaster
 from src.strategy import (BacktestComparison, BacktestError, BacktestResult, BacktestSettings,
-                          backtest_comparison, load_backtest_settings, run_backtest)
+                          backtest_comparison, load_backtest_settings, run_backtest, run_class_backtest)
+from src.strategy.signals import CLASS_COLUMNS as PROBA_COLUMNS
 from src.strategy.compare import BUY_AND_HOLD, TABLE_MEASURES
 from src.strategy.settings import FILLS, SIGNAL_MODES
-from src.validation import ComparisonResult, OnFold, WalkForwardResult, make_fold_spec, make_folds
+from src.validation import (ClassificationResult, ComparisonResult, OnFold, WalkForwardResult, make_fold_spec,
+                            make_folds, walk_forward_classifier)
 from src.validation.compare import BASELINE_LABEL, comparison_table
 from src.validation.errors import FoldConfigError
 from src.validation.results import FoldProgress
@@ -41,7 +43,7 @@ __all__ = [
     "backtest_run",
     "ComparisonRequest", "ComparisonEstimate", "ComparisonRun", "validate_comparison",
     "matching_run", "estimate_comparison", "run_comparison",
-    "Leaderboard", "NAIVE_NOTES", "BUY_HOLD_NOTE", "FORECAST_COLUMNS", "leaderboard",
+    "Leaderboard", "NAIVE_NOTES", "BUY_HOLD_NOTE", "FORECAST_COLUMNS", "CLASS_COLUMNS", "leaderboard",
     "measure_view", "display_label", "leaderboard_csv", "comparison_json",
 ]
 
@@ -52,15 +54,17 @@ NAIVE_NOTES: Mapping[str, str] = {
 }
 BUY_HOLD_NOTE = "benchmark"
 FORECAST_COLUMNS: tuple[str, ...] = ("rmse", "mae", "mape", "dir_acc", "rmse_ratio")
+CLASS_COLUMNS: tuple[str, ...] = ("bal_acc", "log_loss", "flat_share")     # spec 010, NaN for forecasters
 MEASURE_LABELS = {"total_return": "Total return", "annual_return": "Annual return",
                   "annual_vol": "Annual volatility", "sharpe": "Sharpe", "max_drawdown": "Max drawdown",
                   "calmar": "Calmar", "turnover": "Turnover", "exposure_share": "Time in market",
                   "hit_rate": "Hit rate", "total_cost": "Total cost"}
 FORECAST_LABELS = {"rmse": "RMSE", "mae": "MAE", "mape": "MAPE (%)", "dir_acc": "Directional accuracy",
                    "rmse_ratio": "RMSE / naive"}
+CLASS_LABELS = {"bal_acc": "Balanced accuracy", "log_loss": "Log loss", "flat_share": "Flat calls"}
 _SHARED_FIELDS = ("asset", "target", "horizon", "start", "end", "n_days", "evaluation", "signal_mode",
                   "dead_band", "fill", "missing_forecast", "cost_per_side", "risk_free_rate",
-                  "annualization_factor", "calendar")
+                  "annualization_factor", "calendar", "min_confidence")
 
 
 def _backtest_error(exc: BacktestError) -> UserFacingError:
@@ -77,13 +81,14 @@ class BacktestKnobs:
     dead_band: float
     fill: str
     cost_per_side: float
+    min_confidence: float = 0.0      # spec 010: class signals only; forecaster backtests ignore it
 
 
 def default_knobs() -> BacktestKnobs:
-    """The four editable values from ``configs/backtest.yaml`` (Reset restores these)."""
+    """The editable values from ``configs/backtest.yaml`` (Reset restores these)."""
     s = load_backtest_settings()
     return BacktestKnobs(signal_mode=s.signal_mode, dead_band=float(s.dead_band), fill=s.fill,
-                         cost_per_side=float(s.cost_per_side))
+                         cost_per_side=float(s.cost_per_side), min_confidence=float(s.min_confidence))
 
 
 def _number(value: Any) -> bool:
@@ -107,17 +112,21 @@ def validate_knobs(knobs: BacktestKnobs, *, settings: AppSettings | None = None)
     if not _number(b) or b < 0 or b > ui.max_dead_band:
         issues.append(ValidationIssue(
             "dead_band", f"The dead band must be between 0% and {ui.max_dead_band * 100:g}%."))
+    m = knobs.min_confidence
+    if not _number(m) or m < 0 or m > ui.max_min_confidence:
+        issues.append(ValidationIssue(
+            "min_confidence", f"The minimum confidence must be between 0 and {ui.max_min_confidence:g}."))
     return issues
 
 
 def to_settings(knobs: BacktestKnobs) -> BacktestSettings:
-    """``backtest.yaml`` with the four knobs replaced; other fields stay as configured."""
+    """``backtest.yaml`` with the knobs replaced; other fields stay as configured."""
     issues = validate_knobs(knobs)
     if issues:
         raise UserFacingError("input", " ".join(i.message for i in issues))
     return load_backtest_settings().with_overrides(
         signal_mode=knobs.signal_mode, dead_band=float(knobs.dead_band), fill=knobs.fill,
-        cost_per_side=float(knobs.cost_per_side))
+        cost_per_side=float(knobs.cost_per_side), min_confidence=float(knobs.min_confidence))
 
 
 # ----------------------------------------------------------------------------- single-model backtest
@@ -129,6 +138,11 @@ def backtest_run(result: RunResult, prices: pd.DataFrame, knobs: BacktestKnobs) 
             "fold_spec": d.fold_spec}
     settings = to_settings(knobs)
     try:
+        if result.kind == "classifier":   # spec 010: class signals, dead band unused
+            res = result.scored.result
+            return run_class_backtest(res.records[list(PROBA_COLUMNS)], prices, asset=req.ticker,
+                                      horizon=req.horizon, settings=settings,
+                                      meta={**meta, "band_k": res.band_k})
         return run_backtest(result.scored.records["y_pred"], prices, asset=req.ticker,
                             target=req.target, horizon=req.horizon, settings=settings, meta=meta)
     except BacktestError as exc:
@@ -205,7 +219,11 @@ class ComparisonEstimate:
 def _reusable(creq: ComparisonRequest, model: str, runs: Mapping[RunRequest, RunResult]
               ) -> RunResult | None:
     r = runs.get(matching_run(creq, model))
-    if r is None or r.scored.comparison is None or model not in r.scored.comparison.results:
+    if r is None:
+        return None
+    if r.kind == "classifier":
+        return r
+    if r.scored.comparison is None or model not in r.scored.comparison.results:
         return None
     return r
 
@@ -262,11 +280,14 @@ def run_comparison(creq: ComparisonRequest, df: pd.DataFrame, *, on_fold: OnFold
     except FoldConfigError as exc:
         raise to_user_error(exc, step="input") from exc
 
-    found: dict[str, WalkForwardResult] = {}
+    found: dict[str, WalkForwardResult | ClassificationResult] = {}
     naive: WalkForwardResult | None = None
     for m in creq.models:
         r = _reusable(creq, m, runs)
-        if r is not None and r.scored.plan == plan and r.scored.comparison.plan == plan:
+        if r is not None and r.kind == "classifier":
+            if r.scored.plan == plan:
+                found[m] = r.scored.result
+        elif r is not None and r.scored.plan == plan and r.scored.comparison.plan == plan:
             found[m] = r.scored.comparison.results[m]
             naive = naive or r.scored.comparison.results[BASELINE_LABEL]
     reused = tuple(found)
@@ -297,8 +318,8 @@ def run_comparison(creq: ComparisonRequest, df: pd.DataFrame, *, on_fold: OnFold
         for m in to_fit:
             try:
                 model = registry.build(m, creq.target, creq.horizon, **dict(overrides.get(m, {})))
-                found[m] = walk_forward(model, df, asset=creq.ticker, label=m, plan=plan,
-                                        on_fold=callback())
+                runner = walk_forward_classifier if registry.is_classifier(m) else walk_forward
+                found[m] = runner(model, df, asset=creq.ticker, label=m, plan=plan, on_fold=callback())
             except Exception as exc:  # noqa: BLE001 - BaseException (UI stop) is not caught
                 failed[m] = to_user_error(exc, step="fit").message
             job += 1
@@ -353,12 +374,16 @@ def leaderboard(run: ComparisonRun, prices: pd.DataFrame, knobs: BacktestKnobs) 
         raise _backtest_error(exc) from exc
     table = bc.table.copy()
     forecast = run.result.table.reindex(table.index)
-    for col in FORECAST_COLUMNS:
+    for col in (*FORECAST_COLUMNS, *CLASS_COLUMNS):
         table[col] = (forecast[col].astype("float64") if col in forecast.columns
                       else pd.Series(np.nan, index=table.index))
     note = pd.Series("", index=table.index, dtype="object")
     note[BASELINE_LABEL] = NAIVE_NOTES[run.request.target]
     note[BUY_AND_HOLD] = BUY_HOLD_NOTE
+    for label, res in run.result.results.items():
+        if isinstance(res, ClassificationResult):
+            note[label] = (f"direction classifier (band k={res.band_k:g}, "
+                           f"min confidence {settings.min_confidence:g})")
     table["note"] = note
     table = table.sort_values("sharpe_net", ascending=False, na_position="last", kind="stable")
     table.index.name = "label"
@@ -379,6 +404,8 @@ def measure_view(lb: Leaderboard, basis: Literal["net", "gross"]) -> pd.DataFram
     view = lb.table[list(cols)].rename(columns=cols)
     for col in FORECAST_COLUMNS:
         view[FORECAST_LABELS[col]] = lb.table[col]
+    for col in CLASS_COLUMNS:
+        view[CLASS_LABELS[col]] = lb.table[col]
     view["Note"] = lb.table["note"]
     view.index = [display_label(k) for k in lb.table.index]
     view.index.name = "Model"

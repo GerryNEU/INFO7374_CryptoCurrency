@@ -20,7 +20,7 @@ def test_real_defaults():
     assert s.quick_split.test_fraction == 0.2
     assert s.quick_split.min_test_rows == 30
     assert s.quick_split.min_train_rows == 120
-    assert s.slow_models == ("rnn", "lstm")
+    assert s.slow_models == ("rnn", "lstm", "rnn_dir", "lstm_dir")
 
 
 @pytest.mark.parametrize("key,value,match", [
@@ -107,4 +107,36 @@ def test_backtest_ui_unknown_and_missing_keys(tmp_config_dir):
     del content["backtest_ui"]["theme"], content["backtest_ui"]["cost_step"]
     tmp_config_dir.write("app.yaml", content)
     with pytest.raises(ConfigError, match=r"app\.yaml: backtest_ui\.cost_step: missing"):
+        load_app_settings()
+
+
+# ----------------------------------------------------------------------------- spec 010 min_confidence bounds
+
+
+def test_min_confidence_bounds_load():
+    b = load_app_settings().backtest_ui
+    assert (b.max_min_confidence, b.min_confidence_step) == (0.95, 0.05)
+
+
+@pytest.mark.parametrize("key,value", [("max_min_confidence", 0), ("max_min_confidence", 1.0),
+                                       ("max_min_confidence", True), ("min_confidence_step", -0.1),
+                                       ("min_confidence_step", 0.99)])
+def test_min_confidence_bounds_invalid(tmp_config_dir, key, value):
+    tmp_config_dir.set("app.yaml", f"backtest_ui.{key}", value)
+    with pytest.raises(ConfigError, match=rf"app\.yaml: backtest_ui\.{key}"):
+        load_app_settings()
+
+
+def test_min_confidence_default_above_max(tmp_config_dir):
+    tmp_config_dir.set("backtest.yaml", "min_confidence", 0.9)
+    tmp_config_dir.set("app.yaml", "backtest_ui.max_min_confidence", 0.5)
+    with pytest.raises(ConfigError, match=r"app\.yaml: backtest_ui\.max_min_confidence"):
+        load_app_settings()
+
+
+def test_min_confidence_bound_missing(tmp_config_dir):
+    content = tmp_config_dir.read("app.yaml")
+    del content["backtest_ui"]["min_confidence_step"]
+    tmp_config_dir.write("app.yaml", content)
+    with pytest.raises(ConfigError, match=r"app\.yaml: backtest_ui\.min_confidence_step: missing"):
         load_app_settings()

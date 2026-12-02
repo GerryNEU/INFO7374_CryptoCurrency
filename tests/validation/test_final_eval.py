@@ -128,3 +128,36 @@ def test_real_data_dir_untouched(final_mode, fetcher):
     final_evaluation(SigmaForecaster("log_return", 1), "BTC-USD", START, END, fetcher=fetcher)
     assert final_mode.final_eval_log.exists()
     assert (real.read_bytes() if real.exists() else None) == before
+
+
+# ----------------------------------------------------------------------------- direction classifiers (spec 010)
+
+from src.validation.final_eval import final_classification  # noqa: E402
+from tests.validation._direction_stubs import MomentumStub  # noqa: E402
+
+
+def test_classification_refused_in_dev_before_any_fetch(tmp_config_dir, fetcher):
+    stub = MomentumStub(1)
+    with pytest.raises(HoldoutModeError, match="final_eval"):
+        final_classification(stub, "BTC-USD", START, END, fetcher=fetcher)
+    assert fetcher.calls == []
+    assert stub.fits == 0
+    assert not tmp_config_dir.final_eval_log.exists()
+
+
+def test_classification_scores_every_holdout_row_and_logs(final_mode, fetcher):
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", HoldoutReuseWarning)
+        res = final_classification(MomentumStub(1), "BTC-USD", START, END, fetcher=fetcher)
+    holdout = pd.date_range(CUTOFF, END, freq="D")
+    assert res.records.index.equals(pd.DatetimeIndex(holdout, name="date"))
+    assert res.description.evaluation == "final_holdout"
+    assert res.description.target == "direction"
+    assert len(res.bands) == 1
+    e = _log(final_mode)[-1]
+    assert (e["model"], e["target"], e["horizon"]) == ("momentum_dir", "direction", 1)
+    assert e["metrics"]["n_scored"] == len(holdout)
+    assert "bal_acc" in e["metrics"]
+    with pytest.warns(HoldoutReuseWarning, match="already"):
+        final_classification(MomentumStub(1), "BTC-USD", START, END, fetcher=fetcher)
+    assert len(_log(final_mode)) == 2

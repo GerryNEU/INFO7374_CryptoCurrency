@@ -68,3 +68,23 @@ def test_different_spans_rejected(setup):
     results["kalman"] = make_wf_result(prices, short, target="log_return", horizon=1, model="kalman")
     with pytest.raises(BacktestError, match="spans differ"):
         backtest_comparison(make_comparison(results), prices, settings=s)
+
+
+# ----------------------------------------------------------------------------- spec 010: classifier rows
+
+def test_mixed_comparison_with_classifier(setup):
+    from src.validation import make_fold_spec, make_folds, walk_forward_classifier
+    from tests.validation._direction_stubs import MomentumStub
+    prices, results, settings = setup
+    df = prices.copy()
+    plan = make_folds(df.index, make_fold_spec(1, train_size=9, test_size=100))
+    cls = walk_forward_classifier(MomentumStub(1), df, asset="BTC-USD", plan=plan)
+    assert cls.records.index.equals(results["garch"].records.index)
+    bc = backtest_comparison(make_comparison({**results, "momentum_dir": cls}), prices, settings=settings)
+    assert list(bc.table.index)[-1] == BUY_AND_HOLD
+    assert "momentum_dir" in bc.table.index
+    spans = {(r.description.start, r.description.end) for r in bc.results.values()}
+    assert len(spans) == 1
+    d = bc.results["momentum_dir"].description
+    assert (d.signal_source, d.cost_per_side, d.fill) == ("class", settings.cost_per_side, settings.fill)
+    assert bc.results["garch"].description.signal_source == "forecast"

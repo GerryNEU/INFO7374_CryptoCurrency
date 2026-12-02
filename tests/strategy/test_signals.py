@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import numpy as np
+import pandas as pd
 import pytest
 
 from src.strategy.errors import BacktestError
@@ -104,3 +105,38 @@ def test_h1_reduces_to_lagged_signal():
 def test_exposure_ramps_up_over_h_days():
     s = np.ones(10)
     np.testing.assert_allclose(sleeve_exposure(s, 5, "open_next")[:7], [0, .2, .4, .6, .8, 1, 1])
+
+
+# ----------------------------------------------------------------------------- spec 010: class signals
+
+from src.strategy.signals import class_directions  # noqa: E402
+from src.strategy.settings import load_backtest_settings as _load  # noqa: E402
+
+
+def _p(rows):
+    idx = pd.date_range("2024-01-01", periods=len(rows), freq="D")
+    return pd.DataFrame(rows, index=idx, columns=["p_down", "p_flat", "p_up"])
+
+
+def test_class_directions_argmax_and_tie():
+    p = _p([[0.1, 0.2, 0.7], [0.6, 0.3, 0.1], [0.2, 0.5, 0.3], [0.4, 0.2, 0.4], [0.3, 0.35, 0.35]])
+    d = class_directions(p, _load())
+    np.testing.assert_array_equal(d.to_numpy(), [1, -1, 0, 0, 0])
+    assert d.index.equals(p.index)
+
+
+def test_class_directions_min_confidence_and_long_only():
+    p = _p([[0.1, 0.2, 0.7], [0.55, 0.3, 0.15], [0.05, 0.05, 0.9]])
+    s = _load().with_overrides(min_confidence=0.6)
+    np.testing.assert_array_equal(class_directions(p, s).to_numpy(), [1, 0, 1])
+    lo = _load().with_overrides(signal_mode="long_only")
+    np.testing.assert_array_equal(class_directions(p, lo).to_numpy(), [1, 0, 1])
+
+
+def test_raising_min_confidence_never_adds_positions():
+    rng = np.random.default_rng(0)
+    x = rng.dirichlet([1, 1, 1], 300)
+    p = _p(x)
+    counts = [int((class_directions(p, _load().with_overrides(min_confidence=c)) != 0).sum())
+              for c in (0.0, 0.4, 0.5, 0.6, 0.8, 0.95)]
+    assert counts == sorted(counts, reverse=True)

@@ -40,3 +40,17 @@ def test_summary_json_round_trip_with_nulls():
     assert "NaN" not in text
     back = summary_from_json(text)
     pd.testing.assert_frame_equal(back, res.summary, check_exact=True)
+
+
+def test_class_run_exports_probabilities_and_description():
+    from src.strategy.engine import run_class_backtest
+    from tests.strategy.conftest import random_proba
+    prices = random_prices(80, seed=7)
+    p = random_proba(prices.index[5:75], seed=7)
+    s = load_backtest_settings().with_overrides(min_days=2, min_confidence=0.4)
+    res = run_class_backtest(p, prices, asset="BTC-USD", horizon=1, settings=s, meta={"band_k": 0.25})
+    header = ledger_csv(res).splitlines()[0].split(",")
+    assert header[-3:] == ["p_down", "p_flat", "p_up"]
+    d = json.loads(summary_json(res))["description"]
+    assert (d["signal_source"], d["min_confidence"], d["dead_band_used"], d["band_k"], d["target"]) == \
+        ("class", 0.4, False, 0.25, "direction")

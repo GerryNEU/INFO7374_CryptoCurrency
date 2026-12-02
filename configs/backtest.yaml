@@ -4,6 +4,7 @@ signal_mode: long_short       # long_short | long_only
 dead_band: 0.0                # |implied log-return move| <= band -> flat
 fill: close_next              # close_next | open_next  (open prices are not spike-corrected)
 missing_forecast: flat        # flat | hold
+min_confidence: 0.0           # class signals only (spec 010): flat when max class probability < this; [0, 1)
 risk_free_rate: 0.0           # annual; daily = rate / annualization factor
 min_days: 60                  # fewer backtest days -> BacktestError
 annualization:                # periods per year by assets.yaml calendar

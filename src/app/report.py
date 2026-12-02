@@ -26,6 +26,9 @@ if TYPE_CHECKING:  # pragma: no cover
 
 ROOT = Path(__file__).resolve().parents[2]
 CSV_COLUMNS = ["date", "kind", "fold", "y_true", "y_pred", "sigma", "lower", "upper", "baseline_pred"]
+CLASSIFIER_CSV_COLUMNS = ["date", "fold", "move", "band", "y_true", "p_down", "p_flat", "p_up", "y_class",
+                          "base_majority", "base_persistence"]
+_COUNT_COLUMNS = ["n_train_down", "n_train_flat", "n_train_up", "n_test_down", "n_test_flat", "n_test_up"]
 
 
 def _iso(value: Any) -> str | None:
@@ -63,12 +66,34 @@ def code_version() -> str:
         return "unknown"
 
 
-def build_report(req: "RunRequest", quality: QualityReport, scored: "ScoredForecast",
-                 forward: "ForwardForecast", *, settings: Any = None) -> dict[str, Any]:
-    """Every RunReport key in data-model.md, in that order (FR-020)."""
+def build_report(req: "RunRequest", quality: QualityReport, scored: Any,
+                 forward: "ForwardForecast | None", *, settings: Any = None) -> dict[str, Any]:
+    """Every RunReport key in data-model.md, in that order (FR-020).
+
+    A direction-classifier run (spec 010) has no ``forward`` block; it adds ``band_k``, the per-fold
+    ``bands`` and a ``classification`` block (scores of the model and both baselines, the pooled
+    confusion matrix, the per-fold class counts and the collapse flag) before ``code_version``.
+    """
     asset = resolve_asset(req.ticker)
     spec = registry.get(req.model)
     desc = scored.description
+    if forward is None:
+        return _classifier_report(req, quality, scored, asset, spec)
+    return {
+        **_common(req, quality, desc, asset, spec),
+        "forward": {
+            "fit_start": _iso(forward.fit_start),
+            "fit_end": _iso(forward.fit_end),
+            "origin_date": _iso(forward.origin_date),
+            "target_date": _iso(forward.target_date),
+            "calendar_note": forward.calendar_note,
+        },
+        "code_version": code_version(),
+        "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+    }
+
+
+def _common(req: "RunRequest", quality: QualityReport, desc: Any, asset: Any, spec: Any) -> dict[str, Any]:
     return {
         "asset": asset.ticker,
         "asset_name": asset.name,
@@ -92,12 +117,22 @@ def build_report(req: "RunRequest", quality: QualityReport, scored: "ScoredForec
         "seed": int(desc.seed),
         "evaluation_mode": "development",
         "price_source": "corrected",
-        "forward": {
-            "fit_start": _iso(forward.fit_start),
-            "fit_end": _iso(forward.fit_end),
-            "origin_date": _iso(forward.origin_date),
-            "target_date": _iso(forward.target_date),
-            "calendar_note": forward.calendar_note,
+    }
+
+
+def _classifier_report(req: "RunRequest", quality: QualityReport, scored: Any, asset: Any,
+                       spec: Any) -> dict[str, Any]:
+    res = scored.result
+    counts = res.fold_metrics[_COUNT_COLUMNS].reset_index()
+    return {
+        **_common(req, quality, scored.description, asset, spec),
+        "band_k": float(res.band_k),
+        "bands": [{"fold": int(f), "band": float(b)} for f, b in res.bands.items()],
+        "classification": {
+            "scores": {row: _plain(values.to_dict()) for row, values in scored.metrics.iterrows()},
+            "confusion": [[int(v) for v in row] for row in res.confusion.to_numpy()],
+            "class_counts": _plain(counts.to_dict(orient="records")),
+            "collapsed": bool(res.aggregate["collapsed"]),
         },
         "code_version": code_version(),
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
@@ -117,6 +152,14 @@ def data_quality(quality: QualityReport) -> dict[str, Any]:
         "jumps": quality.jumps,
         "unavailable": quality.unavailable,
     })
+
+
+def classification_frame(result: "RunResult") -> pd.DataFrame:
+    """A classifier run's records in CSV column order (spec 010, contracts/app_ui.md)."""
+    rec = result.scored.result.records
+    out = rec.reset_index()
+    out["fold"] = out["fold"].astype("Int64")
+    return out[CLASSIFIER_CSV_COLUMNS]
 
 
 def forecast_frame(result: "RunResult") -> pd.DataFrame:
@@ -146,7 +189,8 @@ def forecast_frame(result: "RunResult") -> pd.DataFrame:
 
 def forecasts_csv(result: "RunResult") -> bytes:
     buf = io.StringIO()
-    forecast_frame(result).to_csv(buf, index=False, date_format="%Y-%m-%d")
+    frame = classification_frame(result) if result.forward is None else forecast_frame(result)
+    frame.to_csv(buf, index=False, date_format="%Y-%m-%d")
     return buf.getvalue().encode("utf-8")
 
 

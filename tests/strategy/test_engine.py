@@ -436,3 +436,77 @@ def test_every_asset_runs():
         res = run_backtest(f, prices, asset=asset.ticker, target="log_return", horizon=5, settings=s)
         assert res.description.annualization_factor == s.annualization[asset.calendar]
         assert np.isfinite(res.ledger["net_return"]).all()
+
+
+# ----------------------------------------------------------------------------- spec 010: class signals
+
+from src.strategy.engine import run_class_backtest  # noqa: E402
+from src.strategy.signals import class_directions  # noqa: E402
+from tests.strategy.conftest import random_proba  # noqa: E402
+
+SHARED = [c for c in LEDGER_COLUMNS if c not in ("forecast", "implied_move")]
+
+
+@pytest.mark.parametrize("h", [1, 5, 10])
+@pytest.mark.parametrize("fill", ["close_next", "open_next"])
+@pytest.mark.parametrize("mode", ["long_short", "long_only"])
+def test_class_backtest_equals_direction_forecast_backtest(h, fill, mode):
+    """SC-004: the class path is the 007 engine fed the same long/flat/short decisions."""
+    prices = random_prices(200, seed=h)
+    p = random_proba(prices.index[30:190], seed=h)
+    s = settings(fill=fill, signal_mode=mode, min_confidence=0.45)
+    cls = run_class_backtest(p, prices, asset="BTC-USD", horizon=h, settings=s)
+    ref = run_backtest(class_directions(p, s).astype("float64"), prices, asset="BTC-USD",
+                       target="log_return", horizon=h, settings=s.with_overrides(dead_band=0.0))
+    pd.testing.assert_frame_equal(cls.ledger[SHARED], ref.ledger[SHARED])
+    pd.testing.assert_frame_equal(cls.summary, ref.summary)
+
+
+def test_class_backtest_ignores_dead_band():
+    prices = random_prices(150, seed=3)
+    p = random_proba(prices.index[10:140], seed=3)
+    a = run_class_backtest(p, prices, asset="BTC-USD", horizon=1, settings=settings(dead_band=0.0))
+    b = run_class_backtest(p, prices, asset="BTC-USD", horizon=1, settings=settings(dead_band=0.04))
+    pd.testing.assert_frame_equal(a.ledger, b.ledger)
+
+
+def test_class_backtest_description_and_ledger():
+    prices = random_prices(150, seed=4)
+    p = random_proba(prices.index[10:140], seed=4)
+    res = run_class_backtest(p, prices, asset="BTC-USD", horizon=5,
+                             settings=settings(min_confidence=0.5),
+                             meta={"model": "lstm_dir", "band_k": 0.25, "validation_scheme": "expanding",
+                                   "evaluation": "walk_forward"})
+    d = res.description
+    assert (d.signal_source, d.dead_band_used, d.target, d.min_confidence, d.band_k) == \
+        ("class", False, "direction", 0.5, 0.25)
+    text = str(d)
+    assert "band=not used (class signal)" in text and "min_conf=0.5" in text and "flat band k=0.25" in text
+    assert list(res.ledger.columns) == [*LEDGER_COLUMNS, "p_down", "p_flat", "p_up"]
+    assert res.ledger["implied_move"].isna().all()
+    sig = res.ledger["forecast"].dropna()
+    assert set(sig.unique()) <= {-1.0, 0.0, 1.0}
+    on = res.ledger["p_up"].notna()
+    assert on.sum() == len(p) - 1 or on.sum() > 0
+
+
+@pytest.mark.parametrize("bad", ["missing", "range", "sum"])
+def test_class_backtest_rejects_bad_probabilities(bad):
+    prices = random_prices(120, seed=5)
+    p = random_proba(prices.index[10:110], seed=5)
+    if bad == "missing":
+        p = p.drop(columns="p_flat")
+    elif bad == "range":
+        p.iloc[3] = [1.2, -0.1, -0.1]
+    else:
+        p.iloc[3] = [0.5, 0.5, 0.5]
+    with pytest.raises(BacktestError, match="probabilit"):
+        run_class_backtest(p, prices, asset="BTC-USD", horizon=1, settings=settings())
+
+
+def test_forecast_backtest_reports_forecast_source():
+    prices = random_prices(120, seed=6)
+    f = pd.Series(0.01, index=prices.index[5:110])
+    d = run_backtest(f, prices, asset="BTC-USD", target="log_return", horizon=1, settings=settings()).description
+    assert (d.signal_source, d.dead_band_used, d.band_k) == ("forecast", True, None)
+    assert "not used" not in str(d)

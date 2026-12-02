@@ -59,9 +59,15 @@ def compare_models(models: Sequence[BaseForecaster] | Mapping[str, BaseForecaste
                             baseline_label=BASELINE_LABEL)
 
 
-def comparison_table(results: Mapping[str, WalkForwardResult],
+def comparison_table(results: Mapping[str, Any],
                      baseline_label: str = BASELINE_LABEL) -> pd.DataFrame:
-    """One row of aggregate metrics per label plus ratios to the baseline (spec 008 reuses it)."""
+    """One row of aggregate metrics per label plus ratios to the baseline (spec 008 reuses it).
+
+    Values may be ``WalkForwardResult`` or (spec 010) ``ClassificationResult``: the table is the
+    union of the aggregate columns, so a classifier row has NaN error metrics (rmse, mae, mape and
+    their ratios) and forecaster rows have NaN classification scores (bal_acc, log_loss, flat_share).
+    A classifier's ``dir_acc`` follows FR-021a.
+    """
     if baseline_label not in results:
         raise ValueError(f"results must contain the baseline {baseline_label!r}")
     table = pd.DataFrame({label: r.aggregate for label, r in results.items()}).T

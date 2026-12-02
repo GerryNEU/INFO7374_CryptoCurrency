@@ -25,7 +25,7 @@ SIGNAL_MODES: tuple[str, ...] = ("long_short", "long_only")
 FILLS: tuple[str, ...] = ("close_next", "open_next")
 MISSING_POLICIES: tuple[str, ...] = ("flat", "hold")
 _KEYS = ("cost_per_side", "signal_mode", "dead_band", "fill", "missing_forecast", "risk_free_rate",
-         "min_days", "annualization")
+         "min_days", "annualization", "min_confidence")
 
 
 def _fail(key: str, reason: str) -> ConfigError:
@@ -39,6 +39,12 @@ def _is_number(value: Any) -> bool:
 def _nonneg_float(key: str, value: Any) -> float:
     if not _is_number(value) or value < 0:
         raise _fail(key, f"must be a number >= 0, got {value!r}")
+    return float(value)
+
+
+def _unit_interval(key: str, value: Any) -> float:
+    if not _is_number(value) or not 0.0 <= value < 1.0:
+        raise _fail(key, f"must be a number in [0, 1), got {value!r}")
     return float(value)
 
 
@@ -66,6 +72,7 @@ class BacktestSettings:
     risk_free_rate: float
     min_days: int
     annualization: Mapping[str, int]
+    min_confidence: float = 0.0      # spec 010: class signals only; [0, 1)
 
     def with_overrides(self, **overrides: Any) -> "BacktestSettings":
         """A validated copy with some fields replaced (tests, later the 008 UI)."""
@@ -111,6 +118,7 @@ def _validate(raw: Any, cfg: Config) -> BacktestSettings:
         risk_free_rate=float(rf),
         min_days=_int("min_days", raw["min_days"], 2),
         annualization=MappingProxyType(factors),
+        min_confidence=_unit_interval("min_confidence", raw["min_confidence"]),
     )
 
 
