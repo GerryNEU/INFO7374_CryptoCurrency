@@ -1,5 +1,7 @@
 # INFO7374 CryptoCurrency: forecasting and trading with GARCH, Kalman Filter, RNN and LSTM
 
+[![tests](https://github.com/GerryNEU/INFO7374_CryptoCurrency/actions/workflows/tests.yml/badge.svg)](https://github.com/GerryNEU/INFO7374_CryptoCurrency/actions/workflows/tests.yml)
+
 Final project for **INFO7374 Trading System Engineering** (Prof. Yizhen Zhao).
 
 The project forecasts daily **prices** or **log returns** for cryptocurrencies with
@@ -69,6 +71,9 @@ pytest -m slow          # full-training model tests and notebook execution
 pytest -m network       # live Yahoo Finance smoke tests
 pytest --cov=src        # with coverage
 ```
+
+GitHub Actions runs the fast suite on Python 3.11 and 3.12 for every pull request and every push
+to `main` (`.github/workflows/tests.yml`, CPU-only PyTorch).
 
 ## Reproduce the report
 

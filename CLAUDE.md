@@ -98,6 +98,7 @@ Each feature maps to one `/speckit-specify` → `/speckit-plan` → `/speckit-ta
 ## Directory Structure
 
 ```
+.github/workflows/        # CI: tests.yml runs the fast pytest suite on Python 3.11/3.12 for every PR and push to main
 configs/                  # YAML configs: assets.yaml (assets + factors), data.yaml (cache, cleaning, panel, holdout), experiment.yaml (seed, horizon), validation.yaml (walk-forward folds, purge gap, final-eval log), app.yaml (UI, backtest_ui bounds), backtest.yaml (costs, signal, fill, annualization, min_confidence), models/ (garch, kalman, rnn, lstm, rnn_dir, lstm_dir)
 data/
   raw/                    # Cached yfinance downloads (gitignored)
