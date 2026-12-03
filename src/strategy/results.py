@@ -56,6 +56,12 @@ class BacktestDescription:
     min_confidence: float = 0.0
     dead_band_used: bool = True
     band_k: float | None = None              # the classifier's flat-band multiplier (class runs)
+    # spec 012: position sizing (defaults describe the sign-only 007 behaviour)
+    sizing: str = "sign"                     # "sign" | "vol_target"
+    target_vol: float | None = None
+    max_leverage: float | None = None
+    vol_source: str | None = None            # "forecast" | "ewma"
+    n_missing_vol_days: int = 0              # decisions sent flat for lack of a volatility forecast
 
     def to_dict(self) -> dict[str, Any]:
         return {f.name: _jsonable(getattr(self, f.name)) for f in fields(self)}
@@ -75,6 +81,8 @@ class BacktestDescription:
             f"cost={self.cost_per_side:g}/side",
             f"annualization={self.annualization_factor} ({self.calendar})",
         ]
+        if self.sizing == "vol_target":
+            parts.append(f"vol target {self.target_vol:g} cap {self.max_leverage:g} ({self.vol_source} sigma)")
         return " | ".join(parts)
 
 

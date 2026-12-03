@@ -204,6 +204,34 @@ the more turbulent early years, which variance MAE would punish.
 
 ![BTC forecast volatility](../reports/figures/dev_volatility_btc_h1.png)
 
+### Position sizing by forecast volatility
+
+The strategies above trade only the sign of the forecast: every sleeve is long, flat or short one
+unit. Spec 012 adds volatility targeting. The direction is unchanged, but each decision is scaled
+by `min(target_vol / σ̂_t, max_leverage)`, with `σ̂_t` the annualized daily volatility forecast
+made on the decision day, a 20% target and a cap of 1 (`configs/backtest.yaml`). Each sleeve is
+therefore never larger than its sign-only unit, and the total exposure stays within ±1. For
+h > 1 the total can still differ from the sign-only total, because sleeves of opposite sign and
+different size no longer cancel exactly. `σ̂_t` is either the EWMA of the closes (any model)
+or the model's own `σ` (log-return target only). Timing, sleeves and costs are unchanged; costs
+follow the change in position size. The saved walk-forward forecasts are backtested again without
+refitting, so the sign-only rows equal the trading table above. Buy-and-hold appears unsized and
+as a vol-targeted long position. Development data only (spec 012).
+
+<!-- table:dev_sizing_btc_h1 -->
+
+**Volatility targeting halves the risk but does not add return per unit of risk.** At a 20%
+target the average absolute exposure falls to between 0.27 and 0.39. Annual volatility falls from about 61% to
+16–23%, and the maximum drawdown roughly halves, for GARCH from 80% to 39–45% and for buy-and-hold
+from 77% to 39%. The Sharpe ratio hardly moves. GARCH is at 0.58 unsized, 0.54 with the EWMA and
+0.57 with its own `σ`; buy-and-hold is at 0.96 both ways. The cap of 1 rules out leverage, so total
+returns fall with the exposure and are not comparable across sizings; compare Sharpe ratios and
+drawdowns. Sizing does not rescue the models whose direction has no edge: RNN, LSTM and the naive
+baseline lose less because they hold less, but their Sharpe ratios stay negative or near zero.
+Resizing every day raises turnover (the summed position changes) for slow signals, for GARCH from
+4 to 35–39, but its total cost stays below 0.04. For the fast-flipping models costs fall, because the positions they flip
+are smaller.
+
 ### Residual diagnostics (in-sample)
 
 If GARCH captures the volatility clustering, its standardized residuals — and their squares —
@@ -265,8 +293,9 @@ standardized residuals show no remaining clustering in section 5) — not for di
 
 - One asset and one six-month holdout: the holdout estimate is unbiased but noisy, and it covers a
   single market regime.
-- Signals use only the sign of the forecast with a fixed cost rate; no position sizing by forecast
-  confidence or volatility, no slippage model beyond the per-side cost.
+- Signals use only the sign of the forecast with a fixed cost rate; no slippage model beyond the
+  per-side cost. Volatility-targeted sizing was added afterwards (section 5, spec 012) and is
+  evaluated on development data only; sizing by forecast confidence is not implemented.
 - Residual diagnostics are in-sample by design.
 - For horizons above 1 the first holdout forecasts are decided on the last development days, so
   those backtests start a few days before the cutoff (see `n_days` in the holdout backtest table).
@@ -289,7 +318,8 @@ standardized residuals show no remaining clustering in section 5) — not for di
    `notebooks/03_holdout_evaluation.ipynb` (it re-renders this report), then set
    `holdout.mode: dev` again.
 5. Volatility forecasts (section 5, development data, `holdout.mode: dev`):
-   `python -m src.analysis.volatility` (settings in `configs/volatility.yaml`), then
+   `python -m src.analysis.volatility` (settings in `configs/volatility.yaml`) and position sizing:
+   `python -m src.analysis.sizing` (uses the saved grid in `reports/dev`), then
    `python -m src.analysis.report` to re-render this report.
 6. Seed, horizons, fold settings, costs and model hyperparameters live in `configs/`
    (`experiment.yaml`, `validation.yaml`, `backtest.yaml`, `models/*.yaml`, `analysis.yaml`);

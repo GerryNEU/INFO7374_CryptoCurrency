@@ -18,7 +18,7 @@ from src.analysis.errors import ManifestError
 from src.analysis.guard import require_dev_mode
 from src.analysis.settings import BASELINE_KEY, AnalysisSettings, load_analysis_settings
 from src.config import PROJECT_ROOT, load_config
-from src.strategy.settings import load_backtest_settings
+from src.strategy.settings import SIZING_KEYS, load_backtest_settings
 
 __all__ = ["FrozenManifest", "current_settings", "fingerprint", "freeze", "active_manifest",
            "list_manifests", "diff_manifest", "count_completed_runs", "ACTIVE_FILE", "RUNS_FILE"]
@@ -57,6 +57,16 @@ def current_settings(settings: AnalysisSettings) -> dict[str, Any]:
     validation = {f.name: getattr(cfg.validation, f.name) for f in fields(cfg.validation)
                   if f.name != "final_eval_log"}
     backtest = {f.name: getattr(bt, f.name) for f in fields(bt)}
+    if bt.sizing == "sign":
+        # spec 012: with sign sizing the other sizing keys have no effect, so they are left out and
+        # the fingerprint of an unsized configuration is the one frozen before sizing existed.
+        for key in SIZING_KEYS:
+            backtest.pop(key, None)
+    elif bt.vol_source == "ewma":
+        # the EWMA sizing reads its decay and seed length from configs/volatility.yaml
+        from src.models.volatility import load_volatility_config
+        b = load_volatility_config().baselines
+        backtest["vol_ewma"] = {"ewma_lambda": b.ewma_lambda, "ewma_init_obs": b.ewma_init_obs}
     models = []
     for target, horizon in settings.groups():
         for key in [*settings.models_for(target, horizon), BASELINE_KEY]:

@@ -6,6 +6,7 @@ factors) comes from here; none is a literal in ``src/strategy`` (constitution V)
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass, fields
 from pathlib import Path
 from types import MappingProxyType
@@ -18,14 +19,17 @@ from src.data.assets import resolve_asset
 from src.data.errors import ConfigError
 
 __all__ = ["BacktestSettings", "load_backtest_settings", "annualization_factor",
-           "SIGNAL_MODES", "FILLS", "MISSING_POLICIES"]
+           "SIGNAL_MODES", "FILLS", "MISSING_POLICIES", "SIZING_MODES", "VOL_SOURCES", "SIZING_KEYS"]
 
 CONFIG_FILE = "backtest.yaml"
 SIGNAL_MODES: tuple[str, ...] = ("long_short", "long_only")
 FILLS: tuple[str, ...] = ("close_next", "open_next")
 MISSING_POLICIES: tuple[str, ...] = ("flat", "hold")
+SIZING_MODES: tuple[str, ...] = ("sign", "vol_target")      # spec 012
+VOL_SOURCES: tuple[str, ...] = ("forecast", "ewma")         # spec 012
+SIZING_KEYS: tuple[str, ...] = ("sizing", "target_vol", "max_leverage", "vol_source")
 _KEYS = ("cost_per_side", "signal_mode", "dead_band", "fill", "missing_forecast", "risk_free_rate",
-         "min_days", "annualization", "min_confidence")
+         "min_days", "annualization", "min_confidence", *SIZING_KEYS)
 
 
 def _fail(key: str, reason: str) -> ConfigError:
@@ -39,6 +43,12 @@ def _is_number(value: Any) -> bool:
 def _nonneg_float(key: str, value: Any) -> float:
     if not _is_number(value) or value < 0:
         raise _fail(key, f"must be a number >= 0, got {value!r}")
+    return float(value)
+
+
+def _positive_float(key: str, value: Any) -> float:
+    if not _is_number(value) or not math.isfinite(value) or value <= 0:
+        raise _fail(key, f"must be a finite number > 0, got {value!r}")
     return float(value)
 
 
@@ -73,6 +83,12 @@ class BacktestSettings:
     min_days: int
     annualization: Mapping[str, int]
     min_confidence: float = 0.0      # spec 010: class signals only; [0, 1)
+    # spec 012: position sizing. "sign" = ±1/0 per sleeve (the 007 behaviour); "vol_target" scales
+    # each decision by min(target_vol / annualized sigma_hat, max_leverage).
+    sizing: str = "sign"
+    target_vol: float = 0.20
+    max_leverage: float = 1.0
+    vol_source: str = "forecast"
 
     def with_overrides(self, **overrides: Any) -> "BacktestSettings":
         """A validated copy with some fields replaced (tests, later the 008 UI)."""
@@ -119,6 +135,10 @@ def _validate(raw: Any, cfg: Config) -> BacktestSettings:
         min_days=_int("min_days", raw["min_days"], 2),
         annualization=MappingProxyType(factors),
         min_confidence=_unit_interval("min_confidence", raw["min_confidence"]),
+        sizing=_choice("sizing", raw["sizing"], SIZING_MODES),
+        target_vol=_positive_float("target_vol", raw["target_vol"]),
+        max_leverage=_positive_float("max_leverage", raw["max_leverage"]),
+        vol_source=_choice("vol_source", raw["vol_source"], VOL_SOURCES),
     )
 
 
