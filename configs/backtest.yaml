@@ -5,6 +5,12 @@ dead_band: 0.0                # |implied log-return move| <= band -> flat
 fill: close_next              # close_next | open_next  (open prices are not spike-corrected)
 missing_forecast: flat        # flat | hold
 min_confidence: 0.0           # class signals only (spec 010): flat when max class probability < this; [0, 1)
+sizing: sign                  # sign | vol_target (spec 012). vol_target: each decision is scaled by
+                              #   min(target_vol / (sigma_hat * sqrt(annualization)), max_leverage)
+target_vol: 0.20              # vol_target: annualized target volatility per sleeve
+max_leverage: 1.0             # vol_target: cap on |position| (1.0 = never above the sign strategy)
+vol_source: forecast          # vol_target: forecast (the run's own sigma; log_return target only)
+                              #   | ewma (RiskMetrics EWMA of the closes, configs/volatility.yaml baselines)
 risk_free_rate: 0.0           # annual; daily = rate / annualization factor
 min_days: 60                  # fewer backtest days -> BacktestError
 annualization:                # periods per year by assets.yaml calendar

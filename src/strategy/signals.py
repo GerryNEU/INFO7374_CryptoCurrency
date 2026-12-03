@@ -14,7 +14,7 @@ from src.strategy.errors import BacktestError
 from src.strategy.settings import BacktestSettings
 
 __all__ = ["decision_rows", "implied_move", "directions", "sleeve_exposure", "class_directions",
-           "CLASS_COLUMNS"]
+           "CLASS_COLUMNS", "forecast_vol", "ewma_vol", "vol_scale"]
 
 CLASS_COLUMNS = ("p_down", "p_flat", "p_up")
 _TIE_TOL = 1e-12
@@ -74,6 +74,57 @@ def directions(move: np.ndarray, settings: BacktestSettings, *, horizon: int, fi
         sleeve = np.arange(len(tail)) % horizon
         s[first:] = tail.groupby(sleeve).ffill().to_numpy()
     return np.nan_to_num(s, nan=0.0)
+
+
+def forecast_vol(sigma: pd.Series, prices: pd.DataFrame, horizon: int) -> np.ndarray:
+    """Daily volatility forecast per decision row from a forecast's ``sigma`` (spec 012).
+
+    ``sigma`` is indexed by target date like ``y_pred``; the value for target row ``d`` was made at
+    ``k = d − h``, so it is placed at row ``k``. Rows without a usable value are NaN.
+    """
+    k = decision_rows(sigma, prices, horizon)
+    v = sigma.to_numpy(dtype="float64")
+    v = np.where(np.isfinite(v) & (v >= 0), v, np.nan)
+    out = np.full(len(prices), np.nan)
+    out[k] = v
+    return out
+
+
+def ewma_vol(close: np.ndarray, *, lam: float, init_obs: int, first: int) -> np.ndarray:
+    """Daily EWMA volatility per row from closes; row ``k`` uses log returns up to row ``k`` (spec 012).
+
+    The seed is the mean squared return of the first ``init_obs`` returns at or before row
+    ``seed_row = max(first, first row with a return)``, so no return after a decision enters any
+    earlier decision. Rows before ``seed_row`` are NaN (no volatility yet: those decisions go flat);
+    with no return at all every row is NaN.
+    """
+    from src.models.volatility import ewma_variance   # the #17 baseline recursion
+
+    c = np.asarray(close, dtype="float64")
+    with np.errstate(divide="ignore", invalid="ignore"):
+        r = np.diff(np.log(np.where(c > 0, c, np.nan)), prepend=np.nan)
+    r[~np.isfinite(r)] = np.nan
+    valid = np.flatnonzero(np.isfinite(r))
+    if valid.size == 0:
+        return np.full(r.size, np.nan)
+    seed_row = max(int(first), int(valid[0]))
+    seed = r[:seed_row + 1]
+    seed = seed[np.isfinite(seed)][:init_obs]
+    out = np.sqrt(ewma_variance(r, lam, float(np.mean(seed ** 2))))
+    out[:seed_row] = np.nan
+    return out
+
+
+def vol_scale(vol: np.ndarray, *, target_vol: float, max_leverage: float, factor: int) -> np.ndarray:
+    """Size per decision row: ``min(target_vol / (vol · sqrt(factor)), max_leverage)``; NaN stays NaN.
+
+    A zero volatility forecast gets the cap.
+    """
+    annual = np.asarray(vol, dtype="float64") * np.sqrt(factor)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        size = np.where(annual > 0, target_vol / annual, np.inf)
+    size = np.minimum(size, max_leverage)
+    return np.where(np.isnan(annual), np.nan, size)
 
 
 def sleeve_exposure(s: np.ndarray, horizon: int, fill: str) -> np.ndarray:

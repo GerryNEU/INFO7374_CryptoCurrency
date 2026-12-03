@@ -30,6 +30,8 @@ ALLOWED_TABLES = {
     "holdout_forecast_metrics", "holdout_vs_walk_forward", "holdout_backtest",
     # spec 011: volatility-forecast evaluation (src/analysis/volatility.py)
     "dev_volatility_btc", "dev_volatility_summary",
+    # spec 012: position sizing (src/analysis/sizing.py)
+    "dev_sizing_btc_h1",
 }
 ALLOWED_FIGURES = re.compile(
     r"^(eda_(price|returns|hist_qq|acf_returns|acf_sq_returns|rolling_vol)"

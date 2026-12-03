@@ -376,6 +376,65 @@ the more turbulent early years, which variance MAE would punish.
 
 ![BTC forecast volatility](../reports/figures/dev_volatility_btc_h1.png)
 
+### Position sizing by forecast volatility
+
+The strategies above trade only the sign of the forecast: every sleeve is long, flat or short one
+unit. Spec 012 adds volatility targeting. The direction is unchanged, but each decision is scaled
+by `min(target_vol / σ̂_t, max_leverage)`, with `σ̂_t` the annualized daily volatility forecast
+made on the decision day, a 20% target and a cap of 1 (`configs/backtest.yaml`). Each sleeve is
+therefore never larger than its sign-only unit, and the total exposure stays within ±1. For
+h > 1 the total can still differ from the sign-only total, because sleeves of opposite sign and
+different size no longer cancel exactly. `σ̂_t` is either the EWMA of the closes (any model)
+or the model's own `σ` (log-return target only). Timing, sleeves and costs are unchanged; costs
+follow the change in position size. The saved walk-forward forecasts are backtested again without
+refitting, so the sign-only rows equal the trading table above. Buy-and-hold appears unsized and
+as a vol-targeted long position. Development data only (spec 012).
+
+BTC-USD · 2018-01-01..2026-05-31 · expanding scheme · walk-forward · 0.1% per side, gross and net; vol target 0.2, cap 1
+
+|    | model        | sizing     | vol_source   | basis   |   total_return |   annual_return |   annual_vol |   sharpe |   max_drawdown |   mean_abs_exposure |   turnover |   total_cost |   n_missing_vol_days |
+|---:|:-------------|:-----------|:-------------|:--------|---------------:|----------------:|-------------:|---------:|---------------:|--------------------:|-----------:|-------------:|---------------------:|
+|  0 | garch        | sign       |              | net     |        2.418   |        0.1808   |       0.6152 |  0.5761  |         0.7957 |              0.9996 |       4    |     0.004077 |                    0 |
+|  1 | garch        | sign       |              | gross   |        2.432   |        0.1814   |       0.6152 |  0.577   |         0.7957 |              0.9996 |       4    |     0.004077 |                    0 |
+|  2 | buy_and_hold | sign       |              | net     |       18.48    |        0.494    |       0.6147 |  0.9644  |         0.7663 |              0.9996 |       2    |     0.002004 |                    0 |
+|  3 | buy_and_hold | sign       |              | gross   |       18.52    |        0.4944   |       0.6147 |  0.9649  |         0.7663 |              0.9996 |       2    |     0.002004 |                    0 |
+|  4 | buy_and_hold | vol_target | ewma         | net     |        3.081   |        0.2094   |       0.2243 |  0.9599  |         0.3902 |              0.3938 |      38.77 |     0.0388   |                    0 |
+|  5 | buy_and_hold | vol_target | ewma         | gross   |        3.242   |        0.2157   |       0.2243 |  0.9833  |         0.3875 |              0.3938 |      38.77 |     0.0388   |                    0 |
+|  6 | garch        | vol_target | ewma         | net     |        1.047   |        0.1017   |       0.2245 |  0.5437  |         0.448  |              0.3938 |      38.99 |     0.03898  |                    0 |
+|  7 | garch        | vol_target | ewma         | gross   |        1.128   |        0.1075   |       0.2245 |  0.5672  |         0.4468 |              0.3938 |      38.99 |     0.03898  |                    0 |
+|  8 | garch        | vol_target | forecast     | net     |        0.9061  |        0.09112  |       0.1834 |  0.5671  |         0.3924 |              0.3211 |      34.78 |     0.03478  |                    0 |
+|  9 | garch        | vol_target | forecast     | gross   |        0.9736  |        0.09626  |       0.1834 |  0.5927  |         0.391  |              0.3211 |      34.78 |     0.03478  |                    0 |
+| 10 | kalman       | sign       |              | net     |       -0.3377  |       -0.05417  |       0.6156 |  0.2159  |         0.9105 |              0.9996 |      56    |     0.05563  |                    0 |
+| 11 | kalman       | sign       |              | gross   |       -0.2995  |       -0.04698  |       0.6155 |  0.2282  |         0.9093 |              0.9996 |      56    |     0.05563  |                    0 |
+| 12 | kalman       | vol_target | ewma         | net     |       -0.01699 |       -0.002314 |       0.2246 |  0.102   |         0.5546 |              0.3938 |      60.41 |     0.06035  |                    0 |
+| 13 | kalman       | vol_target | ewma         | gross   |        0.04424 |        0.005869 |       0.2246 |  0.1384  |         0.5499 |              0.3938 |      60.41 |     0.06035  |                    0 |
+| 14 | kalman       | vol_target | forecast     | net     |        0.2045  |        0.02547  |       0.1654 |  0.2345  |         0.4177 |              0.2728 |      15.31 |     0.01529  |                    0 |
+| 15 | kalman       | vol_target | forecast     | gross   |        0.2231  |        0.0276   |       0.1654 |  0.2471  |         0.4155 |              0.2728 |      15.31 |     0.01529  |                    0 |
+| 16 | rnn          | sign       |              | net     |       -0.9883  |       -0.4518   |       0.6158 | -0.6606  |         0.9908 |              0.9996 |    2108    |     2.105    |                    0 |
+| 17 | rnn          | sign       |              | gross   |       -0.9033  |       -0.2708   |       0.6155 | -0.1985  |         0.9278 |              0.9996 |    2108    |     2.105    |                    0 |
+| 18 | rnn          | vol_target | ewma         | net     |       -0.671   |       -0.1395   |       0.2246 | -0.5558  |         0.6955 |              0.3938 |     791.4  |     0.7914   |                    0 |
+| 19 | rnn          | vol_target | ewma         | gross   |       -0.2739  |       -0.04234  |       0.2246 | -0.07961 |         0.4629 |              0.3938 |     791.4  |     0.7914   |                    0 |
+| 20 | rnn          | vol_target | forecast     | net     |       -0.681   |       -0.1431   |       0.2105 | -0.6274  |         0.7134 |              0.3465 |     731.6  |     0.7313   |                    0 |
+| 21 | rnn          | vol_target | forecast     | gross   |       -0.3367  |       -0.05399  |       0.2103 | -0.1579  |         0.508  |              0.3465 |     731.6  |     0.7313   |                    0 |
+| 22 | lstm         | sign       |              | net     |       -0.9523  |       -0.3373   |       0.616  | -0.3609  |         0.9706 |              0.9996 |     552    |     0.5493   |                    0 |
+| 23 | lstm         | sign       |              | gross   |       -0.9172  |       -0.2859   |       0.6155 | -0.2405  |         0.9595 |              0.9996 |     552    |     0.5493   |                    0 |
+| 24 | lstm         | vol_target | ewma         | net     |       -0.4695  |       -0.08213  |       0.2248 | -0.2688  |         0.6241 |              0.3938 |     214.4  |     0.214    |                    0 |
+| 25 | lstm         | vol_target | ewma         | gross   |       -0.3427  |       -0.05514  |       0.2246 | -0.1402  |         0.5844 |              0.3938 |     214.4  |     0.214    |                    0 |
+| 26 | lstm         | vol_target | forecast     | net     |       -0.3936  |       -0.06538  |       0.211  | -0.2156  |         0.5348 |              0.3476 |     183.7  |     0.1834   |                    0 |
+| 27 | lstm         | vol_target | forecast     | gross   |       -0.2712  |       -0.04187  |       0.2108 | -0.09811 |         0.491  |              0.3476 |     183.7  |     0.1834   |                    0 |
+
+**Volatility targeting halves the risk but does not add return per unit of risk.** At a 20%
+target the average absolute exposure falls to between 0.27 and 0.39. Annual volatility falls from about 61% to
+16–23%, and the maximum drawdown roughly halves, for GARCH from 80% to 39–45% and for buy-and-hold
+from 77% to 39%. The Sharpe ratio hardly moves. GARCH is at 0.58 unsized, 0.54 with the EWMA and
+0.57 with its own `σ`; buy-and-hold is at 0.96 both ways. The cap of 1 rules out leverage, so total
+returns fall with the exposure and are not comparable across sizings; compare Sharpe ratios and
+drawdowns. Sizing does not rescue the models whose direction has no edge: RNN, LSTM and the naive
+baseline lose less because they hold less, but their Sharpe ratios stay negative or near zero.
+Resizing every day raises turnover (the summed position changes) for slow signals, for GARCH from
+4 to 35–39, but its total cost stays below 0.04. For the fast-flipping models costs fall, because the positions they flip
+are smaller.
+
 ### Residual diagnostics (in-sample)
 
 If GARCH captures the volatility clustering, its standardized residuals — and their squares —
@@ -534,8 +593,9 @@ standardized residuals show no remaining clustering in section 5) — not for di
 
 - One asset and one six-month holdout: the holdout estimate is unbiased but noisy, and it covers a
   single market regime.
-- Signals use only the sign of the forecast with a fixed cost rate; no position sizing by forecast
-  confidence or volatility, no slippage model beyond the per-side cost.
+- Signals use only the sign of the forecast with a fixed cost rate; no slippage model beyond the
+  per-side cost. Volatility-targeted sizing was added afterwards (section 5, spec 012) and is
+  evaluated on development data only; sizing by forecast confidence is not implemented.
 - Residual diagnostics are in-sample by design.
 - For horizons above 1 the first holdout forecasts are decided on the last development days, so
   those backtests start a few days before the cutoff (see `n_days` in the holdout backtest table).
@@ -558,7 +618,8 @@ standardized residuals show no remaining clustering in section 5) — not for di
    `notebooks/03_holdout_evaluation.ipynb` (it re-renders this report), then set
    `holdout.mode: dev` again.
 5. Volatility forecasts (section 5, development data, `holdout.mode: dev`):
-   `python -m src.analysis.volatility` (settings in `configs/volatility.yaml`), then
+   `python -m src.analysis.volatility` (settings in `configs/volatility.yaml`) and position sizing:
+   `python -m src.analysis.sizing` (uses the saved grid in `reports/dev`), then
    `python -m src.analysis.report` to re-render this report.
 6. Seed, horizons, fold settings, costs and model hyperparameters live in `configs/`
    (`experiment.yaml`, `validation.yaml`, `backtest.yaml`, `models/*.yaml`, `analysis.yaml`);

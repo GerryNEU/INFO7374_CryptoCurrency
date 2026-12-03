@@ -30,8 +30,8 @@ from src.strategy.errors import BacktestError
 from src.strategy.performance import measures, summary_frame
 from src.strategy.results import BacktestDescription, BacktestResult
 from src.strategy.settings import BacktestSettings, annualization_factor, load_backtest_settings
-from src.strategy.signals import (CLASS_COLUMNS, class_directions, decision_rows, directions, implied_move,
-                                  sleeve_exposure)
+from src.strategy.signals import (CLASS_COLUMNS, class_directions, decision_rows, directions, ewma_vol,
+                                  forecast_vol, implied_move, sleeve_exposure, vol_scale)
 
 __all__ = ["run_backtest", "run_class_backtest", "backtest", "LEDGER_COLUMNS"]
 
@@ -93,6 +93,33 @@ def _simulate(exposure: np.ndarray, *, fill: str, close: np.ndarray, prev_close:
             "net": net, "fallback": fallback}
 
 
+def _sizes(s: np.ndarray, sigma: pd.Series | None, prices: pd.DataFrame, close_all: np.ndarray, *,
+           target: str, horizon: int, k_first: int, k_last: int, factor: int,
+           settings: BacktestSettings) -> tuple[np.ndarray, int]:
+    """Vol-target size per row (spec 012): 0 outside the decision rows and where no volatility is known.
+
+    Returns the sizes and the number of decision rows with a non-zero direction but no volatility
+    forecast (those decisions go flat).
+    """
+    if settings.vol_source == "forecast":
+        if sigma is None:
+            raise BacktestError("sizing 'vol_target' with vol_source 'forecast' needs the forecast's "
+                                "sigma column; this model has none (use vol_source: ewma)")
+        if target != "log_return":
+            raise BacktestError("vol_source 'forecast' needs the log_return target (a price-target sigma "
+                                "is in price units); use vol_source: ewma")
+        vol = forecast_vol(sigma, prices, horizon)
+    else:
+        from src.models.volatility import load_volatility_config   # #17 baseline settings
+        b = load_volatility_config().baselines
+        vol = ewma_vol(close_all, lam=b.ewma_lambda, init_obs=b.ewma_init_obs, first=k_first)
+    size = vol_scale(vol, target_vol=settings.target_vol, max_leverage=settings.max_leverage, factor=factor)
+    size[:k_first] = 0.0
+    decided = slice(k_first, k_last + 1)
+    n_missing = int((np.isnan(size[decided]) & (s[decided] != 0)).sum())
+    return np.nan_to_num(size, nan=0.0), n_missing
+
+
 def _check_prices(prices: pd.DataFrame, fill: str) -> None:
     if not isinstance(prices, pd.DataFrame) or "close" not in prices.columns:
         raise BacktestError("prices must be a frame with a 'close' column (a cleaned load_series frame)")
@@ -104,11 +131,15 @@ def _check_prices(prices: pd.DataFrame, fill: str) -> None:
 
 
 def run_backtest(forecast: pd.Series, prices: pd.DataFrame, *, asset: str, target: str, horizon: int,
-                 settings: BacktestSettings | None = None, meta: Mapping[str, Any] | None = None
-                 ) -> BacktestResult:
-    """Backtest one forecast series (``y_pred`` by target date) against ``prices`` (contracts)."""
+                 settings: BacktestSettings | None = None, meta: Mapping[str, Any] | None = None,
+                 sigma: pd.Series | None = None) -> BacktestResult:
+    """Backtest one forecast series (``y_pred`` by target date) against ``prices`` (contracts).
+
+    ``sigma`` (the forecast's volatility by target date) is used only when ``settings.sizing`` is
+    ``vol_target`` with ``vol_source: forecast`` (spec 012).
+    """
     return _run(forecast, prices, asset=asset, target=target, horizon=horizon,
-                settings=settings or load_backtest_settings(), meta=meta)
+                settings=settings or load_backtest_settings(), meta=meta, sigma=sigma)
 
 
 def run_class_backtest(proba: pd.DataFrame, prices: pd.DataFrame, *, asset: str, horizon: int,
@@ -132,7 +163,8 @@ def run_class_backtest(proba: pd.DataFrame, prices: pd.DataFrame, *, asset: str,
 
 def _run(forecast: pd.Series, prices: pd.DataFrame, *, asset: str, target: str, horizon: int,
          settings: BacktestSettings, meta: Mapping[str, Any] | None,
-         class_run: tuple[BacktestSettings, pd.DataFrame] | None = None) -> BacktestResult:
+         class_run: tuple[BacktestSettings, pd.DataFrame] | None = None,
+         sigma: pd.Series | None = None) -> BacktestResult:
     """The shared forecast/decision -> ledger path (``class_run`` carries the class-run extras)."""
     meta = dict(meta or {})
     if isinstance(horizon, bool) or not isinstance(horizon, (int, np.integer)) or horizon < 1:
@@ -169,7 +201,13 @@ def _run(forecast: pd.Series, prices: pd.DataFrame, *, asset: str, target: str, 
 
     move = implied_move(forecast, prices, target, horizon)
     s = directions(move, settings, horizon=horizon, first=k_first)
-    exposure = sleeve_exposure(s, horizon, settings.fill)[span]
+    size, n_missing_vol = None, 0
+    if settings.sizing == "vol_target":
+        size, n_missing_vol = _sizes(s, sigma, prices, close_all, target=target, horizon=horizon,
+                                     k_first=k_first, k_last=k_last, factor=factor, settings=settings)
+        exposure = sleeve_exposure(s * size, horizon, settings.fill)[span]
+    else:
+        exposure = sleeve_exposure(s, horizon, settings.fill)[span]
 
     c = settings.cost_per_side
     strat = _simulate(exposure, fill=settings.fill, close=close, prev_close=prev_close, open_=open_,
@@ -213,6 +251,8 @@ def _run(forecast: pd.Series, prices: pd.DataFrame, *, asset: str, target: str, 
         "flag_open_fallback": strat["fallback"],
     }, index=prices.index[span])
     ledger.index.name = "date"
+    if size is not None:
+        ledger["size"] = size[span]
     if class_run is not None:
         ledger["implied_move"] = np.nan
         proba = class_run[1].sort_index()
@@ -248,6 +288,11 @@ def _run(forecast: pd.Series, prices: pd.DataFrame, *, asset: str, target: str, 
         n_open_fallback_days=int(strat["fallback"].sum()),
         notes=notes,
     )
+    if size is not None:
+        description = dataclasses.replace(
+            description, sizing="vol_target", target_vol=settings.target_vol,
+            max_leverage=settings.max_leverage, vol_source=settings.vol_source,
+            n_missing_vol_days=n_missing_vol)
     if class_run is not None:
         user = class_run[0]
         band_k = meta.get("band_k")
@@ -270,5 +315,6 @@ def backtest(result: Any, prices: pd.DataFrame, *, settings: BacktestSettings | 
         meta["band_k"] = result.band_k
         return run_class_backtest(result.records[list(CLASS_COLUMNS)], prices, asset=d.asset,
                                   horizon=d.horizon, settings=settings, meta=meta)
+    sigma = result.records["sigma"] if "sigma" in result.records.columns else None
     return run_backtest(result.records["y_pred"], prices, asset=d.asset, target=d.target,
-                        horizon=d.horizon, settings=settings, meta=meta)
+                        horizon=d.horizon, settings=settings, meta=meta, sigma=sigma)
