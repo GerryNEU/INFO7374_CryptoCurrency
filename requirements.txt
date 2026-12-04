@@ -9,6 +9,7 @@ arch>=7.0
 torch>=2.2
 streamlit>=1.40
 fastapi>=0.115
+opentelemetry-api<1.46       # 1.46.0 changed get_logger(); FastAPI 0.165 telemetry still calls the old signature (CI 2026-12-04)
 uvicorn[standard]>=0.30
 httpx2>=2.17                 # FastAPI TestClient (Starlette 1.x uses httpx2)
 plotly>=5.20
