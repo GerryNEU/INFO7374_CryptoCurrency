@@ -1,0 +1,416 @@
+{
+ "kind": "classifier",
+ "request": {
+  "end": "2026-05-31",
+  "horizon": 1,
+  "model": "rnn_dir",
+  "scheme": "quick_split",
+  "start": "2024-06-01",
+  "target": "direction",
+  "ticker": "BTC-USD"
+ },
+ "run_id": "31fb0bc263c84f67",
+ "view": {
+  "band_text": "Flat band = k \u00d7 \u03c3(train) \u00d7 \u221ah with k = 0.25; per-fold band 0.00241 to 0.00241.",
+  "collapse_warning": null,
+  "confusion": {
+   "counts": [
+    [
+     35,
+     18,
+     6
+    ],
+    [
+     9,
+     13,
+     4
+    ],
+    [
+     35,
+     23,
+     3
+    ]
+   ],
+   "labels": [
+    "down",
+    "flat",
+    "up"
+   ],
+   "max": 35,
+   "row_labels": [
+    "down",
+    "flat",
+    "up"
+   ]
+  },
+  "exports": {
+   "csv": "/runs/31fb0bc263c84f67/forecasts.csv",
+   "json": "/runs/31fb0bc263c84f67/report.json",
+   "stem": "BTC-USD_rnn_dir_direction_h1_quick_split"
+  },
+  "header": {
+   "chips": [
+    "BTC-USD",
+    "h = 1",
+    "Quick (single split)",
+    "2024-06-01 \u2192 2026-05-31",
+    "730 rows",
+    "1 fold(s)"
+   ],
+   "title": "Bitcoin \u00b7 RNN direction classifier \u00b7 Direction"
+  },
+  "holdout_notice": null,
+  "info_text": "This model predicts direction (down / flat / up), not a price or return. Trading results for this classifier are in the Backtest tab.",
+  "kind": "classifier",
+  "kpis": [
+   {
+    "delta": {
+     "direction": "down",
+     "good": false,
+     "text": "-6.8 pp vs majority"
+    },
+    "help": null,
+    "key": "accuracy",
+    "label": "Accuracy",
+    "value": {
+     "text": "34.9%",
+     "tone": null,
+     "value": 0.3493150684931507
+    }
+   },
+   {
+    "delta": {
+     "direction": "up",
+     "good": true,
+     "text": "+4.7 pp vs majority"
+    },
+    "help": null,
+    "key": "bal_acc",
+    "label": "Balanced accuracy",
+    "value": {
+     "text": "38.1%",
+     "tone": null,
+     "value": 0.38080022228396776
+    }
+   },
+   {
+    "delta": {
+     "direction": "up",
+     "good": true,
+     "text": "+10.8 pp vs majority"
+    },
+    "help": null,
+    "key": "macro_f1",
+    "label": "Macro-F1",
+    "value": {
+     "text": "30.4%",
+     "tone": null,
+     "value": 0.30444248596422513
+    }
+   },
+   {
+    "delta": null,
+    "help": "Three classes: chance level is about 33% accuracy.",
+    "key": "n_scored",
+    "label": "Scored days",
+    "value": {
+     "text": "146",
+     "tone": null,
+     "value": 146.0
+    }
+   }
+  ],
+  "notes": [],
+  "report": {
+   "actual_end": "2026-05-31",
+   "actual_start": "2024-06-01",
+   "asset": "BTC-USD",
+   "asset_class": "crypto",
+   "asset_name": "Bitcoin",
+   "band_k": 0.25,
+   "bands": [
+    {
+     "band": 0.00240982469856664,
+     "fold": 0
+    }
+   ],
+   "calendar": "7d",
+   "classification": {
+    "class_counts": [
+     {
+      "fold": 0,
+      "n_test_down": 59.0,
+      "n_test_flat": 26.0,
+      "n_test_up": 61.0,
+      "n_train_down": 181.0,
+      "n_train_flat": 93.0,
+      "n_train_up": 203.0
+     }
+    ],
+    "collapsed": false,
+    "confusion": [
+     [
+      35,
+      18,
+      6
+     ],
+     [
+      9,
+      13,
+      4
+     ],
+     [
+      35,
+      23,
+      3
+     ]
+    ],
+    "scores": {
+     "majority": {
+      "accuracy": 0.4178082191780822,
+      "bal_acc": 0.3333333333333333,
+      "dir_acc": 0.5342465753424658,
+      "flat_share": 0.0,
+      "log_loss": 20.108191736763068,
+      "macro_f1": 0.19645732689210949,
+      "n_scored": 146.0
+     },
+     "model": {
+      "accuracy": 0.3493150684931507,
+      "bal_acc": 0.38080022228396776,
+      "dir_acc": 0.45652173913043476,
+      "flat_share": 0.3698630136986301,
+      "log_loss": 1.0909972427076282,
+      "macro_f1": 0.30444248596422513,
+      "n_scored": 146.0
+     },
+     "persistence": {
+      "accuracy": 0.3356164383561644,
+      "bal_acc": 0.2869173060892983,
+      "dir_acc": 0.5083333333333333,
+      "flat_share": 0.1780821917808219,
+      "log_loss": 22.946995276070794,
+      "macro_f1": 0.28705440900562856,
+      "n_scored": 146.0
+     }
+    }
+   },
+   "code_version": "fixture",
+   "dropped_last": null,
+   "evaluation_mode": "development",
+   "fold_spec": {
+    "horizon": 1,
+    "max_folds": 500,
+    "min_last_test": 146,
+    "purge_gap": 1,
+    "scheme": "expanding",
+    "step": 146,
+    "test_size": 146,
+    "train_size": 583
+   },
+   "generated_at": "2026-12-04T06:06:31+00:00",
+   "horizon": 1,
+   "model": "rnn_dir",
+   "model_config": {
+    "band_k": 0.25,
+    "batch_size": 32,
+    "class_weighting": "inverse_frequency",
+    "collapse_share": 0.95,
+    "dropout": 0.0,
+    "grad_clip": 1.0,
+    "hidden_size": 16,
+    "learning_rate": 0.001,
+    "max_epochs": 200,
+    "min_delta": 0.0,
+    "min_fit_samples": 32,
+    "n_layers": 2,
+    "patience": 10,
+    "seed": 42,
+    "val_fraction": 0.15,
+    "window": 20
+   },
+   "model_label": "RNN direction classifier",
+   "n_folds": 1,
+   "n_rows": 730,
+   "price_source": "corrected",
+   "requested_end": "2026-05-31",
+   "requested_start": "2024-06-01",
+   "scheme": "quick_split",
+   "seed": 42,
+   "target": "direction",
+   "truncated_by_holdout": false
+  },
+  "scores": {
+   "columns": [
+    {
+     "align": "right",
+     "key": "Accuracy",
+     "label": "Accuracy"
+    },
+    {
+     "align": "right",
+     "key": "Balanced accuracy",
+     "label": "Balanced accuracy"
+    },
+    {
+     "align": "right",
+     "key": "Macro-F1",
+     "label": "Macro-F1"
+    },
+    {
+     "align": "right",
+     "key": "Log loss",
+     "label": "Log loss"
+    },
+    {
+     "align": "right",
+     "key": "Directional accuracy (up/down calls)",
+     "label": "Directional accuracy (up/down calls)"
+    },
+    {
+     "align": "right",
+     "key": "Flat calls",
+     "label": "Flat calls"
+    },
+    {
+     "align": "right",
+     "key": "Scored days",
+     "label": "Scored days"
+    }
+   ],
+   "index_label": null,
+   "rows": [
+    {
+     "cells": {
+      "Accuracy": {
+       "text": "34.9%",
+       "tone": null,
+       "value": 0.3493150684931507
+      },
+      "Balanced accuracy": {
+       "text": "38.1%",
+       "tone": null,
+       "value": 0.38080022228396776
+      },
+      "Directional accuracy (up/down calls)": {
+       "text": "45.7%",
+       "tone": null,
+       "value": 0.45652173913043476
+      },
+      "Flat calls": {
+       "text": "37.0%",
+       "tone": null,
+       "value": 0.3698630136986301
+      },
+      "Log loss": {
+       "text": "1.091",
+       "tone": null,
+       "value": 1.0909972427076282
+      },
+      "Macro-F1": {
+       "text": "30.4%",
+       "tone": null,
+       "value": 0.30444248596422513
+      },
+      "Scored days": {
+       "text": "146",
+       "tone": null,
+       "value": 146.0
+      }
+     },
+     "highlight": true,
+     "key": "RNN direction classifier",
+     "label": "RNN direction classifier",
+     "muted": false
+    },
+    {
+     "cells": {
+      "Accuracy": {
+       "text": "41.8%",
+       "tone": null,
+       "value": 0.4178082191780822
+      },
+      "Balanced accuracy": {
+       "text": "33.3%",
+       "tone": null,
+       "value": 0.3333333333333333
+      },
+      "Directional accuracy (up/down calls)": {
+       "text": "53.4%",
+       "tone": null,
+       "value": 0.5342465753424658
+      },
+      "Flat calls": {
+       "text": "0.0%",
+       "tone": null,
+       "value": 0.0
+      },
+      "Log loss": {
+       "text": "20.108",
+       "tone": null,
+       "value": 20.108191736763068
+      },
+      "Macro-F1": {
+       "text": "19.6%",
+       "tone": null,
+       "value": 0.19645732689210949
+      },
+      "Scored days": {
+       "text": "146",
+       "tone": null,
+       "value": 146.0
+      }
+     },
+     "highlight": false,
+     "key": "Majority class (baseline)",
+     "label": "Majority class (baseline)",
+     "muted": false
+    },
+    {
+     "cells": {
+      "Accuracy": {
+       "text": "33.6%",
+       "tone": null,
+       "value": 0.3356164383561644
+      },
+      "Balanced accuracy": {
+       "text": "28.7%",
+       "tone": null,
+       "value": 0.2869173060892983
+      },
+      "Directional accuracy (up/down calls)": {
+       "text": "50.8%",
+       "tone": null,
+       "value": 0.5083333333333333
+      },
+      "Flat calls": {
+       "text": "17.8%",
+       "tone": null,
+       "value": 0.1780821917808219
+      },
+      "Log loss": {
+       "text": "22.947",
+       "tone": null,
+       "value": 22.946995276070794
+      },
+      "Macro-F1": {
+       "text": "28.7%",
+       "tone": null,
+       "value": 0.28705440900562856
+      },
+      "Scored days": {
+       "text": "146",
+       "tone": null,
+       "value": 146.0
+      }
+     },
+     "highlight": false,
+     "key": "Same as last h bars (baseline)",
+     "label": "Same as last h bars (baseline)",
+     "muted": false
+    }
+   ]
+  },
+  "scores_caption": "Classification scores (same test days for the model and both baselines; one-hot baselines have a very large log loss by design)"
+ }
+}

@@ -140,3 +140,37 @@ def test_min_confidence_bound_missing(tmp_config_dir):
     tmp_config_dir.write("app.yaml", content)
     with pytest.raises(ConfigError, match=r"app\.yaml: backtest_ui\.min_confidence_step: missing"):
         load_app_settings()
+
+
+# ----------------------------------------------------------------------------- api block (spec 013)
+
+def test_api_defaults():
+    a = load_app_settings().api
+    assert (a.host, a.port) == ("127.0.0.1", 8000)
+    assert a.cors_origins == ("http://localhost:5173",)
+    assert a.job_history == 20 and a.sse_heartbeat_s == 15.0 and a.sparkline_points == 120
+    assert (a.cache.data_entries, a.cache.backtest_entries) == (32, 256)
+
+
+@pytest.mark.parametrize("key,value", [
+    ("api.host", ""), ("api.host", 5), ("api.port", 0), ("api.port", 70000), ("api.port", "8000"),
+    ("api.cors_origins", "http://x"), ("api.cors_origins", [""]), ("api.job_history", 0),
+    ("api.sse_heartbeat_s", 0), ("api.sparkline_points", 1), ("api.cache.data_entries", 0),
+    ("api.cache.backtest_entries", 1.5),
+])
+def test_api_invalid(tmp_config_dir, key, value):
+    tmp_config_dir.set("app.yaml", key, value)
+    with pytest.raises(ConfigError, match=rf"app\.yaml: {key.replace('.', chr(92) + '.')}: "):
+        load_app_settings()
+
+
+@pytest.mark.parametrize("path", [("api",), ("api", "port"), ("api", "cache"), ("api", "cache", "data_entries")])
+def test_api_missing_keys(tmp_config_dir, path):
+    content = tmp_config_dir.read("app.yaml")
+    node = content
+    for key in path[:-1]:
+        node = node[key]
+    del node[path[-1]]
+    tmp_config_dir.write("app.yaml", content)
+    with pytest.raises(ConfigError, match=rf"{chr(92)}.".join(path) + ": missing"):
+        load_app_settings()

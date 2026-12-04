@@ -15,3 +15,13 @@ backtest_ui:                  # UI bounds for the editable trading-rule settings
   dead_band_step: 0.0005
   max_min_confidence: 0.95    # spec 010: minimum-confidence knob upper bound; < 1, >= backtest.yaml min_confidence
   min_confidence_step: 0.05   # widget step; <= max_min_confidence
+api:                          # spec 013: FastAPI server for the React front end
+  host: 127.0.0.1             # local only: there is no authentication
+  port: 8000
+  cors_origins: ["http://localhost:5173"]   # Vite dev server; the built app is same-origin
+  job_history: 20             # finished jobs kept for /api/jobs/current after a reload
+  sse_heartbeat_s: 15
+  sparkline_points: 120       # overview sparkline length after downsampling (>= 2)
+  cache:
+    data_entries: 32          # (ticker, start, end) market-data frames kept in memory
+    backtest_entries: 256     # (run or comparison, knobs) backtests and leaderboards

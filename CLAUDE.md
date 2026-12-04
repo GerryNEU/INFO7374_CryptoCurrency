@@ -9,7 +9,7 @@ This is a personal final project for **INFO7374 Trading System Engineering** (Pr
 The project forecasts daily **prices** or **log returns** with four model families: **GARCH, Kalman Filter, RNN and LSTM**. This is the **cryptocurrency team's** project; FX is covered by a separate FX team. Bitcoin (`BTC-USD`) is the main asset studied, and the UI offers BTC plus four major coins. On top of the forecasts, the project adds:
 
 1. **Backtesting**: turn model forecasts into trading signals and measure how a strategy performs out of sample.
-2. **A Streamlit UI**: the user picks an asset, a start date and an end date, a model, and a target (price or log return). The UI then shows the forecasts, error metrics and backtest results.
+2. **A web UI**: the user picks an asset, a start date and an end date, a model, and a target (price or log return). The UI then shows the forecasts, error metrics and backtest results. The primary UI is a React app (`web/`) over a FastAPI adapter (`src/api/`, feature 013); the Streamlit app stays as a fallback.
 
 The source guideline is `docs/Final Project Guideline_FX_Cryptocurrency.pdf`. If anything here disagrees with that PDF, the PDF wins.
 
@@ -90,6 +90,7 @@ Each feature maps to one `/speckit-specify` → `/speckit-plan` → `/speckit-ta
 | 010 | direction-classifier        | Softmax three-class (down / flat / up) classifier, an extension of the RNN/LSTM in 005. A source of trading signals.                                            | 002, 005              | Bonus | Merged   |
 | 011 | volatility-forecast-eval    | Issue #17. Rolling and EWMA variance baselines (`src/models/volatility.py`, not registered), `variance_mae` and `qlike`, `compare_volatility` on shared folds, `python -m src.analysis.volatility` on development data only. Settings in `configs/volatility.yaml`. | 002, 003, 009         | Bonus | Merged   |
 | 012 | vol-target-sizing           | Issue #23. `backtest.yaml → sizing` (`sign` or `vol_target`) scales each decision by `min(target_vol / σ̂·√A, max_leverage)`; `σ̂` from the forecast's `sigma` (log return) or an EWMA of the closes. Sizing keys leave the manifest fingerprint while `sizing: sign`. `python -m src.analysis.sizing` re-backtests the saved dev grid. | 007, 009, 011         | Bonus | In review |
+| 013 | react-frontend              | Primary UI: React (Vite + TS) SPA in `web/` over a FastAPI adapter in `src/api/`. Framework-free view layer (`src/app/views.py`, `formatting.py`, `copy.py`) shared with Streamlit so both show identical numbers. Background jobs (one worker, fold-boundary Stop, SSE progress, reattach after reload). Overview landing page. Streamlit stays as fallback. Constitution v2.2.0. | 006, 008, 010        | Must  | In review |
 
 **Parallel work (git worktrees).** 003, 004 and 005 depend only on 001, so they can run alongside 002. Once 002 is merged, 006 and 007 can run in parallel. 008 and 010 can run in parallel after that. 009 comes last.
 - To avoid merge conflicts, each model keeps its own config file at `configs/models/<name>.yaml`. Model features do not touch shared files; the model registry is built in 006.
@@ -108,17 +109,19 @@ src/
   models/                 # garch.py, kalman.py, rnn.py, lstm.py, plus a common BaseForecaster interface
   validation/             # Walk-forward / rolling-origin evaluation, metrics (RMSE, MAE, MAPE, directional accuracy)
   strategy/               # Signal generation from forecasts, backtest engine, performance stats
-  app/                    # Streamlit UI (entry point: src/app/streamlit_app.py)
+  app/                    # UI service layer (service, backtesting, views, formatting, copy, overview) + Streamlit fallback (streamlit_app.py)
+  api/                    # FastAPI adapter for the web UI (013): routes, jobs (SSE progress, Stop), in-memory stores
   analysis/               # BTC EDA statistics, comparison grid, frozen manifest, holdout run, report rendering (009)
 notebooks/                # 01_btc_eda, 02_model_comparison, 03_holdout_evaluation; call src/analysis only (no def/class/lambda)
 reports/                  # Tracked outputs: figures/, tables/, dev/ (saved grid), manifests/, holdout/ (runs.jsonl + results)
 tests/                    # pytest suite mirroring src/ (tests/data, tests/models, ...)
-docs/                     # Course guideline, report template (docs/report/) and rendered docs/final_report.md
+web/                      # React + Vite + TypeScript web UI (013): src/{api,components,pages,state,theme}, e2e/ (Playwright)
+docs/                     # Course guideline, report template (docs/report/), rendered docs/final_report.md, ui/ (013 screenshots)
 ```
 
 ## Architecture Conventions
 
-The constitution (`.specify/memory/constitution.md`, v2.1.0) is authoritative. If this file disagrees with it, the constitution wins. The rules below are its working summary.
+The constitution (`.specify/memory/constitution.md`, v2.2.0) is authoritative. If this file disagrees with it, the constitution wins. The rules below are its working summary.
 
 - **Unified model interface (NON-NEGOTIABLE).** Every model subclasses `BaseForecaster` in `src/models/base.py` and implements `fit(train_df) -> self` and `predict(test_df) -> DataFrame`.
   - **Output.** `predict` returns a frame indexed by `test_df.index`. It has a required `y_pred` column, optionally `sigma`, `lower` and `upper`, and `attrs = {model, target, horizon}`.
@@ -154,6 +157,9 @@ The constitution (`.specify/memory/constitution.md`, v2.1.0) is authoritative. I
     - `leaderboard()` wraps `backtest_comparison` and adds the forecast metrics and notes. Its table is indexed by keys; display labels appear only in `measure_view` and the CSV.
     - Exports: `leaderboard_csv()` and `comparison_json()`.
   - The page has three tabs: Forecast | Backtest | Compare models. One "Backtest settings" sidebar panel drives both new tabs. A settings change recomputes only backtests, cached per `(request, knobs)`, and never refits.
+  - **One source of numbers (013).** `src/app/views.py` (no Streamlit, no Plotly) builds every KPI, table and chart series as JSON-ready view models with raw `value` and display `text`; `src/app/formatting.py` holds the formatters (re-exported by `theme.py`), `src/app/copy.py` the shared labels and help texts, `src/app/overview.py` the coin cards. Both front ends use them, so they show identical digits (`tests/app/test_parity.py` checks the Streamlit page against the views).
+- **HTTP API (013).** `src/api/` is a thin FastAPI adapter: `create_app()` in `main.py` (error envelope `{"error": {step, message, hint, issues}}`; 400 shape, 404, 409 active job, 422 input/knobs/backtest, 423 holdout locked, 502 data), `schemas.py` (wire types), `state.py` (`AppState`: runs, comparisons, LRU backtests/leaderboards/data; `run_id`/`comparison_id` = SHA-256 of the canonical request), `jobs.py` (`JobManager`: one worker thread; `on_fold` reports progress and raises `JobCancelled(BaseException)` after Stop, so cancellation is at fold boundaries; results stored before `finished`; `current()` for reattach after a reload), `routes/` (meta, validate, overview, runs + backtest + exports, comparisons + leaderboard + exports, jobs + SSE events). Every data/fit/backtest/comparison route depends on `require_dev`. Settings: `configs/app.yaml → api`. `python -m src.api.openapi` writes `web/src/api/openapi.json` (a test checks it is current); `python -m tests.api.export_fixtures` writes the web test fixtures (shape-checked by a test).
+- **Web UI (013).** `web/` (Vite, React 19, TypeScript strict, Tailwind v4, Radix, TanStack Query, Zustand, Lightweight Charts v5, Motion). Financial-broadsheet style (paper default, night edition; Source Serif 4 + Inter; no newspaper branding); tokens in `web/src/theme/tokens.css`, series palette in `palette.ts` (validated with the data-viz validator). Pages: Overview, Forecast, Backtest, Compare; inputs and backtest knobs live in the URL query, which the nav carries (Backtest and Compare share knobs). The browser only formats and displays: every figure is the server's `text`. Tests: Vitest + RTL + MSW on real fixtures (`npm test`), vitest-axe on every page in both themes, Playwright e2e on `tests/api/e2e_server.py` (synthetic data, tiny nets) with axe contrast checks (`npm run e2e`).
 - **Strategy layer.** `src/strategy/` turns validation results into backtests; settings live in `configs/backtest.yaml` (`load_backtest_settings()`).
   - `backtest(WalkForwardResult, prices)` (walk-forward or final holdout), `backtest_comparison(ComparisonResult, prices)` (leaderboard with buy-and-hold) and the low-level `run_backtest(forecast, prices, ...)`. The engine never loads data.
   - A forecast for row `d` is decided at `d − h` and fills at the close (`close_next`, default) or open (`open_next`) of the next row. Horizons > 1 use `h` staggered 1/h sleeves, so exposure is fractional in [−1, 1]. Missing forecasts go flat (or `hold`).
@@ -182,7 +188,9 @@ The constitution (`.specify/memory/constitution.md`, v2.1.0) is authoritative. I
 - **arch**: GARCH
 - **statsmodels**: Kalman filter / state-space models, plus diagnostics such as ADF and Ljung-Box
 - **PyTorch**: RNN and LSTM
-- **Streamlit**: UI (Plotly or matplotlib for charts)
+- **FastAPI + Pydantic + Uvicorn**: HTTP API for the web UI (`httpx2` for the test client)
+- **Node 22, Vite, React 19, TypeScript 5.9, Tailwind v4, Lightweight Charts**: web UI in `web/` (lockfile committed; oxlint for lint)
+- **Streamlit**: fallback UI (Plotly or matplotlib for charts)
 - **pytest**: tests
 
 ## Common Commands
@@ -192,13 +200,27 @@ The constitution (`.specify/memory/constitution.md`, v2.1.0) is authoritative. I
 source .venv/bin/activate
 uv pip install -r requirements.txt   # or: pip install -r requirements.txt
 
-# Run the UI
+# Run the web UI (013)
+npm --prefix web ci                       # once
+uvicorn src.api.main:app --reload         # API on 127.0.0.1:8000
+npm --prefix web run dev                  # app on localhost:5173 (proxies /api)
+npm --prefix web run build && python -m src.api   # demo: API + built app on one address
+python -m tests.api.e2e_server --port 8765        # API + built app on synthetic data (no network)
+
+# Web checks
+npm --prefix web run typecheck && npm --prefix web run lint && npm --prefix web test && npm --prefix web run build
+npm --prefix web run e2e                  # Playwright (needs `npx playwright install chromium` once)
+python -m src.api.openapi && npm --prefix web run gen:api   # after changing API shapes
+python -m tests.api.export_fixtures       # after changing view shapes
+
+# Run the Streamlit fallback UI
 streamlit run src/app/streamlit_app.py
 
 # Run tests
 pytest                              # offline fast suite (pyproject sets -m 'not network and not slow')
 pytest tests/models                 # one package
-pytest tests/app                    # UI service, report, sweep and AppTest page tests
+pytest tests/app                    # UI service, views, parity, report, sweep and AppTest page tests
+pytest tests/api                    # HTTP API, jobs, SSE, holdout lock, OpenAPI and fixture checks (013)
 pytest tests/analysis tests/notebooks  # 009 analysis layer and notebook lint
 python -m src.analysis.report       # re-render docs/final_report.md from saved tables/figures
 pytest tests/models/test_base.py -k leaky   # single test

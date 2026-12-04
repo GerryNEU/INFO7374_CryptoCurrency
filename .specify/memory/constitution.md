@@ -1,21 +1,3 @@
-<!--
-Sync Impact Report
-- Version: 2.0.1 → 2.1.0 (MINOR: §III guidance expanded with a declared direction-classifier contract)
-- Modified principle: III. Unified Model Interface — adds the direction-classification extension clause
-  (spec 010); consumers may depend on either declared contract.
-- Added/removed sections: none
-- Templates: .specify/templates/* — no change needed
-- Follow-up: CLAUDE.md Architecture Conventions (unified interface bullet); specs/010 plan.md row III.
-
-Previous report:
-- Version: 2.0.0 → 2.0.1 (PATCH: wording clarification, no rule added or removed)
-- Modified principle: I. Guideline Fidelity — the asset universe now names USD/CNY (CNY=X), which
-  guideline page 3 lists; the guideline takes precedence (Governance).
-- Added/removed sections: none
-- Templates: .specify/templates/* — no change needed
-- Follow-up: configs/assets.yaml, src/config.py (N_ASSETS = 11), CLAUDE.md asset table and the 001
-  config-schema contract updated in the same change (spec 006, T003–T005).
--->
 # INFO7374 Crypto/FX Forecasting & Trading Constitution
 
 ## Core Principles
@@ -31,7 +13,18 @@ for scope.
 - Every ticker in the guideline's asset universe MUST be selectable. That universe is BTC-USD,
   GC=F, CL=F, the seven major FX pairs and USD/CNY (`CNY=X`, listed on page 3 of the guideline).
   The canonical list lives in `configs/assets.yaml`.
-- The Streamlit UI MUST let the user choose an asset, start date, end date, model and target.
+- The UI MUST let the user choose an asset, start date, end date, model and target, and MUST show
+  the forecasts, error metrics and backtest results. The UI framework is not prescribed by the
+  guideline.
+  - The primary UI is a React (Vite + TypeScript) front end served by a FastAPI backend
+    (feature 013). The Streamlit app (`src/app/streamlit_app.py`) remains a supported fallback until
+    013 is merged and declared stable. Removing it later is an ordinary feature and needs no
+    amendment, provided the primary UI still meets this rule.
+  - The API layer MUST be a thin adapter over `src/app/service.py` and `src/app/backtesting.py`. No
+    model, validation, backtest or metric logic may live in the API or the front end; both UIs MUST
+    produce identical numbers for the same request.
+  - Every UI MUST refuse to run when `holdout.mode` is not `dev`.
+  - Long runs MUST report per-fold progress and MUST support cancellation.
 - Work beyond the guideline, such as backtesting and BTC-focused analysis, MUST NOT replace or
   weaken any required capability.
 
@@ -153,7 +146,11 @@ models.
 ### VI. Code Organization: Logic in `src/`, Notebooks for Exploration
 
 - All production logic MUST live in `.py` modules under `src/`. That includes data loading,
-  transforms, splitting, models, validation, strategies, backtesting and the UI.
+  transforms, splitting, models, validation, strategies, backtesting, the UI service layer and the
+  HTTP API (`src/api/`).
+- The React front end under `web/` is presentation only: it renders what the API returns and
+  validates input for usability, but MUST NOT compute any forecast, metric or backtest figure that
+  is displayed as a result.
 - Notebooks under `notebooks/` are limited to exploration and plotting.
 - Notebooks MUST import from `src/`.
 - Notebooks MUST NOT define logic that a result or the app depends on.
@@ -185,19 +182,23 @@ test written specifically to catch them.
   `yf.download(ticker, start, end, interval="1d", auto_adjust=False)`. `end` is exclusive, and
   the `Close` column is the series to model.
 - Libraries: `arch` for GARCH, `statsmodels` for state-space models and diagnostics, `PyTorch`
-  for RNN and LSTM, `Streamlit` for the UI, and `pandas`/`NumPy` for data handling.
+  for RNN and LSTM, `pandas`/`NumPy` for data handling, `FastAPI` + `Pydantic` for the HTTP API,
+  and `Streamlit` for the fallback UI.
+- Front end: Node (LTS), Vite, React and TypeScript under `web/`. Front-end dependencies are pinned
+  through a committed lockfile.
 - New core dependencies MUST be justified in the relevant plan.
-- Layout: `configs/`, `data/`, `src/{data,models,validation,strategy,app}/`, `notebooks/` and
-  `tests/`, as described in `CLAUDE.md`.
-- Streamlit data loading MUST be cached (`st.cache_data`) so the app does not re-download on
-  every interaction.
+- Layout: `configs/`, `data/`, `src/{data,models,validation,strategy,app,api}/`, `web/`,
+  `notebooks/` and `tests/`, as described in `CLAUDE.md`.
+- UI data loading MUST be cached so the UI does not re-download on every interaction: the API
+  caches server-side; the Streamlit fallback keeps `st.cache_data`.
 
 ## Development Workflow & Quality Gates
 
 - Features follow the Spec Kit flow: `/speckit-specify` → `/speckit-plan` → `/speckit-tasks` →
   `/speckit-implement`.
 - Each plan MUST include a Constitution Check against Principles I–VII.
-- Before merging, `pytest -m "not network"` MUST pass.
+- Before merging, `pytest -m "not network"` MUST pass. When `web/` changes, its typecheck, build
+  and test scripts MUST also pass.
 - Any change that touches time splitting, transforms, models, validation or strategy code MUST
   include or update the tests that Principle VII requires.
 - Work happens on feature branches, which are merged into `main`.
@@ -225,4 +226,4 @@ test written specifically to catch them.
 - Deviations from principles that are not NON-NEGOTIABLE MUST be justified in the plan's
   Complexity Tracking section.
 
-**Version**: 2.1.0 | **Ratified**: 2026-11-30 | **Last Amended**: 2026-12-01
+**Version**: 2.2.0 | **Ratified**: 2026-11-30 | **Last Amended**: 2026-12-03

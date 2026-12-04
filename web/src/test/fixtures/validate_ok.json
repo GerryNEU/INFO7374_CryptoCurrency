@@ -1,0 +1,6 @@
+{
+ "folds": 12,
+ "folds_text": "About 12 folds \u00d7 2 models (selected model and naive baseline).",
+ "issues": [],
+ "slow_warning": "LSTM refits once per fold: this run may take a minute or more. You can stop it while it runs."
+}

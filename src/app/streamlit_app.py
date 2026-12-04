@@ -21,6 +21,10 @@ import streamlit as st  # noqa: E402
 from src.app import backtesting as bt  # noqa: E402
 from src.app import report, service  # noqa: E402
 from src.app import theme as th  # noqa: E402
+from src.app import views  # noqa: E402
+from src.app.copy import (CLASS_NAMES, FILL_LABELS, HOW_TO_READ,  # noqa: E402
+                          LANDING_STEPS, MODEL_NOTES, SCHEME_LABELS,
+                          SIGNAL_LABELS, SIGNED_MEASURES, STALE, TARGET_LABELS)
 from src.app.errors import UserFacingError  # noqa: E402
 from src.app.service import RunRequest, RunResult  # noqa: E402
 from src.app.settings import SCHEMES, default_dates, load_app_settings  # noqa: E402
@@ -30,59 +34,9 @@ from src.models import registry  # noqa: E402
 from src.strategy import BacktestResult, ledger_csv, load_backtest_settings, summary_json  # noqa: E402
 from src.strategy.settings import FILLS, SIGNAL_MODES  # noqa: E402
 
-TARGET_LABELS = {"log_return": "Log return", "price": "Price"}            # sidebar choices
-SHOWN_TARGETS = {**TARGET_LABELS, "direction": "Direction"}               # headers (spec 010)
-SCHEME_LABELS = {"walk_forward": "Walk-forward", "quick_split": "Quick (single split)"}
-METRIC_LABELS = {"rmse": "RMSE", "mae": "MAE", "mape": "MAPE (%)", "dir_acc": "Directional accuracy",
-                 "rmse_ratio": "RMSE / naive", "mae_ratio": "MAE / naive", "n_test": "Test rows"}
-SIGNAL_LABELS = {"long_short": "Long / short", "long_only": "Long only"}
-FILL_LABELS = {"close_next": "Next close", "open_next": "Next open"}
-SUMMARY_COLUMNS = {"strategy_net": "Strategy net", "strategy_gross": "Strategy gross",
-                   "buy_hold_net": "Buy-and-hold net", "buy_hold_gross": "Buy-and-hold gross"}
-STALE = "Results are for the previous selections; press Run to update them."
 
-MODEL_NOTES = {   # one line under the Model picker (readability for non-specialists)
-    "garch": "Constant mean + GARCH(1,1) volatility. Its strength is the forecast interval, not the "
-             "direction; on price it gives a drift line.",
-    "kalman": "Local-level state-space model, variances fitted by maximum likelihood; uses filtered "
-              "states only, so no look-ahead.",
-    "rnn": "Recurrent network (2 layers, 16 units) on the last 20 log returns, early-stopped on the "
-           "latest part of the training window.",
-    "lstm": "LSTM (input, forget and output gates), same 20-return window and early stopping as the RNN.",
-    "rnn_dir": "RNN with a softmax output: predicts down / flat / up instead of a number.",
-    "lstm_dir": "LSTM with a softmax output: predicts down / flat / up instead of a number.",
-}
 TAB_LABELS = [":material/show_chart: Forecast", ":material/account_balance_wallet: Backtest",
               ":material/leaderboard: Compare models"]
-HOW_TO_READ = {
-    "forecast": [
-        "**RMSE / MAE** are the average size of the forecast error on days the model never saw. The "
-        "green or red figure compares it with the naive \"tomorrow = today\" forecast: below 0% means "
-        "a smaller error than naive.",
-        "**Directional accuracy** is the share of days on which the forecast got the sign of the move "
-        "right; 50% is a coin flip.",
-        "On **log returns** models beat naive mostly by forecasting values near zero; on **price** they "
-        "match naive, because daily crypto prices are close to a random walk.",
-    ],
-    "backtest": [
-        "The rule goes **long** when the forecast is up and **short** when it is down (flat in long-only "
-        "mode), deciding today and trading at the next close.",
-        "**Net** figures pay the transaction cost on every trade; **B&H** is buy-and-hold over the same "
-        "days, the benchmark to beat.",
-        "**Sharpe** is return per unit of risk (above 0 is better than cash); **max drawdown** is the "
-        "worst fall from a peak.",
-    ],
-    "compare": [
-        "Every model is refit on the **same folds** and traded with the **same rule and costs**, so "
-        "the rows are directly comparable.",
-        "The bars rank models by Sharpe; grey bars are the naive baseline and buy-and-hold. The best "
-        "row of the table is highlighted.",
-        "Each model keeps its colour in every chart; the dashed dark line is buy-and-hold.",
-    ],
-}
-PCT_MEASURES = ("Total return", "Annual return", "Annual volatility", "Max drawdown", "Time in market",
-                "Mean |exposure|", "Hit rate", "Total cost")
-SIGNED_MEASURES = ("Total return", "Annual return", "Sharpe", "Calmar")
 
 
 def how_to_read(tab: str) -> None:
@@ -91,9 +45,19 @@ def how_to_read(tab: str) -> None:
             st.markdown(f"- {line}")
 
 
-def value_formatter(target: str):
-    """Forecast values: percentages for log returns, prices with two decimals."""
-    return (lambda v: th.pct(v, 2, signed=True)) if target == "log_return" else th.fixed(2)
+def metric(col, k: dict) -> None:
+    """``st.metric`` from a views KPI: same value text, delta text, colour and arrow (FR-020)."""
+    d = k["delta"]
+    if d is None:
+        col.metric(k["label"], k["value"]["text"], border=True, help=k["help"])
+        return
+    if d["direction"] == "same":
+        color, arrow = "off", "off"
+    else:
+        up_is_good = d["good"] == (d["direction"] == "up")
+        color, arrow = ("normal" if up_is_good else "inverse"), "auto"
+    col.metric(k["label"], k["value"]["text"], d["text"], delta_color=color, delta_arrow=arrow, border=True,
+               help=k["help"])
 
 
 # ----------------------------------------------------------------------------- data (cached)
@@ -166,68 +130,43 @@ def forward_chart(result: RunResult) -> go.Figure:
                     hoverformat=".2%" if target == "log_return" else ",.2f")
 
 
-def metrics_table(result: RunResult) -> pd.DataFrame:
-    m = result.scored.metrics.rename(index={"model": registry.get(result.request.model).label,
-                                            "naive": "Naive (baseline)"})
-    return m[[c for c in METRIC_LABELS if c in m.columns]].rename(columns=METRIC_LABELS)
-
-
 def forecast_kpis(result: RunResult) -> None:
-    m = result.scored.metrics
-    model, naive = m.loc["model"], m.loc["naive"]
-    c = st.columns(4)
-    c[0].metric("RMSE", th.num(model.get("rmse")), th.ratio_delta(model.get("rmse_ratio"), against="naive"),
-                delta_color="inverse", border=True,
-                help="Root mean squared error on the out-of-sample test rows; lower is better.")
-    c[1].metric("MAE", th.num(model.get("mae")), th.ratio_delta(model.get("mae_ratio"), against="naive"),
-                delta_color="inverse", border=True, help="Mean absolute error; lower is better.")
-    d_dir = th.pp_delta(model.get("dir_acc"), naive.get("dir_acc"), against="naive")
-    c[2].metric("Directional accuracy", th.pct(model.get("dir_acc")), d_dir,
-                delta_color=th.delta_color(d_dir), delta_arrow=th.delta_arrow(d_dir), border=True,
-                help="Share of test rows where the forecast got the sign of the move right.")
-    c[3].metric("Test rows", f"{int(model.get('n_test', 0)):,}", border=True,
-                help="Out-of-sample rows scored for both the model and the naive baseline.")
+    kpis = views.forecast_kpis(result)
+    for col, k in zip(st.columns(len(kpis)), kpis):
+        metric(col, k)
 
 
 def render_result(result: RunResult) -> None:
     req, q, fw = result.request, result.quality, result.forward
-    label = registry.get(req.model).label
-    run_header(f"{asset_name(req.ticker)} · {label} · {SHOWN_TARGETS[req.target]}",
-               [req.ticker, f"h = {req.horizon}", SCHEME_LABELS[req.scheme],
-                f"{q.actual_start} → {q.actual_end}", f"{q.n_rows:,} rows",
-                f"{len(result.scored.plan.folds)} fold(s)"])
-    if q.truncated_by_holdout:
-        st.info(f"The requested end date {req.end} is on or after the holdout cutoff, so the data were "
-                f"cut at {q.actual_end}, the last trading day before it. The final holdout stays locked "
-                "in development mode.")
+    head = views.header(result)
+    run_header(head["title"], head["chips"])
+    notice = views.holdout_notice(req, q)
+    if notice:
+        st.info(notice)
     forecast_kpis(result)
     how_to_read("forecast")
     chart(scored_chart(result), "scored_chart")
     st.markdown("**Error metrics** (same test rows for the model and the naive baseline)")
-    sig = (lambda v: th.num(v, 4))
-    st.dataframe(th.table(metrics_table(result), cols={
-        "RMSE": sig, "MAE": sig, "MAPE (%)": th.fixed(2), "Directional accuracy": th.pct,
-        "RMSE / naive": th.fixed(3), "MAE / naive": th.fixed(3), "Test rows": th.count},
-        highlight=registry.get(req.model).label), key="metrics")
+    st.dataframe(th.table(views.metrics_frame(result), cols=views.metrics_formatters(),
+                          highlight=registry.get(req.model).label), key="metrics")
 
     with st.container(border=True, key="forward_box"):
         left, right = st.columns([2, 3], vertical_alignment="center")
+        fv = views.forward_view(result)
         with left:
             st.markdown("**Forecast past the end date (unscored)**")
-            fmt = value_formatter(req.target)
-            interval = (f" · 95% interval {fmt(fw.lower)} to {fmt(fw.upper)}"
-                        if fw.lower is not None and fw.upper is not None else "")
+            interval = (f" · 95% interval {fv['lower']['text']} to {fv['upper']['text']}"
+                        if fv["lower"] is not None and fv["upper"] is not None else "")
             st.markdown(f"{fw.target_date.date()} (h = {req.horizon} after {fw.origin_date.date()}): "
-                        f"**{fmt(fw.y_pred)}**{interval}")
-            st.caption(f"Model fit on {fw.fit_start.date()} to {fw.fit_end.date()}. No actual value "
-                       "exists yet, so this forecast is not part of any metric.")
+                        f"**{fv['y_pred']['text']}**{interval}")
+            st.caption(fv["fit_text"])
         with right:
             chart(forward_chart(result), "forward_chart")
 
     # -- report block and downloads (US2: FR-020, FR-021)
     with st.expander("Report", expanded=False):
         st.json(result.report, expanded=1)
-    stem = f"{req.ticker}_{req.model}_{req.target}_h{req.horizon}_{req.scheme}".replace("=", "")
+    stem = views.export_stem(req)
     c1, c2, _ = st.columns([1, 1, 3])
     c1.download_button("Forecasts (CSV)", report.forecasts_csv(result), file_name=f"{stem}.csv",
                        mime="text/csv", key="dl_csv")
@@ -237,9 +176,7 @@ def render_result(result: RunResult) -> None:
     # -- data behind the forecast (US3: FR-022)
     dq = report.data_quality(q)
     with st.expander("Data quality"):
-        st.markdown(f"Rows used: **{dq['n_rows']}** ({dq['actual_start']} to {dq['actual_end']}) · "
-                    f"corrected spikes: **{len(dq['corrected'])}** · dropped rows: "
-                    f"**{len(dq['dropped'])}** · flagged jumps: **{len(dq['jumps'])}**")
+        st.markdown(views.data_quality_view(q)["summary_text"])
         if dq["corrected"]:
             st.markdown("Corrected one-day spikes")
             st.dataframe(pd.DataFrame(dq["corrected"]), key="dq_corrected")
@@ -254,47 +191,28 @@ def render_result(result: RunResult) -> None:
 
 # ----------------------------------------------------------------------------- classifier view (010)
 
-CLASS_SCORE_LABELS = {"accuracy": "Accuracy", "bal_acc": "Balanced accuracy", "macro_f1": "Macro-F1",
-                      "log_loss": "Log loss", "dir_acc": "Directional accuracy (up/down calls)",
-                      "flat_share": "Flat calls", "n_scored": "Scored days"}
-CLASS_NAMES = {-1: "down", 0: "flat", 1: "up"}
 
 
 def render_classification(result: RunResult) -> None:
     """Forecast tab for a direction classifier: scores only, no forecast chart (spec 010 FR-019a)."""
     req, q, sc = result.request, result.quality, result.scored
     res = sc.result
-    run_header(f"{asset_name(req.ticker)} · {registry.get(req.model).label} · {SHOWN_TARGETS[req.target]}",
-               [req.ticker, f"h = {req.horizon}", SCHEME_LABELS[req.scheme],
-                f"{q.actual_start} → {q.actual_end}", f"{q.n_rows:,} rows", f"{len(sc.plan.folds)} fold(s)"])
-    st.caption(f"Flat band = k × σ(train) × √h with k = {res.band_k:g}; per-fold band "
-               f"{res.bands.min():.4g} to {res.bands.max():.4g}.")
-    if q.truncated_by_holdout:
-        st.info(f"The requested end date {req.end} is on or after the holdout cutoff, so the data were "
-                f"cut at {q.actual_end}, the last trading day before it. The final holdout stays locked "
-                "in development mode.")
-    st.info("This model predicts direction (down / flat / up), not a price or return. "
-            "Trading results for this classifier are in the Backtest tab.")
+    head = views.header(result)
+    run_header(head["title"], head["chips"])
+    st.caption(views.band_text(res))
+    notice = views.holdout_notice(req, q)
+    if notice:
+        st.info(notice)
+    st.info(views.CLASSIFIER_INFO)
     if bool(res.aggregate["collapsed"]):
-        st.warning("The classifier predicted (almost) the same class on every test day (collapse); "
-                   "its scores say little about direction.")
-    m = sc.metrics
-    model, majority = m.loc["model"], m.loc["majority"]
-    c = st.columns(4)
-    for col, (key, label) in zip(c[:3], [("accuracy", "Accuracy"), ("bal_acc", "Balanced accuracy"),
-                                         ("macro_f1", "Macro-F1")]):
-        d = th.pp_delta(model.get(key), majority.get(key), against="majority")
-        col.metric(label, th.pct(model.get(key)), d, delta_color=th.delta_color(d), delta_arrow=th.delta_arrow(d), border=True)
-    c[3].metric("Scored days", f"{int(model.get('n_scored', 0)):,}", border=True,
-                help="Three classes: chance level is about 33% accuracy.")
+        st.warning(views.COLLAPSE_WARNING)
+    kpis = views.classification_kpis(result)
+    for col, k in zip(st.columns(len(kpis)), kpis):
+        metric(col, k)
     st.markdown("**Classification scores** (same test days for the model and both baselines; "
                 "one-hot baselines have a very large log loss by design)")
-    names = {"model": registry.get(req.model).label, "majority": "Majority class (baseline)",
-             "persistence": "Same as last h bars (baseline)"}
-    table = sc.metrics.rename(index=names)[list(CLASS_SCORE_LABELS)].rename(columns=CLASS_SCORE_LABELS)
-    pcts = {c: th.pct for c in ("Accuracy", "Balanced accuracy", "Macro-F1",
-                                 "Directional accuracy (up/down calls)", "Flat calls")}
-    st.dataframe(th.table(table, cols={**pcts, "Log loss": th.fixed(3), "Scored days": th.count},
+    names = views.classification_names(result)
+    st.dataframe(th.table(views.classification_frame(result), cols=views.classification_formatters(),
                           highlight=names["model"]), key="clf_metrics")
     st.markdown("**Confusion matrix** (rows: actual class, columns: predicted class; darker = more days)")
     cm = res.confusion.rename(index=CLASS_NAMES, columns=CLASS_NAMES)
@@ -302,7 +220,7 @@ def render_classification(result: RunResult) -> None:
 
     with st.expander("Report", expanded=False):
         st.json(result.report, expanded=1)
-    stem = f"{req.ticker}_{req.model}_{req.target}_h{req.horizon}_{req.scheme}".replace("=", "")
+    stem = views.export_stem(req)
     c1, c2, _ = st.columns([1, 1, 3])
     c1.download_button("Predictions (CSV)", report.forecasts_csv(result), file_name=f"{stem}.csv",
                        mime="text/csv", key="dl_csv")
@@ -316,33 +234,20 @@ def render_classification(result: RunResult) -> None:
 
 # ----------------------------------------------------------------------------- backtest helpers (008)
 
-def anchored_equity(b: BacktestResult, prices: pd.DataFrame) -> pd.DataFrame:
-    """Equity series with a 1.0 anchor on the price row before the first backtest day (FR-003)."""
-    led = b.ledger
-    pos = prices.index.get_loc(b.description.start)
-    anchor = prices.index[pos - 1] if pos > 0 else led.index[0] - pd.Timedelta(days=1)
-    cols = {"Strategy net": "equity_net", "Strategy gross": "equity_gross",
-            "Buy-and-hold": "bh_equity_net"}
-    body = pd.DataFrame({name: led[col] for name, col in cols.items()})
-    head = pd.DataFrame({name: [1.0] for name in cols}, index=pd.DatetimeIndex([anchor]))
-    return pd.concat([head, body])
-
-
 EQUITY_LINES = {"Strategy net": {"color": th.ACCENT, "width": 2},
                 "Strategy gross": {"color": th.ACCENT, "dash": "dot", "width": 1.5},
                 "Buy-and-hold": th.series_line(th.BUY_HOLD_KEY)}
 
 
 def equity_chart(b: BacktestResult, prices: pd.DataFrame) -> go.Figure:
-    eq = anchored_equity(b, prices)
+    eq = views.equity_series(b, prices)
     fig = go.Figure([go.Scatter(x=eq.index, y=eq[c], name=c, line=EQUITY_LINES[c]) for c in eq.columns])
     fig.add_hline(y=1.0, line={"color": th.AXIS, "width": 1})
     return th.style(fig, height=390, ytitle="Equity (start = 1)", yformat=".2f")
 
 
 def drawdown_chart(b: BacktestResult, prices: pd.DataFrame) -> go.Figure:
-    eq = anchored_equity(b, prices)[["Strategy net", "Buy-and-hold"]]
-    dd = eq / eq.cummax() - 1.0
+    dd = views.drawdown_series(b, prices)
     fig = go.Figure([
         go.Scatter(x=dd.index, y=dd["Strategy net"], name="Strategy net", fill="tozeroy",
                    fillcolor=th.ACCENT_FILL, line=EQUITY_LINES["Strategy net"]),
@@ -360,44 +265,13 @@ def position_chart(b: BacktestResult) -> go.Figure:
 
 
 def backtest_kpis(b: BacktestResult) -> None:
-    s = b.summary
-    net, bh = s["strategy_net"], s["buy_hold_net"]
-    d_ret = th.pp_delta(net["total_return"], bh["total_return"], against="B&H")
-    d_sh = th.diff_delta(net["sharpe"], bh["sharpe"], against="B&H")
-    d_dd = th.pp_delta(-net["max_drawdown"], -bh["max_drawdown"], against="B&H")
-    c = st.columns(5)
-    c[0].metric("Net total return", th.pct(net["total_return"], signed=True), d_ret,
-                delta_color=th.delta_color(d_ret), delta_arrow=th.delta_arrow(d_ret), border=True,
-                help="Compounded return after transaction costs; B&H = buy-and-hold over the same days.")
-    c[1].metric("Net Sharpe", th.num(net["sharpe"], 3), d_sh, delta_color=th.delta_color(d_sh), delta_arrow=th.delta_arrow(d_sh), border=True,
-                help="Annualized with the asset's own calendar (365 for crypto, 252 otherwise).")
-    c[2].metric("Max drawdown", th.pct(-net["max_drawdown"]), d_dd, delta_color=th.delta_color(d_dd), delta_arrow=th.delta_arrow(d_dd),
-                border=True, help="Largest peak-to-trough fall of the net equity curve.")
-    c[3].metric("Hit rate", th.pct(net["hit_rate"]), border=True,
-                help="Share of days in the market with a positive gross return.")
-    c[4].metric("Costs paid", th.pct(net["total_cost"], 2), border=True,
-                help="Sum of the daily transaction-cost returns (per-side cost × traded exposure).")
-
-
-SUMMARY_ROWS = {**bt.MEASURE_LABELS, "n_rebalance_days": "Rebalance days",
-                "mean_abs_exposure": "Mean |exposure|", "n_days": "Days"}
-COUNT_ROWS = ("Rebalance days", "Days")
+    kpis = views.backtest_kpis(b)
+    for col, k in zip(st.columns(len(kpis)), kpis):
+        metric(col, k)
 
 
 def summary_display(b: BacktestResult):
-    table = b.summary[list(SUMMARY_COLUMNS)].rename(columns=SUMMARY_COLUMNS)
-    table = table.rename(index=SUMMARY_ROWS)
-    table.index.name = "Measure"
-    rows = {**{m: th.pct for m in PCT_MEASURES}, "Sharpe": th.fixed(2), "Calmar": th.fixed(2),
-            "Turnover": th.fixed(1), **{m: th.count for m in COUNT_ROWS}}
-    return th.table(table, rows=rows, signed_rows=SIGNED_MEASURES)
-
-
-def settings_line(b: BacktestResult) -> str:
-    d = b.description
-    return (f"{d} | risk-free {d.risk_free_rate:g} | missing-forecast days {d.n_missing_forecast_days}"
-            f" · undefined-return days {d.n_undefined_return_days}"
-            f" · open-fallback days {d.n_open_fallback_days}")
+    return th.table(views.summary_frame(b), rows=views.summary_formatters(), signed_rows=SIGNED_MEASURES)
 
 
 def render_backtest(result: RunResult, prices: pd.DataFrame, knobs: bt.BacktestKnobs, stale: bool) -> None:
@@ -416,11 +290,8 @@ def render_backtest(result: RunResult, prices: pd.DataFrame, knobs: bt.BacktestK
         show_error(b)
         return
     d = b.description
-    run_header(f"Backtest · {asset_name(req.ticker)} · {registry.get(req.model).label}",
-               [req.ticker, SHOWN_TARGETS[req.target], f"h = {req.horizon}", SCHEME_LABELS[req.scheme],
-                f"{d.start.date()} → {d.end.date()}", f"{d.n_days} days",
-                SIGNAL_LABELS.get(knobs.signal_mode, knobs.signal_mode),
-                f"cost {knobs.cost_per_side * 100:g}% per side"])
+    head = views.backtest_header(result, b, knobs)
+    run_header(head["title"], head["chips"])
     backtest_kpis(b)
     how_to_read("backtest")
     chart(equity_chart(b, prices), "bt_equity")
@@ -432,10 +303,10 @@ def render_backtest(result: RunResult, prices: pd.DataFrame, knobs: bt.BacktestK
     st.markdown("**Performance** (before and after transaction costs)")
     st.dataframe(summary_display(b), key="bt_summary",
                  height=36 * (len(b.summary) + 1) + 4)   # every measure visible, no inner scroll
-    st.caption(settings_line(b))
+    st.caption(views.settings_line(b))
     for note in d.notes:
         st.caption(note)
-    stem = f"{req.ticker}_{req.model}_{req.target}_h{req.horizon}_{req.scheme}_backtest".replace("=", "")
+    stem = views.export_stem(req, "_backtest")
     c1, c2, _ = st.columns([1, 1, 3])
     c1.download_button("Ledger (CSV)", ledger_csv(b), file_name=f"{stem}.csv", mime="text/csv",
                        key="dl_bt_csv")
@@ -486,9 +357,7 @@ def render_backtest_settings(sb, settings) -> bt.BacktestKnobs:
         if not issues:
             state.knobs = knobs
         st.button("Reset", key="bt_reset", on_click=_reset_knobs)
-        fixed = load_backtest_settings()
-        st.caption(f"Fixed in configs/backtest.yaml: missing forecast = {fixed.missing_forecast}, "
-                   f"risk-free rate = {fixed.risk_free_rate:g}.")
+        st.caption(views.fixed_backtest_caption())
     return state.knobs
 
 
@@ -500,12 +369,12 @@ MAX_DIRECT_LABELS = 5        # more lines than this: legend and table only (labe
 def overlay_chart(lb: bt.Leaderboard, prices: pd.DataFrame) -> go.Figure:
     fig, ends = go.Figure(), []
     for label, res in lb.backtests.results.items():
-        eq = anchored_equity(res, prices)["Strategy net"]
+        eq = views.equity_series(res, prices)["Strategy net"]
         name = bt.display_label(label)
         fig.add_trace(go.Scatter(x=eq.index, y=eq, name=name, line=th.series_line(label)))
         ends.append((name, eq.index[-1], float(eq.iloc[-1])))
     first = next(iter(lb.backtests.results.values()))
-    eq = anchored_equity(first, prices)["Buy-and-hold"]
+    eq = views.equity_series(first, prices)["Buy-and-hold"]
     fig.add_trace(go.Scatter(x=eq.index, y=eq, name="Buy-and-hold", line=th.series_line(th.BUY_HOLD_KEY)))
     ends.append(("Buy-and-hold", eq.index[-1], float(eq.iloc[-1])))
     fig.add_hline(y=1.0, line={"color": th.AXIS, "width": 1})
@@ -533,56 +402,27 @@ def sharpe_chart(lb: bt.Leaderboard, basis: str) -> go.Figure:
 
 
 def leaderboard_table(lb: bt.Leaderboard, basis: str):
-    view = bt.measure_view(lb, basis)
-    pcts = ("Total return", "Annual return", "Annual volatility", "Max drawdown", "Time in market",
-            "Hit rate", "Total cost")
-    cols = {**{f"{m} ({basis})": th.pct for m in pcts},
-            **{f"{m} ({basis})": th.fixed(2) for m in ("Sharpe", "Calmar")},
-            f"Turnover ({basis})": th.fixed(1), "RMSE": (lambda v: th.num(v, 4)), "MAE": (lambda v: th.num(v, 4)),
-            "MAPE (%)": th.fixed(2), "Directional accuracy": th.pct, "RMSE / naive": th.fixed(3),
-            "Balanced accuracy": th.pct, "Log loss": th.fixed(3), "Flat calls": th.pct}
-    sharpe = view[f"Sharpe ({basis})"].drop(index=[bt.display_label(th.BUY_HOLD_KEY)], errors="ignore")
-    best = sharpe.astype(float).idxmax() if sharpe.notna().any() else None
-    return th.table(view, cols=cols, highlight=best,
-                    signed_cols=[f"{m} ({basis})" for m in ("Total return", "Annual return", "Sharpe")],
-                    muted=[bt.display_label(th.BUY_HOLD_KEY), bt.display_label(th.NAIVE_KEY)])
+    cols, signed = views.leaderboard_formatters(basis)
+    return th.table(bt.measure_view(lb, basis), cols=cols, highlight=views.leaderboard_best(lb, basis),
+                    signed_cols=signed, muted=[bt.display_label(th.BUY_HOLD_KEY), bt.display_label(th.NAIVE_KEY)])
 
 
 def compare_kpis(lb: bt.Leaderboard) -> None:
-    t = lb.table
-    models = t.drop(index=[k for k in (th.BUY_HOLD_KEY,) if k in t.index])
-    sharpe = models["sharpe_net"].dropna()
-    c = st.columns(3)
-    if not sharpe.empty:
-        best = sharpe.idxmax()
-        c[0].metric(f"Best net Sharpe · {bt.display_label(best)}", th.num(sharpe[best], 3), border=True,
-                    help="Highest Sharpe ratio after costs among the compared models and the naive "
-                         "baseline.")
-        d = th.pp_delta(models.loc[best, "total_return_net"],
-                        t.loc[th.BUY_HOLD_KEY, "total_return_net"] if th.BUY_HOLD_KEY in t.index else None,
-                        against="B&H")
-        c[1].metric("Its net total return", th.pct(models.loc[best, "total_return_net"], signed=True), d,
-                    delta_color=th.delta_color(d), delta_arrow=th.delta_arrow(d), border=True,
-                    help="Net total return of the best-Sharpe model; B&H = buy-and-hold.")
-    if th.BUY_HOLD_KEY in t.index:
-        c[2].metric("Buy-and-hold net Sharpe", th.num(t.loc[th.BUY_HOLD_KEY, "sharpe_net"], 3), border=True,
-                    help="The passive benchmark over the same days.")
+    kpis = views.compare_kpis(lb)
+    for col, k in zip(st.columns(3), kpis):
+        metric(col, k)
 
 
 def render_leaderboard(lb: bt.Leaderboard, run: bt.ComparisonRun, prices: pd.DataFrame) -> None:
-    r, d = lb.request, lb.description
-    start, end, n = lb.period
-    st.subheader(f"Leaderboard · {r.ticker} · {SHOWN_TARGETS[r.target]} · h = {r.horizon} · "
-                 f"{SCHEME_LABELS[r.scheme]}")
-    st.markdown(th.chips([f"evaluation: {d['evaluation']}", "out of sample, never the holdout",
-                          f"{start.date()} → {end.date()}", f"{n} days"]), unsafe_allow_html=True)
+    r = lb.request
+    head = views.leaderboard_header(lb)
+    st.subheader(head["title"])
+    st.markdown(th.chips(head["chips"]), unsafe_allow_html=True)
     compare_kpis(lb)
     how_to_read("compare")
     basis = st.segmented_control("Figures", ["net", "gross"], key="cmp_basis", default="net", required=True,
                                  format_func=lambda b: "Net of costs" if b == "net" else "Gross (before costs)")
-    st.caption(f"Showing {'net' if basis == 'net' else 'gross'} figures · sorted by net Sharpe "
-               "(click a column to sort) · cost "
-               f"{d['cost_per_side'] * 100:g}% per side · {d['signal_mode']} · fill {d['fill']}")
+    st.caption(views.leaderboard_caption(lb, basis))
     st.markdown(f"**Sharpe ranking** ({'net of costs' if basis == 'net' else 'before costs'})")
     chart(sharpe_chart(lb, basis), "cmp_sharpe")
     st.dataframe(leaderboard_table(lb, basis), key="cmp_table")
@@ -620,13 +460,11 @@ def render_compare(req: RunRequest, target: str, settings, knobs: bt.BacktestKno
     for issue in issues:
         st.error(issue.message)
     if not issues:
-        est = bt.estimate_comparison(creq, settings=settings, runs=state.results)
-        if est.n_fits is not None:
-            st.caption(f"About {est.n_fits} fits ({len(creq.models) - len(est.reused)} models × "
-                       f"{est.n_folds} folds + naive); {len(est.reused)} reused from finished runs.")
-        if est.slow and creq.scheme == "walk_forward":
-            st.warning(", ".join(registry.get(m).label for m in est.slow) + " refit once per fold: "
-                       "this comparison may take several minutes. You can stop it while it runs.")
+        est = views.compare_estimate_view(creq, settings, state.results)
+        if est["text"]:
+            st.caption(est["text"])
+        if est["slow_warning"]:
+            st.warning(est["slow_warning"])
     clicked = st.button("Compare models", key="cmp_run", type="primary",
                         disabled=bool(issues) or blocked or bool(state.running))
 
@@ -766,15 +604,13 @@ def main() -> None:
     if not issues and scheme == "walk_forward":
         n = service.estimate_folds(req, settings=settings)
         if n is not None:
-            sb.caption(f"About {n} folds × 1 model (direction classifier)." if registry.is_classifier(model)
-                       else f"About {n} folds × 2 models (selected model and naive baseline).")
-            if model in settings.slow_models:
-                sb.warning(f"{registry.get(model).label} refits once per fold: this run may take a "
-                           "minute or more. You can stop it while it runs.")
+            sb.caption(views.fold_estimate_text(model, n))
+            slow = views.slow_model_warning(model, settings)
+            if slow:
+                sb.warning(slow)
 
     if final_eval:
-        st.error("The final holdout is unlocked (holdout.mode: final_eval in configs/data.yaml). "
-                 "The forecast UI only runs in development mode; run final evaluation outside the app.")
+        st.error(views.HOLDOUT_LOCKED)
     run_clicked = sb.button("Run", key="run", type="primary", disabled=bool(issues) or final_eval,
                             icon=":material/play_arrow:", width="stretch")
     try:
@@ -846,15 +682,6 @@ def main() -> None:
         unsafe_allow_html=True)
 
 
-LANDING_STEPS = [
-    ("Choose a coin and a model", "Bitcoin (the focus asset), Ethereum, Solana, BNB or XRP; GARCH, "
-     "Kalman filter, RNN, LSTM or a direction classifier; price or log-return target; horizon 1, 5 "
-     "or 10 days."),
-    ("Score it out of sample", "Purged walk-forward folds refit the model on past data only, and every "
-     "error is compared with the naive \"tomorrow = today\" baseline."),
-    ("Trade the forecasts", "The Backtest tab turns forecasts into next-day positions after costs; "
-     "Compare models ranks every model against buy-and-hold on the same days."),
-]
 
 
 def render_landing() -> None:
