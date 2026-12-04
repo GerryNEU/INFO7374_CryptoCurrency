@@ -287,9 +287,9 @@ without overlap.
 
 **Exports**
 
-- **FR-018**: The user MUST be able to download the backtest ledger (CSV), the backtest summary
-  (JSON), the leaderboard (CSV) and the comparison (JSON), with the same content the existing export
-  functions produce.
+- **FR-018**: The user MUST be able to download the forecasts or predictions (CSV), the run report
+  (JSON), the backtest ledger (CSV), the backtest summary (JSON), the leaderboard (CSV) and the
+  comparison (JSON), with the same content the existing export functions produce.
 
 **Single source of numbers**
 
@@ -347,7 +347,8 @@ without overlap.
   quick split, a direction classifier), every displayed metric, backtest figure and leaderboard
   value equals the Streamlit app's to the last displayed digit.
 - **SC-003**: Invalid inputs show their error within half a second of the edit, with no download.
-- **SC-004**: After Stop, the run ends and the page confirms within 3 seconds.
+- **SC-004**: After Stop, the page confirms within 3 seconds that the run was stopped and nothing
+  was saved; computation halts at the end of the fold in progress, as in the Streamlit app.
 - **SC-005**: A backtest settings change updates the page within 1 second for a 5-year daily run.
 - **SC-006**: A first-time user can run a forecast, open its backtest and compare two models
   without help in under 3 minutes.
