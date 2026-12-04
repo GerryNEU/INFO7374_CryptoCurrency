@@ -45,11 +45,6 @@ def how_to_read(tab: str) -> None:
             st.markdown(f"- {line}")
 
 
-def value_formatter(target: str):
-    """Forecast values: percentages for log returns, prices with two decimals."""
-    return views.value_formatter(target)
-
-
 def metric(col, k: dict) -> None:
     """``st.metric`` from a views KPI: same value text, delta text, colour and arrow (FR-020)."""
     d = k["delta"]
@@ -135,10 +130,6 @@ def forward_chart(result: RunResult) -> go.Figure:
                     hoverformat=".2%" if target == "log_return" else ",.2f")
 
 
-def metrics_table(result: RunResult) -> pd.DataFrame:
-    return views.metrics_frame(result)
-
-
 def forecast_kpis(result: RunResult) -> None:
     kpis = views.forecast_kpis(result)
     for col, k in zip(st.columns(len(kpis)), kpis):
@@ -156,7 +147,7 @@ def render_result(result: RunResult) -> None:
     how_to_read("forecast")
     chart(scored_chart(result), "scored_chart")
     st.markdown("**Error metrics** (same test rows for the model and the naive baseline)")
-    st.dataframe(th.table(metrics_table(result), cols=views.metrics_formatters(),
+    st.dataframe(th.table(views.metrics_frame(result), cols=views.metrics_formatters(),
                           highlight=registry.get(req.model).label), key="metrics")
 
     with st.container(border=True, key="forward_box"):
@@ -243,18 +234,13 @@ def render_classification(result: RunResult) -> None:
 
 # ----------------------------------------------------------------------------- backtest helpers (008)
 
-def anchored_equity(b: BacktestResult, prices: pd.DataFrame) -> pd.DataFrame:
-    """Equity series with a 1.0 anchor on the price row before the first backtest day (FR-003)."""
-    return views.equity_series(b, prices)
-
-
 EQUITY_LINES = {"Strategy net": {"color": th.ACCENT, "width": 2},
                 "Strategy gross": {"color": th.ACCENT, "dash": "dot", "width": 1.5},
                 "Buy-and-hold": th.series_line(th.BUY_HOLD_KEY)}
 
 
 def equity_chart(b: BacktestResult, prices: pd.DataFrame) -> go.Figure:
-    eq = anchored_equity(b, prices)
+    eq = views.equity_series(b, prices)
     fig = go.Figure([go.Scatter(x=eq.index, y=eq[c], name=c, line=EQUITY_LINES[c]) for c in eq.columns])
     fig.add_hline(y=1.0, line={"color": th.AXIS, "width": 1})
     return th.style(fig, height=390, ytitle="Equity (start = 1)", yformat=".2f")
@@ -288,10 +274,6 @@ def summary_display(b: BacktestResult):
     return th.table(views.summary_frame(b), rows=views.summary_formatters(), signed_rows=SIGNED_MEASURES)
 
 
-def settings_line(b: BacktestResult) -> str:
-    return views.settings_line(b)
-
-
 def render_backtest(result: RunResult, prices: pd.DataFrame, knobs: bt.BacktestKnobs, stale: bool) -> None:
     """Backtest tab (contracts/ui.md): engine on the run's own forecasts, no refit (FR-002)."""
     state, req = st.session_state, result.request
@@ -321,7 +303,7 @@ def render_backtest(result: RunResult, prices: pd.DataFrame, knobs: bt.BacktestK
     st.markdown("**Performance** (before and after transaction costs)")
     st.dataframe(summary_display(b), key="bt_summary",
                  height=36 * (len(b.summary) + 1) + 4)   # every measure visible, no inner scroll
-    st.caption(settings_line(b))
+    st.caption(views.settings_line(b))
     for note in d.notes:
         st.caption(note)
     stem = views.export_stem(req, "_backtest")
@@ -387,12 +369,12 @@ MAX_DIRECT_LABELS = 5        # more lines than this: legend and table only (labe
 def overlay_chart(lb: bt.Leaderboard, prices: pd.DataFrame) -> go.Figure:
     fig, ends = go.Figure(), []
     for label, res in lb.backtests.results.items():
-        eq = anchored_equity(res, prices)["Strategy net"]
+        eq = views.equity_series(res, prices)["Strategy net"]
         name = bt.display_label(label)
         fig.add_trace(go.Scatter(x=eq.index, y=eq, name=name, line=th.series_line(label)))
         ends.append((name, eq.index[-1], float(eq.iloc[-1])))
     first = next(iter(lb.backtests.results.values()))
-    eq = anchored_equity(first, prices)["Buy-and-hold"]
+    eq = views.equity_series(first, prices)["Buy-and-hold"]
     fig.add_trace(go.Scatter(x=eq.index, y=eq, name="Buy-and-hold", line=th.series_line(th.BUY_HOLD_KEY)))
     ends.append(("Buy-and-hold", eq.index[-1], float(eq.iloc[-1])))
     fig.add_hline(y=1.0, line={"color": th.AXIS, "width": 1})

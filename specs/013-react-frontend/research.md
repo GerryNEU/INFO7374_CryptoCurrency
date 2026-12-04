@@ -201,3 +201,18 @@ reusing `load_data` reuses the cache and the cleaning.
   at the end of the current fold. The spec is updated to say so.
 - **FR-018** omitted two exports the Streamlit Forecast tab already has: forecasts/predictions
   (CSV) and the run report (JSON). They are added for parity.
+
+## R12. Changes made during implementation
+
+- **TypeScript 5.9, not 7.** The Vite template ships TypeScript 7 (native compiler), which has no JS API;
+  `openapi-typescript` needs it, so the project pins `typescript ~5.9`.
+- **oxlint instead of ESLint.** The template's oxlint runs the React, jsx-a11y, TypeScript and Vitest
+  rule sets much faster; `prefer-tag-over-role` (valid ARIA such as `role="status"`) and the fast-refresh
+  export rule are off.
+- **`httpx2`.** Starlette 1.x's test client uses `httpx2`; `requirements.txt` lists it instead of `httpx`.
+- **shadcn/ui-style components written directly on Radix** (`web/src/components/ui/`), without the
+  shadcn CLI, to keep the dependency list short.
+- **View types in TypeScript are hand-written** (`web/src/api/types.ts`) because view payloads are plain
+  dicts in OpenAPI; `web/src/test/fixtures.ts` makes the real exported payloads type-check against them.
+- **Backtest knobs are shared through the URL query** (carried by the navigation) instead of a separate
+  store, so Backtest and Compare always use one set of knobs and a link reproduces the view.

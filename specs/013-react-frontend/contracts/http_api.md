@@ -18,6 +18,7 @@ service/backtesting/views/overview function and serialises its result. No handle
 | 409 | a job is already active; body adds `"active_job": Job` |
 | 422 | `validate_request` / `validate_comparison` / `validate_knobs` issues; `issues` filled |
 | 423 | `holdout.mode` is not `dev` (FR-004); `step: "config"` |
+| 502 | a data-provider failure inside a request (`step: "data"`) |
 | 500 | unexpected error, converted with `to_user_error` |
 
 Every endpoint that loads data, fits, backtests or compares calls `service.ensure_dev_mode()` first
@@ -57,7 +58,7 @@ Job            {job_id, kind, status, stage, progress:{done,total,label,fold}, r
 
 | Method & path | Returns |
 |---|---|
-| `POST /api/runs` body `RunRequestIn` | 200 `{run_id, job: null}` if the result exists (FR-007); else 202 `{run_id, job: Job}`; 409 if a job is active; 422 issues; 423 locked |
+| `POST /api/runs` body `RunRequestIn` | 200 `{result_id, job: null}` if the result exists (FR-007); else 202 `{result_id, job: Job}` (the same job again if this request is already running); 409 if another job is active; 422 issues; 423 locked |
 | `GET /api/runs/{run_id}` | `{request, kind, view: ForecastView \| ClassificationView}` |
 | `GET /api/runs/{run_id}/forecasts.csv` | `text/csv` — `report.forecasts_csv` |
 | `GET /api/runs/{run_id}/report.json` | `application/json` — `report.report_json` |
@@ -74,7 +75,7 @@ Job            {job_id, kind, status, stage, progress:{done,total,label,fold}, r
 
 | Method & path | Returns |
 |---|---|
-| `POST /api/comparisons` body `ComparisonIn` | 200 `{comparison_id, job: null}` if done; 202 `{comparison_id, job}`; 409; 422; 423 |
+| `POST /api/comparisons` body `ComparisonIn` | 200 `{result_id, job: null}` if done; 202 `{result_id, job}`; 409; 422; 423 |
 | `GET /api/comparisons/{comparison_id}/leaderboard` + `KnobsQuery` + `basis=net\|gross` | `LeaderboardView` |
 | `GET /api/comparisons/{comparison_id}/leaderboard.csv` + `KnobsQuery` | `bt.leaderboard_csv` |
 | `GET /api/comparisons/{comparison_id}/comparison.json` + `KnobsQuery` | `bt.comparison_json` |

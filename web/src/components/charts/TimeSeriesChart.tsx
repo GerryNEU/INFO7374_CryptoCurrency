@@ -151,7 +151,7 @@ export function TimeSeriesChart({
       const pts = (band.band ?? [])
         .filter(([, lo, hi]) => lo !== null && hi !== null)
         .map(([t, lo, hi]) => ({ time: t as Time, lower: lo as number, upper: hi as number }))
-      primitive = new BandPrimitive(pts, withAlpha(seriesStyle(band.color_key, theme).color, theme === 'dark' ? 0.18 : 0.14))
+      primitive = new BandPrimitive(pts, withAlpha(seriesStyle(band.color_key, theme).color, theme === 'dark' ? 0.13 : 0.14))
       main.attachPrimitive(primitive)
     }
     if (baseline !== undefined && main) {
@@ -243,7 +243,7 @@ export function TimeSeriesChart({
                 type="button"
                 aria-pressed={!off}
                 onClick={() => toggle(s.key)}
-                className={cn('inline-flex h-7 items-center gap-2 rounded-md px-2 text-xs transition-colors hover:bg-raised', off ? 'text-faint' : 'text-ink')}
+                className={cn('inline-flex h-7 items-center gap-2 rounded-md px-2 text-xs transition-colors hover:bg-raised', off ? 'text-muted line-through decoration-[var(--ink-faint)]' : 'text-ink')}
               >
                 <span
                   aria-hidden

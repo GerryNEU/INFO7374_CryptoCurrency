@@ -21,19 +21,21 @@ function LabFacts({ meta }: { meta: Meta }) {
     { label: 'Cost per side', value: `${(meta.backtest.defaults.cost_per_side * 100).toFixed(2)}%`, sub: 'every backtest pays it' },
   ]
   return (
-    <dl className="relative grid grid-cols-2 gap-px self-center overflow-hidden rounded-xl border border-border bg-border">
-      {facts.map((f) => (
-        <div key={f.label} className="bg-raised px-4 py-3.5">
-          <dt className="eyebrow">{f.label}</dt>
-          <dd className="num mt-1 text-xl font-semibold text-ink">{f.value}</dd>
-          <dd className="mt-0.5 truncate text-[11px] text-muted">{f.sub}</dd>
-        </div>
-      ))}
-      <div className="col-span-2 flex items-center gap-2 bg-raised px-4 py-3 text-xs text-muted">
+    <div className="relative self-center overflow-hidden rounded-xl border border-border bg-border">
+      <dl className="grid grid-cols-2 gap-px">
+        {facts.map((f) => (
+          <div key={f.label} className="bg-raised px-4 py-3.5">
+            <dt className="eyebrow">{f.label}</dt>
+            <dd className="num mt-1 text-xl font-semibold text-ink">{f.value}</dd>
+            <dd className="mt-0.5 truncate text-[11px] text-muted">{f.sub}</dd>
+          </div>
+        ))}
+      </dl>
+      <p className="mt-px flex items-center gap-2 bg-raised px-4 py-3 text-xs text-muted">
         <span aria-hidden className="relative flex size-2"><span className="absolute inline-flex size-full animate-ping rounded-full bg-pos opacity-60" /><span className="relative inline-flex size-2 rounded-full bg-pos" /></span>
         Development mode · final holdout from <span className="num whitespace-nowrap text-ink">{meta.holdout.cutoff}</span> locked
-      </div>
-    </dl>
+      </p>
+    </div>
   )
 }
 

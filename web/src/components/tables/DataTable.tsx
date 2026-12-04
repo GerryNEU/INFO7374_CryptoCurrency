@@ -37,13 +37,13 @@ export function DataTable({ table, caption, sortable = false, dense = false, ren
   return (
     // A focusable scroll region so keyboard users can scroll wide tables (axe: scrollable-region-focusable).
     // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex
-    <div className={cn('overflow-x-auto', className)} role="region" aria-label={label ?? caption ?? 'Table'} tabIndex={0}>
+    <div className={cn('overflow-x-auto', className)} role="region" aria-label={`${label ?? caption ?? 'Data'} (table)`} tabIndex={0}>
       <table className="w-full border-collapse text-sm">
         {caption && <caption className="sr-only">{caption}</caption>}
         <thead>
           <tr className="border-b border-border">
             <th scope="col" className={cn(pad, 'text-left text-xs font-medium whitespace-nowrap text-muted')}>
-              {table.index_label ?? ''}
+              {table.index_label ?? <span className="sr-only">Row</span>}
             </th>
             {table.columns.map((c) => {
               const active = sort?.key === c.key

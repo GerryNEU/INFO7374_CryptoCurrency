@@ -67,7 +67,7 @@
     @apply text-[11px] font-semibold tracking-[0.12em] text-muted uppercase;
   }
   .card {
-    @apply rounded-xl border border-border bg-surface;
+    @apply min-w-0 rounded-xl border border-border bg-surface;
     box-shadow: var(--shadow-card);
   }
   .skeleton {

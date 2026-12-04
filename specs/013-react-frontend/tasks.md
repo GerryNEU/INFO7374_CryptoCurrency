@@ -195,18 +195,18 @@ the Streamlit Compare tab's.
 
 ### Tests for User Story 4 (write first, see them fail)
 
-- [ ] T074 [P] [US4] Write `tests/api/test_static.py`: with a temporary `web/dist/index.html`, `create_app()` serves it at `/` and for unknown non-`/api` paths (SPA fallback), and `/api/*` 404s stay JSON (FR-027)
-- [ ] T075 [P] [US4] Write `web/src/test/a11y.test.tsx`: `vitest-axe` on every page component with fixture data in both themes, no violations
-- [ ] T076 [P] [US4] Write `web/e2e/demo.spec.ts` (Playwright against an API started on fixture data with `INFO7374_CONFIG_DIR` and the fake fetcher): Overview → quick start → run → backtest → compare; Stop mid-run; reload mid-run reattaches; `@axe-core/playwright` finds no serious/critical issues per page and theme; 768 px viewport has no horizontal overflow; timing checks on a 5-year daily fixture: a field error appears < 0.5 s after the edit (SC-003) and a backtest knob change updates the page < 1 s (SC-005)
+- [X] T074 [P] [US4] Write `tests/api/test_static.py`: with a temporary `web/dist/index.html`, `create_app()` serves it at `/` and for unknown non-`/api` paths (SPA fallback), and `/api/*` 404s stay JSON (FR-027)
+- [X] T075 [P] [US4] Write `web/src/test/a11y.test.tsx`: `vitest-axe` on every page component with fixture data in both themes, no violations
+- [X] T076 [P] [US4] Write `web/e2e/demo.spec.ts` (Playwright against an API started on fixture data with `INFO7374_CONFIG_DIR` and the fake fetcher): Overview → quick start → run → backtest → compare; Stop mid-run; reload mid-run reattaches; `@axe-core/playwright` finds no serious/critical issues per page and theme; 768 px viewport has no horizontal overflow; timing checks on a 5-year daily fixture: a field error appears < 0.5 s after the edit (SC-003) and a backtest knob change updates the page < 1 s (SC-005)
 
 ### Implementation for User Story 4
 
-- [ ] T077 [P] [US4] Add count-up to `KpiCard.tsx` and route transitions in `web/src/components/layout/AppShell.tsx` with Motion (≤ 600 ms and ≤ 200 ms), disabled under `prefers-reduced-motion` (contracts/ui.md Visual system)
-- [ ] T078 [P] [US4] Add skeleton placeholders for the Overview cards, KPI strip, charts and tables in `web/src/components/feedback/Skeleton.tsx`, and an `EmptyState`/`ErrorState` pair with a next-step action used by every page
-- [ ] T079 [P] [US4] Finish the light theme: every chart re-applies palette and grid colours on theme change; persisted choice applied before first paint (inline script in `web/index.html`) (FR-023)
-- [ ] T080 [P] [US4] Responsive pass: input rail becomes a toggleable drawer below 1280 px, KPI strip wraps, tables scroll inside their card, no horizontal page overflow at 768 px (FR-025)
-- [ ] T081 [US4] Accessibility pass: visible focus rings, skip-to-content link, chart `aria-label` summaries, live region for job progress, fix every finding from T075/T076 (FR-026)
-- [ ] T082 [US4] Implement `python -m src.api` in `src/api/__main__.py` (Uvicorn on `ApiSettings.host`/`port`) and the `web/dist` static mount with SPA fallback in `src/api/main.py` (research.md R9)
+- [X] T077 [P] [US4] Add count-up to `KpiCard.tsx` and route transitions in `web/src/components/layout/AppShell.tsx` with Motion (≤ 600 ms and ≤ 200 ms), disabled under `prefers-reduced-motion` (contracts/ui.md Visual system)
+- [X] T078 [P] [US4] Add skeleton placeholders for the Overview cards, KPI strip, charts and tables in `web/src/components/feedback/Skeleton.tsx`, and an `EmptyState`/`ErrorState` pair with a next-step action used by every page
+- [X] T079 [P] [US4] Finish the light theme: every chart re-applies palette and grid colours on theme change; persisted choice applied before first paint (inline script in `web/index.html`) (FR-023)
+- [X] T080 [P] [US4] Responsive pass: input rail becomes a toggleable drawer below 1280 px, KPI strip wraps, tables scroll inside their card, no horizontal page overflow at 768 px (FR-025)
+- [X] T081 [US4] Accessibility pass: visible focus rings, skip-to-content link, chart `aria-label` summaries, live region for job progress, fix every finding from T075/T076 (FR-026)
+- [X] T082 [US4] Implement `python -m src.api` in `src/api/__main__.py` (Uvicorn on `ApiSettings.host`/`port`) and the `web/dist` static mount with SPA fallback in `src/api/main.py` (research.md R9)
 
 **Checkpoint**: quickstart rows 18–21 pass; all stories pass.
 
@@ -214,10 +214,10 @@ the Streamlit Compare tab's.
 
 ## Phase 7: Polish & Cross-Cutting Concerns
 
-- [ ] T083 Delete the Streamlit helpers made redundant by T039/T058/T067 from `src/app/streamlit_app.py` and drop parity assertions that compared against them, keeping the view-vs-formatter parity tests
-- [ ] T084 [P] Update `CLAUDE.md` (Project Goal UI line, App layer with `src/api/` and `web/`, Technology Stack, Common Commands, Directory Structure, roadmap row 013 status) and add a `web/README.md` with the scripts
-- [ ] T085 [P] Record a short design note with screenshots of each page in both themes under `docs/ui/` for the report
-- [ ] T086 Run the full gates: `pytest`, `pytest tests/app` (Streamlit AppTest page tests), `npm --prefix web run typecheck`, `lint`, `test`, `build`, and `e2e`; then walk through every row of `specs/013-react-frontend/quickstart.md` manually and note the results in the PR
+- [X] T083 Delete the Streamlit helpers made redundant by T039/T058/T067 from `src/app/streamlit_app.py` and drop parity assertions that compared against them, keeping the view-vs-formatter parity tests
+- [X] T084 [P] Update `CLAUDE.md` (Project Goal UI line, App layer with `src/api/` and `web/`, Technology Stack, Common Commands, Directory Structure, roadmap row 013 status) and add a `web/README.md` with the scripts
+- [X] T085 [P] Record a short design note with screenshots of each page in both themes under `docs/ui/` for the report
+- [X] T086 Run the full gates: `pytest`, `pytest tests/app` (Streamlit AppTest page tests), `npm --prefix web run typecheck`, `lint`, `test`, `build`, and `e2e`; then walk through every row of `specs/013-react-frontend/quickstart.md` manually and note the results in the PR
 
 ---
 

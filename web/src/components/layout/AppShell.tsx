@@ -1,4 +1,5 @@
 import { Activity, Moon, Sun } from 'lucide-react'
+import { motion, useReducedMotion } from 'motion/react'
 import type { ReactNode } from 'react'
 import { NavLink, useLocation } from 'react-router'
 import { cn } from '@/lib/cn'
@@ -27,6 +28,18 @@ function ThemeToggle() {
   )
 }
 
+/** Fade and lift each page in on navigation (≤ 200 ms; none under reduced motion, FR-026). */
+function PageTransition({ children }: { children: ReactNode }) {
+  const { pathname } = useLocation()
+  const reduce = useReducedMotion()
+  if (reduce) return <>{children}</>
+  return (
+    <motion.div key={pathname} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2, ease: 'easeOut' }}>
+      {children}
+    </motion.div>
+  )
+}
+
 /** Top bar + page. The query string is carried by every nav link, so pages share inputs and knobs. */
 export function AppShell({ children, jobSlot }: { children: ReactNode; jobSlot?: ReactNode }) {
   const { search } = useLocation()
@@ -38,7 +51,7 @@ export function AppShell({ children, jobSlot }: { children: ReactNode; jobSlot?:
       </a>
       <header className="sticky top-0 z-40 border-b border-border bg-bg/80 backdrop-blur-xl">
         <div className="mx-auto flex h-14 max-w-[1680px] items-center gap-4 px-4 lg:px-6">
-          <NavLink to={{ pathname: '/', search }} className="flex items-center gap-2.5 pr-2" aria-label="Crypto Forecast Lab home">
+          <NavLink to={{ pathname: '/', search }} className="flex items-center gap-2.5 pr-2">
             <span className="grid size-8 place-items-center rounded-lg bg-accent text-white shadow-[0_6px_18px_-6px_var(--accent)]">
               <Activity className="size-4" aria-hidden />
             </span>
@@ -71,7 +84,7 @@ export function AppShell({ children, jobSlot }: { children: ReactNode; jobSlot?:
         </div>
       </header>
       <main id="main" tabIndex={-1} className="mx-auto max-w-[1680px] px-4 py-5 outline-none lg:px-6">
-        {children}
+        <PageTransition>{children}</PageTransition>
       </main>
     </div>
   )
