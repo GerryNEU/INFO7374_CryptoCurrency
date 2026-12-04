@@ -14,10 +14,13 @@ ui.md, config_schema.md), quickstart.md
 `web/` typecheck, build and test scripts to pass. Python tests stay offline: they use `FakeFetcher`
 and the temporary config from `tests/conftest.py`, and the `TINY` neural-net overrides and
 `make_request` helper from `tests/app/conftest.py`. Front-end tests mock the API with MSW and use
-fixtures exported from real view models (T040).
+fixtures exported from real view models (T043).
 
 **Organization**: tasks are grouped by user story (US1–US4 from spec.md), so each story can be built,
 tested and demoed on its own.
+
+**Phase numbering**: plan.md's delivery phases 0–4 map to tasks.md Phases 1–2 (plan phase 0),
+3 (plan 1), 4 (plan 2), 5 (plan 3) and 6 (plan 4); Phase 7 is wrap-up.
 
 ## Format: `[ID] [P?] [Story] Description`
 
@@ -52,30 +55,33 @@ web shell. Every user story depends on this phase.
 - [ ] T008 [P] Write `tests/app/test_formatting.py`: `num`, `pct`, `fixed`, `count`, `pp_delta`, `ratio_delta`, `diff_delta`, `same_as`, `tone` give the same output as today's `src/app/theme.py` functions on finite, NaN, None and ±inf inputs (contracts/views.md `formatting.py`)
 - [ ] T009 [P] Extend `tests/app/test_settings.py` with the `api` block: parsed into `AppSettings.api`; each key in contracts/config_schema.md rejected with a `ConfigError` naming its dotted path when missing or out of range; update `tests/conftest.py` so the temporary config includes the block
 - [ ] T010 [P] Write `tests/app/test_views.py` (core part): `views.py` imports neither `streamlit` nor `plotly` (subprocess import check); `cell()` and `table()` output passes `json.dumps(..., allow_nan=False)`; `table()` cell `text` equals the `theme.table` formatter output, and `highlight`/`muted`/`tone` follow the same arguments (data-model.md View models: Cell, Table)
-- [ ] T011 [P] Write `tests/api/conftest.py`: `app` fixture built by `create_app()` with a fresh `AppState`; `client` (FastAPI `TestClient`); `FakeFetcher` with a call counter injected through `service.get_fetcher`; `TINY` model overrides through `service.MODEL_OVERRIDES`; a `locked` fixture that sets `holdout.mode: final_eval` in the temporary config
+- [ ] T011 [P] Create `tests/api/__init__.py` and write `tests/api/conftest.py`: `app` fixture built by `create_app()` with a fresh `AppState`; `client` (FastAPI `TestClient`); `FakeFetcher` with a call counter injected through `service.get_fetcher`; `TINY` model overrides through `service.MODEL_OVERRIDES`; a `locked` fixture that sets `holdout.mode: final_eval` in the temporary config
 - [ ] T012 [P] Write `tests/api/test_meta.py`: `GET /api/meta` returns the five in-scope assets, `registry.selectable()` models with label, kind, note and slow flag, horizons, schemes, defaults from `default_dates`, knob defaults, bounds and steps, `how_to_read`, and holdout `{mode, cutoff, locked}` (data-model.md Meta); `POST /api/validate` returns `issues` with the `field` names `service.validate_request` uses, `folds` and `slow_warning`, and makes zero fetcher calls (FR-002); `GET /api/backtest/validate` returns `validate_knobs` issues
 - [ ] T013 [P] Write `tests/api/test_holdout.py`: with the `locked` fixture, `GET /api/meta` reports `locked: true` and every data, fit, backtest and comparison endpoint answers 423 with `step: "config"` (FR-004); parametrize over a route list that later stories extend
+- [ ] T014 [P] Write `tests/api/test_state.py`: `run_id()` and `comparison_id()` are 16 hex characters, equal for identical requests (including a ticker alias and a classifier with a different `target`, which `RunRequest` normalises) and different when any field changes (data-model.md Identifiers: run_id, comparison_id); the backtests and leaderboards stores evict beyond `ApiSettings.cache.backtest_entries` and the data memo beyond `data_entries` (data-model.md Stores); concurrent `load_data` calls for one key hit `service.load_data` once
+- [ ] T015 [P] Write `tests/api/test_schemas.py`: `RunRequestIn`, `ComparisonIn` and `KnobsQuery` convert to `RunRequest`, `ComparisonRequest` and `BacktestKnobs`; missing knob params give `default_knobs()`; unknown enum values are rejected; `JobOut` serialises every Job field and accepts only the declared status, stage and kind values (data-model.md Job.status, Job.stage, Job.kind)
+- [ ] T016 [P] Write `tests/app/test_copy.py`: `src/app/streamlit_app.py` uses the `src/app/copy.py` objects (identity, not copies); every `registry.selectable()` model has a `MODEL_NOTES` entry; `HOW_TO_READ` has the `forecast`, `backtest` and `compare` keys
 
 ### Implementation
 
-- [ ] T014 Create `src/app/formatting.py` with the pure formatters moved from `src/app/theme.py` plus `tone()`, and make `theme.py` import them so its public names stay (contracts/views.md)
-- [ ] T015 [P] Create `src/app/copy.py` with the labels and texts moved verbatim from `src/app/streamlit_app.py` (contracts/views.md `copy.py` list), and make `streamlit_app.py` import them from there
-- [ ] T016 [P] Add `ApiSettings` (with nested cache settings) to `src/app/settings.py` and parse `configs/app.yaml → api` in `load_app_settings()` with the existing `_int`/`_positive` helpers (contracts/config_schema.md)
-- [ ] T017 Create `src/app/views.py` core builders `cell`, `table`, `header`, `holdout_notice` (data-model.md View models: Cell, Table; contracts/views.md Builders)
-- [ ] T018 Implement `src/api/schemas.py`: Pydantic v2 wire types `RunRequestIn`, `ComparisonIn`, `KnobsQuery` (fractions; missing → `default_knobs()`), `JobOut` (data-model.md Job.job_id, Job.kind, Job.request, Job.result_id, Job.status, Job.progress, Job.stage, Job.error, Job.created_at), `ErrorEnvelope`, and converters to `RunRequest`, `ComparisonRequest`, `BacktestKnobs` (contracts/http_api.md Shared wire types)
-- [ ] T019 Implement `src/api/state.py`: `AppState` holding the data, runs, comparisons, backtests and leaderboards stores with LRU bounds from `ApiSettings.cache` (data-model.md Stores); `run_id()` and `comparison_id()` as the first 16 hex chars of SHA-256 over canonical JSON (data-model.md Identifiers: run_id, comparison_id); a locked `load_data(ticker, start, end)` memo over `service.load_data` (research.md R4)
-- [ ] T020 Implement `create_app(settings=None)` in `src/api/main.py`: one `AppState` per app, CORS from `ApiSettings.cors_origins`, a `require_dev` dependency that calls `service.ensure_dev_mode()` and maps failure to 423, and exception handlers producing the error envelope for 400 (Pydantic), 404, 409, 422 (`ValidationIssue` lists), 423 and 500 (`to_user_error`) per contracts/http_api.md Error envelope
-- [ ] T021 Implement `src/api/routes/meta.py` (`GET /api/meta`, `POST /api/validate`, `GET /api/backtest/validate`) calling `load_app_settings`, `list_assets`, `registry.selectable`, `copy`, `validate_request`, `estimate_folds`, `validate_knobs`; register the router in `src/api/main.py`
-- [ ] T022 Add `python -m src.api.openapi` (in `src/api/openapi.py`) that writes `web/src/api/openapi.json` from `create_app().openapi()`, and `tests/api/test_openapi.py` asserting the committed file equals the live schema (research.md R5)
+- [ ] T017 Create `src/app/formatting.py` with the pure formatters moved from `src/app/theme.py` plus `tone()`, and make `theme.py` import them so its public names stay (contracts/views.md)
+- [ ] T018 [P] Create `src/app/copy.py` with the labels and texts moved verbatim from `src/app/streamlit_app.py` (contracts/views.md `copy.py` list), and make `streamlit_app.py` import them from there
+- [ ] T019 [P] Add `ApiSettings` (with nested cache settings) to `src/app/settings.py` and parse `configs/app.yaml → api` in `load_app_settings()` with the existing `_int`/`_positive` helpers (contracts/config_schema.md)
+- [ ] T020 Create `src/app/views.py` core builders `cell`, `table`, `header`, `holdout_notice` (data-model.md View models: Cell.value, Cell.text, Cell.tone, Table.columns, Table.rows; contracts/views.md Builders)
+- [ ] T021 Implement `src/api/schemas.py`: Pydantic v2 wire types `RunRequestIn`, `ComparisonIn`, `KnobsQuery` (fractions; missing → `default_knobs()`), `JobOut` (data-model.md Job.job_id, Job.kind, Job.request, Job.result_id, Job.status, Job.progress, Job.stage, Job.error, Job.created_at), `ErrorEnvelope`, and converters to `RunRequest`, `ComparisonRequest`, `BacktestKnobs` (contracts/http_api.md Shared wire types)
+- [ ] T022 Implement `src/api/state.py`: `AppState` holding the data, runs, comparisons, backtests and leaderboards stores with LRU bounds from `ApiSettings.cache` (data-model.md Stores); `run_id()` and `comparison_id()` as the first 16 hex chars of SHA-256 over canonical JSON (data-model.md Identifiers: run_id, comparison_id); a locked `load_data(ticker, start, end)` memo over `service.load_data` (research.md R4)
+- [ ] T023 Implement `create_app(settings=None)` in `src/api/main.py`: one `AppState` per app, CORS from `ApiSettings.cors_origins`, a `require_dev` dependency that calls `service.ensure_dev_mode()` and maps failure to 423, and exception handlers producing the error envelope for 400 (Pydantic), 404, 409, 422 (`ValidationIssue` lists), 423 and 500 (`to_user_error`) per contracts/http_api.md Error envelope
+- [ ] T024 Implement `src/api/routes/meta.py` (`GET /api/meta`, `POST /api/validate`, `GET /api/backtest/validate`) calling `load_app_settings`, `list_assets`, `registry.selectable`, `copy`, `validate_request`, `estimate_folds`, `validate_knobs`; register the router in `src/api/main.py`
+- [ ] T025 Add `python -m src.api.openapi` (in `src/api/openapi.py`) that writes `web/src/api/openapi.json` from `create_app().openapi()`, and `tests/api/test_openapi.py` asserting the committed file equals the live schema (research.md R5)
 
 ### Web foundation
 
-- [ ] T023 [P] Define the design tokens in `web/src/theme/tokens.css` (dark default and light: bg, surface, surface-raised, border, ink, ink-muted, accent, pos, neg, warn) and the series palette keyed by registry key and reference keys in `web/src/theme/palette.ts` (contracts/ui.md Visual system); check both themes' text contrast against WCAG AA and record the ratios in a comment
-- [ ] T024 [P] Generate `web/src/api/schema.d.ts` from `openapi.json` with `openapi-typescript` (`npm run gen:api`) and implement `web/src/api/client.ts` (typed fetch wrapper; error envelope → `ApiError` with `status`, `step`, `message`, `hint`, `issues`)
-- [ ] T025 [P] Implement `web/src/state/ui.ts` (Zustand: theme persisted to `localStorage`, drawer open, active job id) and `web/src/state/useRunInputs.ts` (inputs read from and written to the URL query, falling back to `/api/meta` defaults, contracts/ui.md Routes and URL state)
-- [ ] T026 Implement `web/src/api/queries.ts` TanStack Query hooks `useMeta` and `useValidate` (debounced 250 ms, contracts/ui.md Behaviour rules)
-- [ ] T027 Implement the app shell in `web/src/components/layout/`: `AppShell.tsx` (top bar with product mark, nav Overview/Forecast/Backtest/Compare, job-pill slot, theme toggle), `InputRail.tsx` container (fixed ≥ 1280 px, drawer below), and `web/src/routes.tsx` with the four routes rendering placeholder pages; wire it in `web/src/App.tsx`
-- [ ] T028 [P] Write `web/src/components/layout/AppShell.test.tsx`: nav links reach each route by keyboard; theme toggle switches the `data-theme` attribute and persists across a remount
+- [ ] T026 [P] Define the design tokens in `web/src/theme/tokens.css` (dark default and light: bg, surface, surface-raised, border, ink, ink-muted, accent, pos, neg, warn) and the series palette keyed by registry key and reference keys in `web/src/theme/palette.ts` (contracts/ui.md Visual system); check both themes' text contrast against WCAG AA and record the ratios in a comment
+- [ ] T027 [P] Generate `web/src/api/schema.d.ts` from `openapi.json` with `openapi-typescript` (`npm run gen:api`) and implement `web/src/api/client.ts` (typed fetch wrapper; error envelope → `ApiError` with `status`, `step`, `message`, `hint`, `issues`)
+- [ ] T028 [P] Implement `web/src/state/ui.ts` (Zustand: theme persisted to `localStorage`, drawer open, active job id) and `web/src/state/useRunInputs.ts` (inputs read from and written to the URL query, falling back to `/api/meta` defaults, contracts/ui.md Routes and URL state); backtest knobs and `basis` also live in the shared store, stay in sync with the URL, and are carried in the nav links between `/backtest` and `/compare`, so both pages use one set of settings (FR-014)
+- [ ] T029 Implement `web/src/api/queries.ts` TanStack Query hooks `useMeta` and `useValidate` (debounced 250 ms, contracts/ui.md Behaviour rules)
+- [ ] T030 Implement the app shell in `web/src/components/layout/`: `AppShell.tsx` (top bar with product mark, nav Overview/Forecast/Backtest/Compare, job-pill slot, theme toggle), `InputRail.tsx` container (fixed ≥ 1280 px, drawer below), and `web/src/routes.tsx` with the four routes rendering placeholder pages; wire it in `web/src/App.tsx`
+- [ ] T031 [P] Write `web/src/components/layout/AppShell.test.tsx`: nav links reach each route by keyboard; theme toggle switches the `data-theme` attribute and persists across a remount
 
 **Checkpoint**: `pytest` is green (Streamlit tests unchanged), `npm run typecheck/lint/test/build` pass, and the shell opens in the browser with live `/api/meta` data.
 
@@ -91,35 +97,35 @@ equals the Streamlit app's (SC-002); stop an LSTM run; reload during a run and s
 
 ### Tests for User Story 1 (write first, see them fail)
 
-- [ ] T029 [P] [US1] Extend `tests/app/test_views.py` with forecast parity: for fixture runs (forecaster walk-forward, forecaster quick split, `rnn_dir` classifier with `TINY` overrides), `forecast_view` / `classification_view` metric cells equal the current `streamlit_app.metrics_table` values and formatter texts, KPI values and delta texts equal what `forecast_kpis` passes to `st.metric`, and the confusion counts equal `res.confusion` (contracts/views.md Parity tests)
-- [ ] T030 [P] [US1] Write `tests/app/test_overview.py`: one entry per in-scope coin; `change == latest/first − 1` and its text uses `pct(signed=True)`; sparkline has at most `api.sparkline_points` points and keeps the first and last; a coin whose fetch fails gets `error` and the others still load; **leakage**: with a fixture series that crosses the holdout cutoff, no `latest_date` or sparkline date is ≥ the cutoff (data-model.md Coin overview: CoinOverview.latest_date, CoinOverview.sparkline, CoinOverview.change, CoinOverview.error)
-- [ ] T031 [P] [US1] Write `tests/api/test_jobs.py` for `JobManager`: queued → running → finished with the result stored before `finished` is visible; a failing run → `failed` with nothing stored; cancel while running → `stopping` immediately, then `stopped` at the next fold, nothing stored; cancel while queued → `stopped`; a `stopping` job does not block a new job, which waits as `queued`; only one active job; history bounded by `api.job_history`; `current()` returns the active job, else the most recent (data-model.md Job.status, Job.progress, Job.stage)
-- [ ] T032 [P] [US1] Write `tests/api/test_runs.py`: `POST /api/runs` → 202 with `run_id` and job; the same body again after it finishes → 200 with `job: null` and no second fit (fit counter, FR-007); a second request while one is active → 409 with `active_job` (FR-009); invalid input → 422 with field issues and no fetch; `GET /api/runs/{run_id}` returns `views.forecast_view(result)` (or `classification_view`); unknown id → 404; `forecasts.csv` and `report.json` byte-equal `report.forecasts_csv` / `report.report_json`
-- [ ] T033 [P] [US1] Write `tests/api/test_events.py`: `GET /api/jobs/{id}/events` emits `status` and one `progress` event per fold, each a full Job snapshot, and closes after the terminal status; `GET /api/jobs/current` during and after a run reflects a page reload (FR-008a); `DELETE /api/jobs/{id}` returns 202 `stopping`
-- [ ] T034 [P] [US1] Write `tests/api/test_overview_api.py`: `GET /api/overview` returns `period` and five coins with per-coin errors kept at 200; repeat calls hit the data memo (fetcher call count unchanged); add `/api/overview`, `/api/runs` to the 423 route list in `tests/api/test_holdout.py`
+- [ ] T032 [P] [US1] Extend `tests/app/test_views.py` with forecast parity: for fixture runs (forecaster walk-forward, forecaster quick split, `rnn_dir` classifier with `TINY` overrides), `forecast_view` / `classification_view` metric cells equal the current `streamlit_app.metrics_table` values and formatter texts, KPI values and delta texts equal what `forecast_kpis` passes to `st.metric`, and the confusion counts equal `res.confusion` (contracts/views.md Parity tests)
+- [ ] T033 [P] [US1] Write `tests/app/test_overview.py`: one entry per in-scope coin; `change == latest/first − 1` and its text uses `pct(signed=True)`; sparkline has at most `api.sparkline_points` points and keeps the first and last; a coin whose fetch fails gets `error` and the others still load; **leakage**: with a fixture series that crosses the holdout cutoff, no `latest_date` or sparkline date is ≥ the cutoff (data-model.md Coin overview: CoinOverview.latest_date, CoinOverview.sparkline, CoinOverview.change, CoinOverview.error)
+- [ ] T034 [P] [US1] Write `tests/api/test_jobs.py` for `JobManager`: queued → running → finished with the result stored before `finished` is visible; a failing run → `failed` with nothing stored; cancel while running → `stopping` immediately, then `stopped` at the next fold, nothing stored; cancel while queued → `stopped`; a `stopping` job does not block a new job, which waits as `queued`; only one active job; history bounded by `api.job_history`; `current()` returns the active job, else the most recent (data-model.md Job.status, Job.progress, Job.stage)
+- [ ] T035 [P] [US1] Write `tests/api/test_runs.py`: `POST /api/runs` → 202 with `run_id` and job; the same body again after it finishes → 200 with `job: null` and no second fit (fit counter, FR-007); a second request while one is active → 409 with `active_job` (FR-009); invalid input → 422 with field issues and no fetch; `GET /api/runs/{run_id}` returns `views.forecast_view(result)` (or `classification_view`); unknown id → 404; `forecasts.csv` and `report.json` byte-equal `report.forecasts_csv` / `report.report_json`
+- [ ] T036 [P] [US1] Write `tests/api/test_events.py`: `GET /api/jobs/{id}/events` emits `status` and one `progress` event per fold, each a full Job snapshot, and closes after the terminal status; `GET /api/jobs/current` during and after a run reflects a page reload (FR-008a); `DELETE /api/jobs/{id}` returns 202 `stopping`
+- [ ] T037 [P] [US1] Write `tests/api/test_overview_api.py`: `GET /api/overview` returns `period` and five coins with per-coin errors kept at 200; repeat calls hit the data memo (fetcher call count unchanged); add `/api/overview`, `/api/runs` to the 423 route list in `tests/api/test_holdout.py`
 
 ### Implementation for User Story 1 (server)
 
-- [ ] T035 [US1] Implement `forecast_kpis`, `forecast_view` and `classification_view` in `src/app/views.py` (contracts/views.md View shapes: ForecastView, ClassificationView; data-model.md View models: Kpi, Series)
-- [ ] T036 [US1] Refactor `render_result`, `forecast_kpis`, `render_classification` and `metrics_table` in `src/app/streamlit_app.py` to read their values and texts from the views (Streamlit widgets unchanged); `tests/app/test_streamlit_app.py` must stay green
-- [ ] T037 [P] [US1] Implement `coin_overview(settings, *, load, today=None)` in `src/app/overview.py` (research.md R10; data-model.md Coin overview: CoinOverview.latest_close, CoinOverview.latest_date, CoinOverview.first_close, CoinOverview.change, CoinOverview.period, CoinOverview.sparkline, CoinOverview.error)
-- [ ] T038 [US1] Implement `JobManager` and `JobCancelled(BaseException)` in `src/api/jobs.py`: one-worker executor, an `on_fold` callback that records progress and raises when cancelled, stage updates, store-then-finish ordering, bounded history, and a thread-safe snapshot/subscribe API for SSE (research.md R2; data-model.md Job.job_id, Job.status, Job.progress, Job.stage, Job.error, Job.started_at, Job.finished_at)
-- [ ] T039 [US1] Implement `src/api/routes/runs.py` (`POST /api/runs`, `GET /api/runs/{run_id}`, `forecasts.csv`, `report.json`), `src/api/routes/jobs.py` (`current`, `{id}`, `events` as `text/event-stream` with `api.sse_heartbeat_s` heartbeats, `DELETE`) and `src/api/routes/overview.py`; register them in `src/api/main.py` (contracts/http_api.md Runs, Jobs, Overview)
-- [ ] T040 [US1] Add `tests/api/export_fixtures.py` (run as `python -m tests.api.export_fixtures`) that writes real view-model JSON (meta, validate, overview, forecaster run, classifier run, jobs) from the fixture runs into `web/src/test/fixtures/`, and a pytest asserting the committed fixtures are current; regenerate `web/src/api/openapi.json` and `schema.d.ts`
+- [ ] T038 [US1] Implement `forecast_kpis`, `forecast_view` and `classification_view` in `src/app/views.py` (contracts/views.md View shapes: ForecastView, ClassificationView; data-model.md View models: Kpi.value, Kpi.delta, Series.kind, Series.points, Series.color_key)
+- [ ] T039 [US1] Refactor `render_result`, `forecast_kpis`, `render_classification` and `metrics_table` in `src/app/streamlit_app.py` to read their values and texts from the views (Streamlit widgets unchanged); `tests/app/test_streamlit_app.py` must stay green
+- [ ] T040 [P] [US1] Implement `coin_overview(settings, *, load, today=None)` in `src/app/overview.py` (research.md R10; data-model.md Coin overview: CoinOverview.ticker, CoinOverview.name, CoinOverview.latest_close, CoinOverview.latest_date, CoinOverview.first_close, CoinOverview.change, CoinOverview.period, CoinOverview.sparkline, CoinOverview.error)
+- [ ] T041 [US1] Implement `JobManager` and `JobCancelled(BaseException)` in `src/api/jobs.py`: one-worker executor, an `on_fold` callback that records progress and raises when cancelled, stage updates, store-then-finish ordering, bounded history, and a thread-safe snapshot/subscribe API for SSE (research.md R2; data-model.md Job.job_id, Job.status, Job.progress, Job.stage, Job.error, Job.started_at, Job.finished_at)
+- [ ] T042 [US1] Implement `src/api/routes/runs.py` (`POST /api/runs`, `GET /api/runs/{run_id}`, `forecasts.csv`, `report.json`), `src/api/routes/jobs.py` (`current`, `{id}`, `events` as `text/event-stream` with `api.sse_heartbeat_s` heartbeats, `DELETE`) and `src/api/routes/overview.py`; register them in `src/api/main.py` (contracts/http_api.md Runs, Jobs, Overview)
+- [ ] T043 [US1] Add `tests/api/export_fixtures.py` (run as `python -m tests.api.export_fixtures`) that writes real view-model JSON (meta, validate, overview, forecaster run, classifier run, jobs) from the fixture runs into `web/src/test/fixtures/`, and a pytest asserting the committed fixtures are current; regenerate `web/src/api/openapi.json` and `schema.d.ts`
 
 ### Implementation for User Story 1 (web)
 
-- [ ] T041 [P] [US1] Implement `web/src/api/useJob.ts`: start a run, subscribe with `EventSource`, reattach with `GET /api/jobs/current` on mount and reconnect, a "connection lost, reconnecting" flag, and `stop()` via `DELETE` (contracts/ui.md Behaviour rules)
-- [ ] T042 [P] [US1] Implement the input controls in `web/src/components/inputs/` (`AssetSelect`, `DateRange`, `ModelSelect` with note, `TargetToggle` showing "ignored for direction classifiers", `HorizonToggle`, `SchemeToggle`) with errors placed under the control named by the issue `field` (same map as the Streamlit `slots`), fold estimate, slow-model warning and the locked-holdout banner; fill `InputRail.tsx`
-- [ ] T043 [P] [US1] Implement `web/src/components/run/RunControls.tsx` (Run disabled on issues, lock or active job; Stop while running; progress bar "fold n of N"; optimistic "Stopped — nothing saved" toast) and `web/src/components/layout/JobPill.tsx` in the top bar
-- [ ] T044 [P] [US1] Implement `web/src/components/kpi/KpiStrip.tsx` and `KpiCard.tsx` (value text, delta text with up/down/same and good/bad colouring from `Kpi.delta`, help tooltip) and `web/src/components/tables/DataTable.tsx` (renders a `Table` view: `text` verbatim, tone colours, highlighted and muted rows, sort by raw `value`, real `<table>` markup)
-- [ ] T045 [US1] Implement the chart base `web/src/components/charts/TimeSeriesChart.tsx` (Lightweight Charts wrapper: theme tokens, `color_key` → palette, null gaps, resize, `aria-label` text summary) and `web/src/components/charts/bandPrimitive.ts` (fills between lower and upper, research.md R6; fallback dashed lines)
-- [ ] T046 [US1] Implement `web/src/components/charts/ForecastChart.tsx` (actual, forecast, band, naive toggle; percent or price axis from `chart.y_format`) and `ForwardPanel.tsx` (forward text, fit text, tail and marker mini chart)
-- [ ] T047 [US1] Implement `web/src/pages/ForecastPage.tsx`: header chips, holdout notice, KPI strip, how-to-read panel, chart, metrics table, forward panel, report drawer (JSON viewer), data-quality section, notes, CSV/JSON export links, stale badge (URL inputs ≠ shown request, FR-008), empty state; the classifier variant with `ScoresTable`, `ConfusionMatrix.tsx` (heat-table) and collapse warning, and no chart (FR-012)
-- [ ] T048 [P] [US1] Implement `web/src/pages/OverviewPage.tsx` with `web/src/components/overview/CoinCard.tsx` and `Sparkline.tsx`: latest close, signed change with tone, sparkline, quick start → `/forecast?ticker=…`, per-card error (FR-000)
-- [ ] T049 [P] [US1] Write `web/src/components/inputs/InputRail.test.tsx`: a field error appears under its control; Run disabled for issues, lock and active job; target shown as ignored for `rnn_dir`
-- [ ] T050 [P] [US1] Write `web/src/pages/ForecastPage.test.tsx` (fixture view texts shown verbatim; stale badge after an input change; classifier variant has no chart) and `web/src/pages/OverviewPage.test.tsx` (five cards; quick-start URL; one failing card)
-- [ ] T051 [P] [US1] Write `web/src/api/useJob.test.ts`: progress updates, reattach on mount, Stop toast, connection-lost flag (MSW SSE handler)
+- [ ] T044 [P] [US1] Implement `web/src/api/useJob.ts`: start a run, subscribe with `EventSource`, reattach with `GET /api/jobs/current` on mount and reconnect, a "connection lost, reconnecting" flag, and `stop()` via `DELETE` (contracts/ui.md Behaviour rules)
+- [ ] T045 [P] [US1] Implement the input controls in `web/src/components/inputs/` (`AssetSelect`, `DateRange`, `ModelSelect` with note, `TargetToggle` showing "ignored for direction classifiers", `HorizonToggle`, `SchemeToggle`) with errors placed under the control named by the issue `field` (same map as the Streamlit `slots`), fold estimate, slow-model warning and the locked-holdout banner; fill `InputRail.tsx`
+- [ ] T046 [P] [US1] Implement `web/src/components/run/RunControls.tsx` (Run disabled on issues, lock or active job; Stop while running; progress bar "fold n of N"; optimistic "Stopped — nothing saved" toast; a `failed` job shows an error card with `Job.error` step, message and hint, and the previous result stays) and `web/src/components/layout/JobPill.tsx` in the top bar
+- [ ] T047 [P] [US1] Implement `web/src/components/kpi/KpiStrip.tsx` and `KpiCard.tsx` (value text, delta text with up/down/same and good/bad colouring from `Kpi.delta`, help tooltip) and `web/src/components/tables/DataTable.tsx` (renders a `Table` view: `text` verbatim, tone colours, highlighted and muted rows, sort by raw `value`, real `<table>` markup)
+- [ ] T048 [US1] Implement the chart base `web/src/components/charts/TimeSeriesChart.tsx` (Lightweight Charts wrapper: theme tokens, `color_key` → palette, null gaps, resize, `aria-label` text summary) and `web/src/components/charts/bandPrimitive.ts` (fills between lower and upper, research.md R6; fallback dashed lines)
+- [ ] T049 [US1] Implement `web/src/components/charts/ForecastChart.tsx` (actual, forecast, band, naive toggle; percent or price axis from `chart.y_format`) and `ForwardPanel.tsx` (forward text, fit text, tail and marker mini chart)
+- [ ] T050 [US1] Implement `web/src/pages/ForecastPage.tsx`: header chips, holdout notice, KPI strip, how-to-read panel, chart, metrics table, forward panel, report drawer (JSON viewer), data-quality section, notes, CSV/JSON export links, stale badge (URL inputs ≠ shown request, FR-008), empty state (also when a stored `run_id` answers 404 after a server restart); the classifier variant with `ScoresTable`, `ConfusionMatrix.tsx` (heat-table) and collapse warning, and no chart (FR-012)
+- [ ] T051 [P] [US1] Implement `web/src/pages/OverviewPage.tsx` with `web/src/components/overview/CoinCard.tsx` and `Sparkline.tsx`: latest close, signed change with tone, sparkline, quick start → `/forecast?ticker=…`, per-card error (FR-000)
+- [ ] T052 [P] [US1] Write `web/src/components/inputs/InputRail.test.tsx`: a field error appears under its control; Run disabled for issues, lock and active job; target shown as ignored for `rnn_dir`
+- [ ] T053 [P] [US1] Write `web/src/pages/ForecastPage.test.tsx` (fixture view texts shown verbatim; stale badge after an input change; classifier variant has no chart; a 404 for the shown run renders the empty state, not an error) and `web/src/pages/OverviewPage.test.tsx` (five cards; quick-start URL; one failing card)
+- [ ] T054 [P] [US1] Write `web/src/api/useJob.test.ts`: progress updates, reattach on mount, Stop toast, connection-lost flag, a failed job surfaces its step and message (MSW SSE handler)
 
 **Checkpoint**: Overview → quick start → run → results works end to end; quickstart rows 1–11 pass.
 
@@ -135,18 +141,18 @@ backtest changes, no job starts, and the figures equal the Streamlit Backtest ta
 
 ### Tests for User Story 2 (write first, see them fail)
 
-- [ ] T052 [P] [US2] Extend `tests/app/test_views.py` with backtest parity: `equity_series` and `drawdown_series` equal the current `anchored_equity` and `drawdown_chart` data; `summary_table` texts equal `summary_display`; `backtest_kpis` equal what `backtest_kpis` passes to `st.metric`; `settings_line` unchanged
-- [ ] T053 [P] [US2] Write `tests/api/test_backtests.py`: `GET /api/runs/{id}/backtest` with default and custom knobs returns `views.backtest_view`; no fit happens (fit counter) and no job is created (FR-015); the same knobs again hit the cache; `cost_per_side=0` or out-of-bounds → 422 with field issues; a too-short period → 422 with `step: "backtest"`; `ledger.csv` and `summary.json` byte-equal `ledger_csv` / `summary_json`; add the backtest routes to the 423 list in `tests/api/test_holdout.py`
+- [ ] T055 [P] [US2] Extend `tests/app/test_views.py` with backtest parity: `equity_series` and `drawdown_series` equal the current `anchored_equity` and `drawdown_chart` data; `summary_table` texts equal `summary_display`; `backtest_kpis` equal what `backtest_kpis` passes to `st.metric`; `settings_line` unchanged
+- [ ] T056 [P] [US2] Write `tests/api/test_backtests.py`: `GET /api/runs/{id}/backtest` with default and custom knobs returns `views.backtest_view`; no fit happens (fit counter) and no job is created (FR-015); the same knobs again hit the cache; `cost_per_side=0` or out-of-bounds → 422 with field issues; a too-short period → 422 with `step: "backtest"`; `ledger.csv` and `summary.json` byte-equal `ledger_csv` / `summary_json`; add the backtest routes to the 423 list in `tests/api/test_holdout.py`
 
 ### Implementation for User Story 2
 
-- [ ] T054 [US2] Implement `equity_series`, `drawdown_series`, `backtest_kpis`, `summary_table`, `settings_line` and `backtest_view` in `src/app/views.py` (contracts/views.md View shapes: BacktestView)
-- [ ] T055 [US2] Refactor the backtest helpers in `src/app/streamlit_app.py` (`anchored_equity`, `drawdown_chart`, `backtest_kpis`, `summary_display`, `settings_line`, `render_backtest`) to use the views; `tests/app/test_streamlit_app.py` stays green
-- [ ] T056 [US2] Add the backtest endpoints (`/backtest`, `/backtest/ledger.csv`, `/backtest/summary.json`) to `src/api/routes/runs.py`, using the backtests LRU in `AppState` keyed by `(run_id, knobs)` (data-model.md Stores) and `backtesting.backtest_run`; regenerate fixtures (T040 script) and the OpenAPI types
-- [ ] T057 [P] [US2] Implement `web/src/components/backtest/BacktestSettings.tsx`: signal and fill segmented controls, dead band, cost and minimum-confidence inputs (percent display, fractions in the URL) with bounds and steps from meta, field errors from `/api/backtest/validate`, Reset to defaults, the fixed-settings caption; shown in the input rail on `/backtest` and `/compare` (FR-014)
-- [ ] T058 [P] [US2] Implement `web/src/components/charts/SyncedPanels.tsx`: equity (net, gross, buy-and-hold), drawdown and exposure (step) charts sharing the visible time range and crosshair via `subscribeVisibleLogicalRangeChange` / `subscribeCrosshairMove` / `setCrosshairPosition` (FR-022)
-- [ ] T059 [US2] Implement `web/src/pages/BacktestPage.tsx`: empty state without a run, header chips, KPI strip, how-to-read, synced panels, summary table, settings line, notes, ledger/summary downloads; knob changes re-query the backtest (debounced) and never call `/api/runs`
-- [ ] T060 [P] [US2] Write `web/src/pages/BacktestPage.test.tsx` (empty state; texts verbatim; a knob change issues only a backtest request; cost 0 shows the field error) and `web/src/components/charts/SyncedPanels.test.tsx` (range change on one panel is applied to the others, using a mocked chart API)
+- [ ] T057 [US2] Implement `equity_series`, `drawdown_series`, `backtest_kpis`, `summary_table`, `settings_line` and `backtest_view` in `src/app/views.py` (contracts/views.md View shapes: BacktestView)
+- [ ] T058 [US2] Refactor the backtest helpers in `src/app/streamlit_app.py` (`anchored_equity`, `drawdown_chart`, `backtest_kpis`, `summary_display`, `settings_line`, `render_backtest`) to use the views; `tests/app/test_streamlit_app.py` stays green
+- [ ] T059 [US2] Add the backtest endpoints (`/backtest`, `/backtest/ledger.csv`, `/backtest/summary.json`) to `src/api/routes/runs.py`, using the backtests LRU in `AppState` keyed by `(run_id, knobs)` (data-model.md Stores) and `backtesting.backtest_run`; regenerate fixtures (T043 script) and the OpenAPI types
+- [ ] T060 [P] [US2] Implement `web/src/components/backtest/BacktestSettings.tsx`: signal and fill segmented controls, dead band, cost and minimum-confidence inputs (percent display, fractions in the URL) with bounds and steps from meta, field errors from `/api/backtest/validate`, Reset to defaults, the fixed-settings caption; shown in the input rail on `/backtest` and `/compare` (FR-014)
+- [ ] T061 [P] [US2] Implement `web/src/components/charts/SyncedPanels.tsx`: equity (net, gross, buy-and-hold), drawdown and exposure (step) charts sharing the visible time range and crosshair via `subscribeVisibleLogicalRangeChange` / `subscribeCrosshairMove` / `setCrosshairPosition` (FR-022)
+- [ ] T062 [US2] Implement `web/src/pages/BacktestPage.tsx`: empty state without a run or when the run answers 404, stale badge when the inputs differ from the run's request (FR-008), header chips, KPI strip, how-to-read, synced panels, summary table, settings line, notes, ledger/summary downloads; knob changes re-query the backtest (debounced) and never call `/api/runs`
+- [ ] T063 [P] [US2] Write `web/src/pages/BacktestPage.test.tsx` (empty state; texts verbatim; a knob change issues only a backtest request; cost 0 shows the field error) and `web/src/components/charts/SyncedPanels.test.tsx` (range change on one panel is applied to the others, using a mocked chart API)
 
 **Checkpoint**: quickstart rows 12–14 pass; US1 still passes.
 
@@ -162,19 +168,19 @@ the Streamlit Compare tab's.
 
 ### Tests for User Story 3 (write first, see them fail)
 
-- [ ] T061 [P] [US3] Extend `tests/app/test_views.py` with leaderboard parity: `leaderboard_table(lb, basis)` texts equal the current `leaderboard_table`, its highlighted row equals the old best row, `sharpe_ranking` order equals `sharpe_chart`'s, `overlay_series` equals `overlay_chart` data, `compare_kpis` equal the old `st.metric` arguments
-- [ ] T062 [P] [US3] Write `tests/api/test_comparisons.py`: `POST /api/comparisons/estimate` lists reused models when a matching run exists; `POST /api/comparisons` → 202 job, progress events, then `GET …/leaderboard?basis=net` returns `views.leaderboard_view`; switching `basis` does not recompute (backtest call counter); a model forced to fail appears in `failed` and the others are ranked; Stop stores nothing; repeat request → 200 `job: null`; `leaderboard.csv` / `comparison.json` byte-equal `bt.leaderboard_csv` / `bt.comparison_json`; add the routes to the 423 list
+- [ ] T064 [P] [US3] Extend `tests/app/test_views.py` with leaderboard parity: `leaderboard_table(lb, basis)` texts equal the current `leaderboard_table`, its highlighted row equals the old best row, `sharpe_ranking` order equals `sharpe_chart`'s, `overlay_series` equals `overlay_chart` data, `compare_kpis` equal the old `st.metric` arguments
+- [ ] T065 [P] [US3] Write `tests/api/test_comparisons.py`: `POST /api/comparisons/estimate` lists reused models when a matching run exists; `POST /api/comparisons` → 202 job, progress events, then `GET …/leaderboard?basis=net` returns `views.leaderboard_view`; switching `basis` does not recompute (backtest call counter); a model forced to fail appears in `failed` and the others are ranked; Stop stores nothing; repeat request → 200 `job: null`; `leaderboard.csv` / `comparison.json` byte-equal `bt.leaderboard_csv` / `bt.comparison_json`; add the routes to the 423 list
 
 ### Implementation for User Story 3
 
-- [ ] T063 [US3] Implement `compare_kpis`, `leaderboard_table`, `sharpe_ranking`, `overlay_series` and `leaderboard_view` in `src/app/views.py` (contracts/views.md View shapes: LeaderboardView)
-- [ ] T064 [US3] Refactor the compare helpers in `src/app/streamlit_app.py` (`overlay_chart`, `sharpe_chart`, `leaderboard_table`, `compare_kpis`, `render_leaderboard`) to use the views; `tests/app/test_streamlit_app.py` stays green
-- [ ] T065 [US3] Add the `comparison` job kind to `JobManager` in `src/api/jobs.py`, calling `backtesting.run_comparison` with the run store as reusable runs and storing the `ComparisonRun` under its `comparison_id` (data-model.md Job.kind, Job.result_id)
-- [ ] T066 [US3] Implement `src/api/routes/comparisons.py` (`/estimate`, `POST /api/comparisons`, `/leaderboard`, `/leaderboard.csv`, `/comparison.json`) with the leaderboards LRU keyed by `(comparison_id, knobs)` (data-model.md Stores); register it; regenerate fixtures and OpenAPI types
-- [ ] T067 [P] [US3] Implement `web/src/components/compare/ModelPicker.tsx` (multi-select chips, classifiers offered but not preselected) and `CompareEstimate.tsx` (fits, reused models, slow warning)
-- [ ] T068 [P] [US3] Implement `web/src/components/compare/SharpeBars.tsx` (SVG bars, best on top, reference rows grey, keyboard-focusable bars with labels) and `LeaderboardTable.tsx` (on `DataTable`: best row highlight, references muted, expandable notes) and `web/src/components/charts/EquityOverlay.tsx`
-- [ ] T069 [US3] Implement `web/src/pages/ComparePage.tsx`: picker, estimate, Run/Stop with progress (shared `RunControls`), KPI strip, net/gross toggle (re-query `basis` only), Sharpe bars, leaderboard, overlay, failed-model warnings, reused-run notes, CSV/JSON downloads
-- [ ] T070 [P] [US3] Write `web/src/pages/ComparePage.test.tsx`: compare disabled without models; estimate shows reuse; basis toggle issues only a leaderboard request; failed-model warning shown
+- [ ] T066 [US3] Implement `compare_kpis`, `leaderboard_table`, `sharpe_ranking`, `overlay_series` and `leaderboard_view` in `src/app/views.py` (contracts/views.md View shapes: LeaderboardView)
+- [ ] T067 [US3] Refactor the compare helpers in `src/app/streamlit_app.py` (`overlay_chart`, `sharpe_chart`, `leaderboard_table`, `compare_kpis`, `render_leaderboard`) to use the views; `tests/app/test_streamlit_app.py` stays green
+- [ ] T068 [US3] Add the `comparison` job kind to `JobManager` in `src/api/jobs.py`, calling `backtesting.run_comparison` with the run store as reusable runs and storing the `ComparisonRun` under its `comparison_id` (data-model.md Job.kind, Job.result_id)
+- [ ] T069 [US3] Implement `src/api/routes/comparisons.py` (`/estimate`, `POST /api/comparisons`, `/leaderboard`, `/leaderboard.csv`, `/comparison.json`) with the leaderboards LRU keyed by `(comparison_id, knobs)` (data-model.md Stores); register it; regenerate fixtures and OpenAPI types
+- [ ] T070 [P] [US3] Implement `web/src/components/compare/ModelPicker.tsx` (multi-select chips, classifiers offered but not preselected) and `CompareEstimate.tsx` (fits, reused models, slow warning)
+- [ ] T071 [P] [US3] Implement `web/src/components/compare/SharpeBars.tsx` (SVG bars, best on top, reference rows grey, keyboard-focusable bars with labels) and `LeaderboardTable.tsx` (on `DataTable`: best row highlight, references muted, expandable notes) and `web/src/components/charts/EquityOverlay.tsx`
+- [ ] T072 [US3] Implement `web/src/pages/ComparePage.tsx`: empty state (also on a 404 after a server restart), stale badge "press Compare models to update" when the inputs differ from the shown comparison (FR-008), picker, estimate, Run/Stop with progress (shared `RunControls`), KPI strip, net/gross toggle (re-query `basis` only), Sharpe bars, leaderboard, overlay, failed-model warnings, reused-run notes, CSV/JSON downloads
+- [ ] T073 [P] [US3] Write `web/src/pages/ComparePage.test.tsx`: compare disabled without models; estimate shows reuse; basis toggle issues only a leaderboard request; failed-model warning shown
 
 **Checkpoint**: quickstart rows 15–17 pass; US1 and US2 still pass.
 
@@ -189,18 +195,18 @@ the Streamlit Compare tab's.
 
 ### Tests for User Story 4 (write first, see them fail)
 
-- [ ] T071 [P] [US4] Write `tests/api/test_static.py`: with a temporary `web/dist/index.html`, `create_app()` serves it at `/` and for unknown non-`/api` paths (SPA fallback), and `/api/*` 404s stay JSON (FR-027)
-- [ ] T072 [P] [US4] Write `web/src/test/a11y.test.tsx`: `vitest-axe` on every page component with fixture data in both themes, no violations
-- [ ] T073 [P] [US4] Write `web/e2e/demo.spec.ts` (Playwright against an API started on fixture data with `INFO7374_CONFIG_DIR` and the fake fetcher): Overview → quick start → run → backtest → compare; Stop mid-run; reload mid-run reattaches; `@axe-core/playwright` finds no serious/critical issues per page and theme; 768 px viewport has no horizontal overflow
+- [ ] T074 [P] [US4] Write `tests/api/test_static.py`: with a temporary `web/dist/index.html`, `create_app()` serves it at `/` and for unknown non-`/api` paths (SPA fallback), and `/api/*` 404s stay JSON (FR-027)
+- [ ] T075 [P] [US4] Write `web/src/test/a11y.test.tsx`: `vitest-axe` on every page component with fixture data in both themes, no violations
+- [ ] T076 [P] [US4] Write `web/e2e/demo.spec.ts` (Playwright against an API started on fixture data with `INFO7374_CONFIG_DIR` and the fake fetcher): Overview → quick start → run → backtest → compare; Stop mid-run; reload mid-run reattaches; `@axe-core/playwright` finds no serious/critical issues per page and theme; 768 px viewport has no horizontal overflow; timing checks on a 5-year daily fixture: a field error appears < 0.5 s after the edit (SC-003) and a backtest knob change updates the page < 1 s (SC-005)
 
 ### Implementation for User Story 4
 
-- [ ] T074 [P] [US4] Add count-up to `KpiCard.tsx` and route transitions in `web/src/components/layout/AppShell.tsx` with Motion (≤ 600 ms and ≤ 200 ms), disabled under `prefers-reduced-motion` (contracts/ui.md Visual system)
-- [ ] T075 [P] [US4] Add skeleton placeholders for the Overview cards, KPI strip, charts and tables in `web/src/components/feedback/Skeleton.tsx`, and an `EmptyState`/`ErrorState` pair with a next-step action used by every page
-- [ ] T076 [P] [US4] Finish the light theme: every chart re-applies palette and grid colours on theme change; persisted choice applied before first paint (inline script in `web/index.html`) (FR-023)
-- [ ] T077 [P] [US4] Responsive pass: input rail becomes a toggleable drawer below 1280 px, KPI strip wraps, tables scroll inside their card, no horizontal page overflow at 768 px (FR-025)
-- [ ] T078 [US4] Accessibility pass: visible focus rings, skip-to-content link, chart `aria-label` summaries, live region for job progress, fix every finding from T072/T073 (FR-026)
-- [ ] T079 [US4] Implement `python -m src.api` in `src/api/__main__.py` (Uvicorn on `ApiSettings.host`/`port`) and the `web/dist` static mount with SPA fallback in `src/api/main.py` (research.md R9)
+- [ ] T077 [P] [US4] Add count-up to `KpiCard.tsx` and route transitions in `web/src/components/layout/AppShell.tsx` with Motion (≤ 600 ms and ≤ 200 ms), disabled under `prefers-reduced-motion` (contracts/ui.md Visual system)
+- [ ] T078 [P] [US4] Add skeleton placeholders for the Overview cards, KPI strip, charts and tables in `web/src/components/feedback/Skeleton.tsx`, and an `EmptyState`/`ErrorState` pair with a next-step action used by every page
+- [ ] T079 [P] [US4] Finish the light theme: every chart re-applies palette and grid colours on theme change; persisted choice applied before first paint (inline script in `web/index.html`) (FR-023)
+- [ ] T080 [P] [US4] Responsive pass: input rail becomes a toggleable drawer below 1280 px, KPI strip wraps, tables scroll inside their card, no horizontal page overflow at 768 px (FR-025)
+- [ ] T081 [US4] Accessibility pass: visible focus rings, skip-to-content link, chart `aria-label` summaries, live region for job progress, fix every finding from T075/T076 (FR-026)
+- [ ] T082 [US4] Implement `python -m src.api` in `src/api/__main__.py` (Uvicorn on `ApiSettings.host`/`port`) and the `web/dist` static mount with SPA fallback in `src/api/main.py` (research.md R9)
 
 **Checkpoint**: quickstart rows 18–21 pass; all stories pass.
 
@@ -208,10 +214,10 @@ the Streamlit Compare tab's.
 
 ## Phase 7: Polish & Cross-Cutting Concerns
 
-- [ ] T080 Delete the Streamlit helpers made redundant by T036/T055/T064 from `src/app/streamlit_app.py` and drop parity assertions that compared against them, keeping the view-vs-formatter parity tests
-- [ ] T081 [P] Update `CLAUDE.md` (Project Goal UI line, App layer with `src/api/` and `web/`, Technology Stack, Common Commands, Directory Structure, roadmap row 013 status) and add a `web/README.md` with the scripts
-- [ ] T082 [P] Record a short design note with screenshots of each page in both themes under `docs/ui/` for the report
-- [ ] T083 Run the full gates: `pytest`, `pytest tests/app` (Streamlit AppTest page tests), `npm --prefix web run typecheck`, `lint`, `test`, `build`, and `e2e`; then walk through every row of `specs/013-react-frontend/quickstart.md` manually and note the results in the PR
+- [ ] T083 Delete the Streamlit helpers made redundant by T039/T058/T067 from `src/app/streamlit_app.py` and drop parity assertions that compared against them, keeping the view-vs-formatter parity tests
+- [ ] T084 [P] Update `CLAUDE.md` (Project Goal UI line, App layer with `src/api/` and `web/`, Technology Stack, Common Commands, Directory Structure, roadmap row 013 status) and add a `web/README.md` with the scripts
+- [ ] T085 [P] Record a short design note with screenshots of each page in both themes under `docs/ui/` for the report
+- [ ] T086 Run the full gates: `pytest`, `pytest tests/app` (Streamlit AppTest page tests), `npm --prefix web run typecheck`, `lint`, `test`, `build`, and `e2e`; then walk through every row of `specs/013-react-frontend/quickstart.md` manually and note the results in the PR
 
 ---
 
@@ -222,8 +228,8 @@ the Streamlit Compare tab's.
 - **Setup (Phase 1)**: none.
 - **Foundational (Phase 2)**: after Setup; blocks every story.
 - **US1 (Phase 3)**: after Foundational. MVP.
-- **US2 (Phase 4)**: after Foundational; its page needs a finished run, so it is demoed after US1's run flow exists (server tasks T052–T056 can start right after Phase 2).
-- **US3 (Phase 5)**: after Foundational; needs `JobManager` (T038) and the knobs panel (T057).
+- **US2 (Phase 4)**: after Foundational; its page needs a finished run, so it is demoed after US1's run flow exists (server tasks T055–T059 can start right after Phase 2).
+- **US3 (Phase 5)**: after Foundational; needs `JobManager` (T041) and the knobs panel (T060).
 - **US4 (Phase 6)**: after the pages it polishes (US1–US3).
 - **Polish (Phase 7)**: last.
 
@@ -235,26 +241,26 @@ the Streamlit Compare tab's.
 ### Parallel opportunities
 
 - Setup: T003–T007 in parallel after T001–T002.
-- Foundational tests T008–T013 in parallel; T014–T016 in parallel; web T023–T025 in parallel with server T017–T022.
-- US1: tests T029–T034 in parallel; T037 alongside T035/T038; web T041–T044 and T048 in parallel once T040 exists; web tests T049–T051 in parallel.
-- US2 server (T052–T056) can run in parallel with US1 web work.
-- US3: T067/T068 in parallel; T061/T062 in parallel.
-- US4: T071–T077 mostly in parallel (different files).
+- Foundational tests T008–T016 in parallel; T017–T019 in parallel; web T026–T028 in parallel with server T020–T025.
+- US1: tests T032–T037 in parallel; T040 alongside T038/T041; web T044–T047 and T051 in parallel once T043 exists; web tests T052–T054 in parallel.
+- US2 server (T055–T059) can run in parallel with US1 web work.
+- US3: T070/T071 in parallel; T064/T065 in parallel.
+- US4: T074–T080 mostly in parallel (different files).
 
 ## Parallel Example: User Story 1
 
 ```bash
 # Tests first, together:
-Task: "T029 forecast parity in tests/app/test_views.py"
-Task: "T030 overview figures and holdout leakage in tests/app/test_overview.py"
-Task: "T031 JobManager state machine in tests/api/test_jobs.py"
-Task: "T032 run endpoints in tests/api/test_runs.py"
+Task: "T032 forecast parity in tests/app/test_views.py"
+Task: "T033 overview figures and holdout leakage in tests/app/test_overview.py"
+Task: "T034 JobManager state machine in tests/api/test_jobs.py"
+Task: "T035 run endpoints in tests/api/test_runs.py"
 
-# Web components, together, after T040 exports fixtures:
-Task: "T041 useJob hook in web/src/api/useJob.ts"
-Task: "T042 input controls in web/src/components/inputs/"
-Task: "T044 KPI strip and DataTable in web/src/components/"
-Task: "T048 Overview page in web/src/pages/OverviewPage.tsx"
+# Web components, together, after T043 exports fixtures:
+Task: "T044 useJob hook in web/src/api/useJob.ts"
+Task: "T045 input controls in web/src/components/inputs/"
+Task: "T047 KPI strip and DataTable in web/src/components/"
+Task: "T051 Overview page in web/src/pages/OverviewPage.tsx"
 ```
 
 ## Implementation Strategy

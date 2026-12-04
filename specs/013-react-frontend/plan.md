@@ -48,7 +48,7 @@ Firefox, Safari, Edge; 768 px and wider
 **Constraints**: No figure computed in the browser; holdout refused (423) outside `dev`; one active
 job; at most two start commands; no external CDN at runtime; offline test suites
 
-**Scale/Scope**: One user; 5 coins, 6 selectable models, 4 pages; ~15 API endpoints; ~40 React
+**Scale/Scope**: One user; 5 coins, 6 selectable models, 4 pages; ~22 API endpoints; ~40 React
 components
 
 ## Constitution Check

@@ -310,7 +310,7 @@ without overlap.
   apply it to charts as well as page elements.
 - **FR-024**: The app MUST show skeleton placeholders while loading, and a message with a next step
   for every empty and error state.
-- **FR-025**: The layout MUST work from tablet width (768 px) to large displays; below laptop width
+- **FR-025**: The layout MUST work from tablet width (768 px) to large displays; below 1280 px
   the input panel MUST become a toggleable drawer.
 - **FR-026**: Every control MUST be keyboard-operable with a visible focus indicator; text MUST meet
   WCAG 2.1 AA contrast; animations MUST be disabled when the user's system requests reduced motion.
