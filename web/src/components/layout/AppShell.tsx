@@ -10,6 +10,8 @@ export const NAV = [
   { to: '/forecast', label: 'Forecast' },
   { to: '/backtest', label: 'Backtest' },
   { to: '/compare', label: 'Compare' },
+  { to: '/models', label: 'Models' },
+  { to: '/findings', label: 'Findings' },
 ] as const
 
 function ThemeToggle() {
@@ -79,7 +81,7 @@ export function AppShell({ children, jobSlot }: { children: ReactNode; jobSlot?:
         </div>
       </header>
       <nav aria-label="Main" className="sticky top-0 z-40 border-y border-rule bg-surface/95 backdrop-blur">
-        <div className="mx-auto flex h-11 max-w-[1680px] items-center justify-center gap-1 px-4 lg:px-6">
+        <div className="mx-auto flex h-11 max-w-[1680px] items-center justify-center gap-0 overflow-x-auto px-2 lg:px-6">
           {NAV.map((n) => (
             <NavLink
               key={n.to}
@@ -87,8 +89,8 @@ export function AppShell({ children, jobSlot }: { children: ReactNode; jobSlot?:
               end={'end' in n ? n.end : undefined}
               className={({ isActive }) =>
                 cn(
-                  'relative px-3 py-3 text-xs font-bold tracking-[0.14em] uppercase transition-colors md:px-5',
-                  isActive ? 'text-ink after:absolute after:inset-x-3 after:bottom-0 after:h-[3px] after:bg-ink md:after:inset-x-5' : 'text-muted hover:text-ink',
+                  'relative px-2 py-3 text-[11px] font-bold tracking-[0.12em] whitespace-nowrap uppercase transition-colors sm:px-3 sm:text-xs md:px-5',
+                  isActive ? 'text-ink after:absolute after:inset-x-2 sm:after:inset-x-3 after:bottom-0 after:h-[3px] after:bg-ink md:after:inset-x-5' : 'text-muted hover:text-ink',
                 )
               }
             >

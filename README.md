@@ -7,9 +7,13 @@ Final project for **INFO7374 Trading System Engineering** (Prof. Yizhen Zhao).
 The project forecasts daily **prices** or **log returns** for cryptocurrencies with
 four model families (**GARCH(1,1), Kalman filter, RNN, LSTM**). It turns the forecasts into
 trading signals, backtests them out of sample net of transaction costs, and puts everything behind
-a Streamlit UI. Bitcoin (`BTC-USD`) is the asset studied in the report.
+a web UI (React + FastAPI), with the original Streamlit UI kept as a fallback. Bitcoin (`BTC-USD`) is
+the asset studied in the report.
+
+![Forecast page on real BTC data](docs/ui/real/forecast.png)
 
 - **Final report:** [`docs/final_report.md`](docs/final_report.md)
+- **UI screenshots and design notes:** [`docs/ui/`](docs/ui/README.md)
 - **Course guideline:** [`docs/Final Project Guideline_FX_Cryptocurrency.pdf`](docs/Final%20Project%20Guideline_FX_Cryptocurrency.pdf)
 
 ## Features
@@ -32,12 +36,13 @@ a Streamlit UI. Bitcoin (`BTC-USD`) is the asset studied in the report.
 
 ## Setup
 
-Requires Python 3.11+.
+Requires Python 3.11+ and, for the web UI, Node 22+.
 
 ```bash
 python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt      # or: uv pip install -r requirements.txt
+npm --prefix web ci                  # web UI dependencies (once)
 ```
 
 To reproduce the exact environment the project was accepted with (Python 3.12), install the
@@ -47,21 +52,34 @@ Market data is downloaded from Yahoo Finance on first use and cached under `data
 
 ## Run the UI
 
+**Web app (primary).** Build it once, then serve the app and its API from one address:
+
 ```bash
-streamlit run src/app/streamlit_app.py
+npm --prefix web run build
+python -m src.api                    # http://127.0.0.1:8000
 ```
 
-Then open <http://localhost:8501>. In the sidebar, pick the **asset**, **start / end date**,
-**model**, **target** (price or log return), horizon and evaluation scheme, then press **Run**.
+For development with hot reload, run `uvicorn src.api.main:app --reload` and
+`npm --prefix web run dev` (http://localhost:5173). To try it without network access or real data,
+`python -m tests.api.e2e_server --port 8765` serves the same app on synthetic prices.
 
-| Tab            | Shows                                                                                  |
-|----------------|----------------------------------------------------------------------------------------|
-| Forecast       | Out-of-sample forecasts against actuals, error metrics against the naive baseline, a forward forecast, CSV/JSON export |
-| Backtest       | Equity curve, drawdown and position of the strategy, gross vs net statistics against buy-and-hold |
-| Compare models | Leaderboard of several models on the same folds, with an overlaid equity chart         |
+| Page     | Shows |
+|----------|-------|
+| Overview | Latest close and change for each coin, quick start |
+| Forecast | Pick the **asset**, **start / end date**, **model**, **target** (price or log return), horizon and evaluation scheme, then **Run**: fold-by-fold progress with Stop, KPIs against the naive baseline, actual vs forecast with prediction intervals, metrics, a forward forecast, data quality, CSV/JSON export |
+| Backtest | The same forecasts traded at the next bar after costs: net, gross and buy-and-hold equity, drawdown and exposure, gross vs net statistics; settings re-trade without refitting |
+| Compare  | Several models on one shared fold plan: Sharpe ranking, equity overlay, sortable leaderboard (net or gross) |
+| Models   | The guideline's equations next to what is implemented and why, and each model's current settings |
+| Findings | The frozen holdout's answers (does anything beat naive or buy-and-hold after costs?), with every table and its provenance |
 
-The **Backtest settings** panel in the sidebar (signal mode, dead band, fill, cost) recomputes only
-the backtests, without refitting the models. The app runs only while `holdout.mode` is `dev`.
+Every number is produced once on the server (`src/app/views.py`) and shown verbatim, so the web app
+and the Streamlit app agree to the last digit. The UI runs only while `holdout.mode` is `dev`.
+
+**Streamlit app (fallback).**
+
+```bash
+streamlit run src/app/streamlit_app.py   # http://localhost:8501
+```
 
 ## Tests
 
@@ -70,6 +88,9 @@ pytest                  # fast offline suite (default excludes slow and network 
 pytest -m slow          # full-training model tests and notebook execution
 pytest -m network       # live Yahoo Finance smoke tests
 pytest --cov=src        # with coverage
+
+npm --prefix web run typecheck && npm --prefix web run lint && npm --prefix web test && npm --prefix web run build
+npm --prefix web run e2e  # Playwright end-to-end and accessibility checks (run `npx playwright install chromium` once)
 ```
 
 GitHub Actions runs the fast suite on Python 3.11 and 3.12 for every pull request and every push
@@ -84,7 +105,7 @@ python -m src.analysis.sizing     # sign-only vs vol-targeted sizing on the save
 ```
 
 The full pipeline (EDA → walk-forward grid → freeze → one-time holdout run) is described in
-section 8 of the [final report](docs/final_report.md#8-how-to-reproduce).
+section 9 of the [final report](docs/final_report.md#9-how-to-reproduce).
 
 ## Project layout
 
@@ -94,12 +115,14 @@ src/data/        download, cache, cleaning, price → log-return transforms
 src/models/      BaseForecaster interface, GARCH, Kalman, RNN, LSTM, direction classifiers, registry
 src/validation/  walk-forward folds, metrics, model comparison, final holdout evaluation
 src/strategy/    signals, backtest engine, performance statistics
-src/app/         Streamlit UI (streamlit_app.py) and its UI-free service layer
+src/app/         UI service layer (service, backtesting, views, findings) and the Streamlit fallback
+src/api/         FastAPI adapter for the web UI: routes, background jobs with progress and Stop
+web/             React web UI (Vite, TypeScript, Lightweight Charts) and its Playwright tests
 src/analysis/    BTC EDA statistics, comparison grid, frozen manifest, holdout run, report rendering
 notebooks/   01_btc_eda, 02_model_comparison, 03_holdout_evaluation (call src/ only)
 reports/     saved tables, figures, manifests and holdout results
 tests/       pytest suite mirroring src/
-docs/        guideline, report template and rendered final report
+docs/        guideline, report template, rendered final report, UI screenshots (docs/ui/)
 ```
 
 Design rules (unified model interface, leakage prevention, locked holdout, transaction costs) are

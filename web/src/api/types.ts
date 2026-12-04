@@ -309,3 +309,48 @@ export interface CompareEstimate {
   text: string | null
   slow_warning: string | null
 }
+
+// ----------------------------------------------------------------------------- models and findings (014)
+
+export interface ModelInfo {
+  key: string
+  label: string
+  kind: 'forecaster' | 'classifier'
+  note: string | null
+  settings: { key: string; value: unknown }[]
+  config_file: string
+}
+
+export interface Verdict {
+  key: string
+  title: string
+  answer: 'Yes' | 'No' | null
+  tone: 'pos' | 'neg' | null
+  text: string
+  detail: string
+}
+
+export interface Provenance {
+  fingerprint: string
+  fingerprint_full: string | null
+  created_at: string | null
+  code_version: string | null
+  run_id: string | null
+  holdout_start: string | null
+  holdout_end: string | null
+  forced: boolean | null
+  completed_runs: number
+  runs_for_manifest: number
+  results_dir: string | null
+}
+
+export interface FindingsView {
+  available: boolean
+  asset: string
+  provenance: Provenance | null
+  kpis: Kpi[]
+  verdicts: Verdict[]
+  equity: Partial<Record<'log_return' | 'price', Series[]>>
+  tables: { key: string; title: string; table: Table }[]
+  missing: string[]
+}

@@ -14,8 +14,8 @@ The project forecasts daily Bitcoin (`BTC-USD`) prices and log returns with four
 GARCH(1,1), a linear Gaussian Kalman filter, a recurrent neural network (RNN) and an LSTM — turns
 the forecasts into trading signals, and measures the strategies out of sample net of transaction
 costs. This is the cryptocurrency team's project (the course's FX team covers exchange rates): the
-Streamlit UI offers Bitcoin and four major coins (Ethereum, Solana, BNB, XRP), and this report
-studies Bitcoin.
+web UI (section 8) offers Bitcoin and four major coins (Ethereum, Solana, BNB, XRP), and this
+report studies Bitcoin.
 
 **Data conventions.**
 
@@ -164,8 +164,8 @@ persistence baselines on the same walk-forward folds, and they can drive a backt
 down → short, flat → no position). The classifiers were added **after** the configuration in
 section 6 was frozen and its holdout read, so they are not part of the frozen comparison or the
 holdout tables: evaluating them on a holdout that had already been seen would not be an
-out-of-sample test. They are available in the Streamlit UI (Model list, Forecast and Compare tabs)
-for walk-forward evaluation on development data.
+out-of-sample test. They are available in the UI (Model list, Forecast and Compare pages) for
+walk-forward evaluation on development data.
 
 ## 4. Validation and backtest rules
 
@@ -608,7 +608,55 @@ standardized residuals show no remaining clustering in section 5) — not for di
 - Extensions: external factors (DXY, VIX, S&P 500, ETH) as model inputs (the data layer already
   builds them, lagged one bar) and volatility-targeted position sizing from GARCH's `σ_t`.
 
-## 8. How to reproduce
+## 8. User interface
+
+The guideline asks for a UI in which the user chooses the asset, the start and end dates, the model
+and whether to predict the price or its log return. The project ships two front ends over **one**
+service layer:
+
+- **Web app (primary).** A React single-page app (`web/`, Vite, TypeScript, TradingView Lightweight
+  Charts) served by a thin FastAPI adapter (`src/api/`). Pages: *Overview* (latest close and change
+  per coin), *Forecast*, *Backtest*, *Compare*, *Models* (the guideline's equations next to what is
+  implemented and the settings each model runs with) and *Findings* (the frozen holdout answers of
+  section 6, read from the saved results).
+- **Streamlit app (fallback).** `src/app/streamlit_app.py`, the original UI, kept working.
+
+**Design rules that make the UI trustworthy.**
+
+- *One source of numbers.* Every KPI, table and chart series is built once in `src/app/views.py`
+  with its raw value and its display text; both front ends show that text, so they agree to the last
+  digit. A test runs the Streamlit page and checks its metrics equal the API's on three reference
+  runs (a GARCH walk-forward, a Kalman quick split and a direction classifier).
+- *The holdout stays locked in the UI.* Every endpoint that loads data, fits, backtests or compares
+  refuses with HTTP 423 unless `holdout.mode` is `dev`; the Overview is tested never to show a date
+  on or after the cutoff. The Findings page reads only the files the recorded holdout run wrote.
+- *Long runs are server jobs.* A walk-forward fit runs on one server worker; progress streams to
+  the browser fold by fold; *Stop* takes effect at the next fold and stores nothing; a reloaded page
+  reattaches to the running job. Changing a backtest setting re-trades the stored forecasts and never
+  refits a model.
+- *Accessible.* Keyboard-operable controls, WCAG AA text contrast in both themes, colour-blind-safe
+  model colours (checked with a palette validator), chart text summaries and real tables; automated
+  accessibility checks run on every page.
+
+Screenshots below are taken on real Yahoo Finance data in development mode.
+
+![Overview page](ui/real/overview.png)
+
+![Forecast page: GARCH(1,1) walk-forward on BTC log returns](ui/real/forecast.png)
+
+![Backtest page: the same forecasts traded after costs](ui/real/backtest.png)
+
+![Compare page: leaderboard on one shared fold plan](ui/real/compare.png)
+
+![Models page: guideline equations and implementation](ui/real/models.png)
+
+![Findings page: the frozen holdout answers](ui/real/findings.png)
+
+**Running it.** `npm --prefix web ci && npm --prefix web run build`, then `python -m src.api` serves
+the app and the API on `http://127.0.0.1:8000`; the Streamlit fallback runs with
+`streamlit run src/app/streamlit_app.py`.
+
+## 9. How to reproduce
 
 1. `source .venv/bin/activate && pip install -r requirements.txt`
 2. Check `configs/data.yaml → holdout.mode: dev`.
@@ -624,4 +672,5 @@ standardized residuals show no remaining clustering in section 5) — not for di
 6. Seed, horizons, fold settings, costs and model hyperparameters live in `configs/`
    (`experiment.yaml`, `validation.yaml`, `backtest.yaml`, `models/*.yaml`, `analysis.yaml`);
    the frozen manifest under `reports/manifests/` records the exact values used.
-7. Tests: `pytest` (fast, offline), `pytest -m slow` (full-training and notebook-execution tests).
+7. Tests: `pytest` (fast, offline), `pytest -m slow` (full-training and notebook-execution tests);
+   web UI: `npm --prefix web run typecheck`, `lint`, `test`, `build` and `e2e`.

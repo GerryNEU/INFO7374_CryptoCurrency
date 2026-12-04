@@ -661,3 +661,19 @@ def compare_estimate_view(creq, settings, runs) -> dict[str, Any]:
                 "this comparison may take several minutes. You can stop it while it runs.")
     return {"issues": [{"field": i.field, "message": i.message} for i in issues], "n_fits": est.n_fits,
             "reused": list(est.reused), "slow": list(est.slow), "text": text, "slow_warning": slow}
+
+
+# ----------------------------------------------------------------------------- models (spec 014)
+
+def models_view() -> list[dict[str, Any]]:
+    """Selectable models with their note and the settings they run with (``configs/models/*.yaml``)."""
+    from src.app.copy import MODEL_NOTES
+    from src.models import registry
+    out = []
+    for spec in registry.selectable():
+        config = registry.model_config(spec.key)
+        out.append({"key": spec.key, "label": spec.label, "kind": spec.kind, "note": MODEL_NOTES.get(spec.key),
+                    "settings": [{"key": str(k), "value": clean(v) if not isinstance(v, (list, tuple, dict)) else deep_clean(v)}
+                                 for k, v in config.items()],
+                    "config_file": f"configs/models/{spec.key}.yaml"})
+    return out

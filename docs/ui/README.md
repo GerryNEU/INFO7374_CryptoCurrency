@@ -5,17 +5,19 @@ The primary front end of the project: a React single-page app (`web/`) over a Fa
 figures from the same view layer (`src/app/views.py`), and a test runs the Streamlit page and checks
 that it shows exactly the KPI texts the API returns.
 
-Screenshots were taken on synthetic data (`python -m tests.api.e2e_server`) with tiny networks, so the
-numbers are illustrative only.
+Screenshots are taken on live Yahoo Finance data in development mode and are embedded in the final
+report (section 8).
 
-| Page | Paper (default) | Night |
-|---|---|---|
-| Overview: lead story, markets-at-a-glance box, coin panels, feature columns | ![](overview-paper.png) | ![](overview-night.png) |
-| Forecast: KPIs vs naive, actual vs forecast with interval band, range presets, crosshair | ![](forecast-paper.png) | ![](forecast-night.png) |
-| Direction classifier: scores, confusion matrix | ![](classifier-paper.png) | |
-| Backtest: net/gross/buy-and-hold equity, drawdown, exposure panels synced on time and crosshair | ![](backtest-paper.png) | |
-| Compare: Sharpe ranking, net equity overlay, sortable leaderboard | ![](compare-paper.png) | ![](compare-night.png) |
-| Tablet (768 px): inputs in a drawer, tables scroll inside their cards | ![](tablet-forecast.png) | ![](tablet-drawer.png) |
+| Page | Screenshot |
+|---|---|
+| Overview: lead story, markets-at-a-glance box, coin panels, feature columns | ![](real/overview.png) |
+| Forecast: KPIs vs naive, actual vs forecast with interval band, range presets, crosshair | ![](real/forecast.png) |
+| Forecast, night edition | ![](real/forecast-night.png) |
+| Direction classifier: scores, confusion matrix | ![](real/classifier.png) |
+| Backtest: net/gross/buy-and-hold equity, drawdown, exposure panels synced on time and crosshair | ![](real/backtest.png) |
+| Compare: Sharpe ranking, net equity overlay, sortable leaderboard | ![](real/compare.png) |
+| Models: guideline equations, implementation notes, live settings | ![](real/models.png) |
+| Findings: frozen holdout answers, equity, tables, provenance | ![](real/findings.png) |
 
 ## Design decisions
 

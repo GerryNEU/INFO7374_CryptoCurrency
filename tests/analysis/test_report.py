@@ -33,6 +33,7 @@ ALLOWED_TABLES = {
     # spec 012: position sizing (src/analysis/sizing.py)
     "dev_sizing_btc_h1",
 }
+UI_SCREENSHOTS = {"overview", "forecast", "forecast-night", "backtest", "classifier", "compare", "models", "findings"}
 ALLOWED_FIGURES = re.compile(
     r"^(eda_(price|returns|hist_qq|acf_returns|acf_sq_returns|rolling_vol)"
     r"|dev_volatility_btc_h1"
@@ -132,8 +133,12 @@ def test_template_uses_only_contract_names():
     text = (ROOT / "docs" / "report" / "final_report.template.md").read_text()
     tables = set(TABLE_MARKER.findall(text))
     assert tables and tables <= ALLOWED_TABLES, tables - ALLOWED_TABLES
-    figures = [Path(link).stem for link in IMAGE_LINK.findall(text)]
+    links = IMAGE_LINK.findall(text)
+    # UI screenshots (spec 014, section 8) live under docs/ui/real/; every other image is an analysis figure.
+    screenshots = [Path(link).stem for link in links if link.startswith("ui/real/")]
+    figures = [Path(link).stem for link in links if not link.startswith("ui/real/")]
     assert figures
     for name in figures:
         assert ALLOWED_FIGURES.match(name), name
+    assert set(screenshots) <= UI_SCREENSHOTS, set(screenshots) - UI_SCREENSHOTS
     assert "<!-- holdout:meta -->" in text

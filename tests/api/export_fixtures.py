@@ -63,6 +63,8 @@ def build(client) -> dict[str, Any]:
     fx["validate_ok"] = client.post("/api/validate", json={**BODY, "model": "lstm", "scheme": "walk_forward"}).json()
     fx["validate_issues"] = client.post("/api/validate", json={**BODY, "start": "2026-05-01", "end": "2026-01-01"}).json()
     fx["overview"] = client.get("/api/overview").json()
+    fx["models"] = client.get("/api/models").json()
+    fx["findings"] = _real_findings()
     rid, job = _run(client)
     fx["job_finished"] = job
     fx["run_forecaster"] = client.get(f"/api/runs/{rid}").json()
@@ -81,6 +83,16 @@ def build(client) -> dict[str, Any]:
         fx["leaderboard"] = client.get(f"/api/comparisons/{cid}/leaderboard").json()
         fx["leaderboard_gross"] = client.get(f"/api/comparisons/{cid}/leaderboard", params={"basis": "gross"}).json()
     return {k: _pin(v) for k, v in fx.items() if v is not None}
+
+
+def _real_findings() -> dict:
+    """The committed reports/ outputs (the temporary test config would point elsewhere)."""
+    from types import SimpleNamespace
+
+    from src.app.findings import findings_view
+    reports = ROOT / "reports"
+    return findings_view(SimpleNamespace(tables=reports / "tables", manifests=reports / "manifests",
+                                         holdout=reports / "holdout"))
 
 
 def _has(client, path: str, post: dict | None = None) -> bool:

@@ -57,6 +57,16 @@ test('overview → quick start → forecast → backtest → compare', async ({ 
   await expect(page.getByText(/^Showing gross figures/)).toBeVisible()
 })
 
+test('models and findings pages render and pass axe (spec 014)', async ({ page }) => {
+  await page.goto('/models')
+  await expect(page.getByRole('heading', { level: 2, name: 'GARCH(1,1)' })).toBeVisible()
+  expect(await page.locator('.katex').count()).toBeGreaterThan(15)
+  await a11y(page, 'models')
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Findings' }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+  await a11y(page, 'findings')
+})
+
 test('field errors appear quickly without a download (SC-003)', async ({ page }) => {
   await page.goto('/forecast')
   await expect(page.getByRole('button', { name: 'Run forecast' }).first()).toBeEnabled()

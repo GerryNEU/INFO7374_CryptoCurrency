@@ -1010,6 +1010,30 @@
         ]
       }
     },
+    "/api/findings": {
+      "get": {
+        "description": "Frozen holdout conclusions and development results, read from reports/ only (spec 014 FR-002).\n\nNo market data is loaded, so this route is not behind the development-mode lock: it shows results\nthe recorded holdout run already wrote.",
+        "operationId": "findings_api_findings_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Findings Api Findings Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Findings",
+        "tags": [
+          "meta"
+        ]
+      }
+    },
     "/api/jobs/current": {
       "get": {
         "description": "The active job, else the most recent one: how a reloaded page reattaches (FR-008a).",
@@ -1173,6 +1197,33 @@
           }
         },
         "summary": "Meta",
+        "tags": [
+          "meta"
+        ]
+      }
+    },
+    "/api/models": {
+      "get": {
+        "description": "Selectable models and the settings they run with, from the registry (spec 014 FR-001).",
+        "operationId": "models_api_models_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "title": "Response Models Api Models Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Models",
         "tags": [
           "meta"
         ]

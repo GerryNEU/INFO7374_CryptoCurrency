@@ -25,7 +25,7 @@ describe('AppShell', () => {
     renderShell('/forecast?ticker=ETH-USD&horizon=5')
     const nav = screen.getByRole('navigation', { name: 'Main' })
     const links = Array.from(nav.querySelectorAll('a'))
-    expect(links.map((a) => a.textContent)).toEqual(['Overview', 'Forecast', 'Backtest', 'Compare'])
+    expect(links.map((a) => a.textContent)).toEqual(['Overview', 'Forecast', 'Backtest', 'Compare', 'Models', 'Findings'])
     for (const a of links) expect(a.getAttribute('href')).toContain('?ticker=ETH-USD&horizon=5')
     links[2].focus()
     await user.keyboard('{Enter}')
