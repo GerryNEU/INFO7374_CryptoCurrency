@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4 · Trading · Crypto Forecast Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../shared/site.css">
+<script defer src="../shared/results.js"></script>
+<script defer src="../shared/site.js"></script>
+</head>
+<body>
+<main class="wrap">
+<header class="page">
+  <div class="kicker"><span class="en">Chapter 4 · Trading</span><span class="zh">第 4 章 · 交易</span></div>
+  <h1><span class="en">After costs, no strategy beats simply holding Bitcoin</span><span class="zh">扣除成本后，没有策略能跑赢一直持有比特币</span></h1>
+  <p class="lead"><span class="en">Forecasts become positions with one rule: decide on day t, trade at the next bar, pay 0.1% on every side. Buy-and-hold on the same days is the bar to clear.</span><span class="zh">预测按一条规则变成仓位：第 t 天决策，下一根 K 线成交，每边付 0.1%。同样日期上的 buy-and-hold 是要跨过的门槛。</span></p>
+  <nav class="chapters"><a href="#rules"><b>1</b><span class="en">Rules</span><span class="zh">规则</span></a><a href="#dev"><b>2</b><span class="en">Development</span><span class="zh">开发期</span></a><a href="#costs"><b>3</b><span class="en">Costs</span><span class="zh">成本</span></a><a href="#holdout"><b>4</b>Holdout</a></nav>
+</header>
+
+<section class="ch" id="rules">
+  <div class="kicker"><span class="en">1 · Trading rules</span><span class="zh">1 · 交易规则</span></div>
+  <h2><span class="en">A signal can never use the bar it trades on</span><span class="zh">信号永远不能用到它成交的那根 K 线</span></h2>
+  <ol class="steps">
+    <li><span class="en"><b>Signal</b>: long when the forecast is up, short when it is down (or flat in long-only mode); a dead band can ignore tiny forecasts.</span><span class="zh"><b>信号</b>：预测上涨就做多，预测下跌就做空（只做多模式下则空仓）；死区可以忽略很小的预测。</span></li>
+    <li><span class="en"><b>Timing</b>: a forecast for day d is decided at d − h and fills at the next close (or open). Horizons above 1 use h staggered sleeves.</span><span class="zh"><b>时间</b>：对第 d 天的预测在 d − h 决策，在下一个收盘（或开盘）成交。预测期大于 1 时使用 h 个错开的子仓位。</span></li>
+    <li><span class="en"><b>Costs</b>: \(\text{cost}_t = c\cdot|\Delta \text{position}_t|\cdot(1+\text{gross}_t)\) with \(c=0.1\%\); net = gross − cost exactly. Annualization follows the asset's calendar (365 days for crypto).</span><span class="zh"><b>成本</b>：\(\text{cost}_t = c\cdot|\Delta \text{position}_t|\cdot(1+\text{gross}_t)\)，\(c=0.1\%\)；净收益严格等于毛收益减成本。年化按资产的交易日历（加密货币按 365 天）。</span></li>
+  </ol>
+</section>
+
+<section class="ch" id="dev">
+  <div class="kicker"><span class="en">2 · Development record</span><span class="zh">2 · 开发期记录</span></div>
+  <h2><span class="en">Walk-forward: buy-and-hold sets a high bar</span><span class="zh">Walk-forward：buy-and-hold 的门槛很高</span></h2>
+  <div class="kpis">
+    <div class="kpi"><div class="v" data-r="bh_sharpe_dev">0.96</div><div class="l"><span class="en">buy-and-hold net Sharpe over the walk-forward days</span><span class="zh">walk-forward 期间 buy-and-hold 的净 Sharpe</span></div></div>
+    <div class="kpi"><div class="v neg" data-r="beats_bh_dev">0 / 16</div><div class="l"><span class="en">model strategies with a higher net Sharpe at 0.1% per side</span><span class="zh">在每边 0.1% 成本下净 Sharpe 更高的模型策略</span></div></div>
+    <div class="kpi"><div class="v"><span data-r="garch_sharpe_dev">0.58</span></div><div class="l"><span class="en">GARCH net Sharpe: it changes position only <span data-r="garch_turnover">4</span> times, i.e. it is mostly long</span><span class="zh">GARCH 净 Sharpe：它只换仓 <span data-r="garch_turnover">4</span> 次，基本就是一直持多</span></div></div>
+  </div>
+</section>
+
+<section class="ch" id="costs">
+  <div class="kicker"><span class="en">3 · Cost sensitivity</span><span class="zh">3 · 成本敏感性</span></div>
+  <h2><span class="en">The one signal that works before costs is erased by them</span><span class="zh">唯一在扣成本前有效的信号，被成本完全抹掉</span></h2>
+  <figure><img src="../../../reports/figures/dev_cost_sensitivity_h1.png" alt="Net Sharpe of each strategy against the cost per side"><figcaption><span class="en">Each walk-forward strategy re-traded on its saved forecasts at 0%–1% per side (no refit). The dashed vertical line is the default 0.1%.</span><span class="zh">每个 walk-forward 策略用保存的预测在 0%–1% 的每边成本下重新交易（不重新拟合）。竖直虚线是默认的 0.1%。</span></figcaption></figure>
+  <div class="grid2">
+    <div class="vcard"><h3><span class="en">Naive momentum</span><span class="zh">Naive 动量</span></h3><div class="row"><div><b><span class="en">Before costs</span><span class="zh">扣成本前</span></b><span class="en">Sharpe <span data-r="naive_sharpe_nocost">0.63</span>, the best log-return strategy at h = 1</span><span class="zh">Sharpe <span data-r="naive_sharpe_nocost">0.63</span>，h = 1 时最好的对数收益策略</span></div><div class="issue"><b><span class="en">Problem</span><span class="zh">问题</span></b><span class="en">trades almost every day</span><span class="zh">几乎每天都交易</span></div><div class="fix"><b><span class="en">Break-even</span><span class="zh">盈亏平衡</span></b><span class="en">at <span data-r="naive_break_even">0.10%</span> per side, i.e. the default cost</span><span class="zh">每边 <span data-r="naive_break_even">0.10%</span>，正好是默认成本</span></div></div></div>
+    <div class="vcard"><h3><span class="en">What survives</span><span class="zh">谁能活下来</span></h3><p><span class="en">Only strategies that rarely trade keep a positive Sharpe as costs rise, and they do so by holding a position, not by timing it. The RNN, LSTM and Kalman price strategies lose before any cost.</span><span class="zh">只有很少交易的策略能在成本上升时保持正 Sharpe，而它们靠的是持仓，不是择时。RNN、LSTM 和 Kalman 价格策略在任何成本之前就已经亏损。</span></p></div>
+  </div>
+</section>
+
+<section class="ch" id="holdout">
+  <div class="kicker"><span class="en">4 · Final holdout</span><span class="zh">4 · 最终 holdout</span></div>
+  <h2><span class="en">Six months of a falling market</span><span class="zh">六个月的下跌行情</span></h2>
+  <div class="kpis">
+    <div class="kpi"><div class="v neg" data-r="holdout_bh_return">-16.7%</div><div class="l"><span class="en">buy-and-hold over the holdout (<span data-r="holdout_days">183</span> days)</span><span class="zh">holdout 期间的 buy-and-hold（<span data-r="holdout_days">183</span> 天）</span></div></div>
+    <div class="kpi"><div class="v pos" data-r="holdout_best_return">+6.7%</div><div class="l"><span class="en">best net return: <span data-r="holdout_best_name">kalman · price · h=10</span></span><span class="zh">最佳净收益：<span data-r="holdout_best_name">kalman · price · h=10</span></span></div></div>
+    <div class="kpi"><div class="v neg" data-r="holdout_best_wf_return">-66%</div><div class="l"><span class="en">the same strategy in walk-forward: an isolated win, not an edge</span><span class="zh">同一个策略在 walk-forward 的表现：偶然的赢，不是优势</span></div></div>
+  </div>
+  <figure><img src="../../../reports/figures/holdout_equity_garch_log_return_h1.png" alt="GARCH holdout equity against buy-and-hold"><figcaption><span class="en">GARCH stays long through the holdout and tracks buy-and-hold down.</span><span class="zh">GARCH 在整个 holdout 期间持多，跟着 buy-and-hold 一起下跌。</span></figcaption></figure>
+</section>
+</main>
+</body>
+</html>

@@ -14,6 +14,7 @@ the asset studied in the report.
 
 - **Final report:** [`docs/final_report.md`](docs/final_report.md)
 - **UI screenshots and design notes:** [`docs/ui/`](docs/ui/README.md)
+- **Presentation (English / 中文):** [`docs/presentation/`](docs/presentation/index.html): the story for the audience and a system-design route for the team. Serve the repo root (`python -m http.server`) and open `/docs/presentation/`.
 - **Course guideline:** [`docs/Final Project Guideline_FX_Cryptocurrency.pdf`](docs/Final%20Project%20Guideline_FX_Cryptocurrency.pdf)
 
 ## Features

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crypto Forecast Lab · The project, explained</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared/site.css">
+<script defer src="shared/results.js"></script>
+<script defer src="shared/site.js"></script>
+</head>
+<body>
+<main class="wrap">
+<header class="page">
+  <div class="kicker"><span class="en">Overview · the question and the system</span><span class="zh">总览 · 问题与系统</span></div>
+  <h1><span class="en">Can a model beat "tomorrow equals today" on Bitcoin, and trade it after costs?</span><span class="zh">模型能否打败"明天 = 今天"，并在扣除交易成本后赚钱？</span></h1>
+  <p class="lead"><span class="en">We forecast daily Bitcoin prices and log returns with GARCH, a Kalman filter, an RNN and an LSTM, score every forecast out of sample against a naive baseline, trade the forecasts after costs, and open the whole pipeline in a web app. The short answer is no, and the project is built so that this answer can be trusted.</span><span class="zh">我们用 GARCH、Kalman 滤波、RNN 和 LSTM 预测比特币的日价格和对数收益率，所有预测都在样本外和 naive 基准比较，再把预测变成扣成本后的交易，并通过一个 Web 应用开放整个流程。简短的答案是"不能"，而整个项目的设计让这个答案值得信任。</span></p>
+  <nav class="chapters" aria-label="On this page">
+    <a href="#answer"><b>0</b><span class="en">The answer</span><span class="zh">答案</span></a>
+    <a href="#system"><b>1</b><span class="en">Five layers</span><span class="zh">五层系统</span></a>
+    <a href="#rules"><b>2</b><span class="en">Three rules</span><span class="zh">三条规则</span></a>
+    <a href="#routes"><b>3</b><span class="en">Two ways to read on</span><span class="zh">两条阅读路线</span></a>
+  </nav>
+</header>
+
+<section class="ch" id="answer">
+  <div class="kicker"><span class="en">0 · The answer</span><span class="zh">0 · 答案</span></div>
+  <h2><span class="en">Six questions, answered on six months the models never saw</span><span class="zh">六个问题，在模型从未见过的六个月上回答</span></h2>
+  <p class="note"><span class="en">Final holdout <span data-r="holdout_start">2026-06-01</span> → <span data-r="holdout_end">2026-11-30</span>, evaluated once after every setting was frozen (manifest <code data-r="manifest">6474db8fa7f7</code>).</span><span class="zh">最终 holdout <span data-r="holdout_start">2026-06-01</span> → <span data-r="holdout_end">2026-11-30</span>，在所有设置冻结后只评估一次（manifest <code data-r="manifest">6474db8fa7f7</code>）。</span></p>
+  <div class="grid3">
+    <div class="card verdict"><div class="ans no"><span class="en">No</span><span class="zh">否</span></div><div><h3><span class="en">Beat naive on price?</span><span class="zh">价格误差跑赢 naive？</span></h3><p><span class="en">Models with a lower price RMSE than "tomorrow = today": <b data-r="holdout_price_beat">0 / 8</b>.</span><span class="zh">价格 RMSE 低于"明天 = 今天"的模型：<b data-r="holdout_price_beat">0 / 8</b>。</span></p></div></div>
+    <div class="card verdict"><div class="ans yes"><span class="en">Yes</span><span class="zh">是</span></div><div><h3><span class="en">Beat naive on log returns?</span><span class="zh">对数收益率误差跑赢 naive？</span></h3><p><span class="en">Significant (Diebold–Mariano, 5%) in <b data-r="holdout_dm_naive_sig">8 / 8</b>: but naive here repeats yesterday's return, a weak benchmark.</span><span class="zh">显著（Diebold–Mariano，5%）：<b data-r="holdout_dm_naive_sig">8 / 8</b>。但这里的 naive 是"重复昨天的收益"，是很弱的基准。</span></p></div></div>
+    <div class="card verdict"><div class="ans no"><span class="en">No</span><span class="zh">否</span></div><div><h3><span class="en">Beat a zero forecast (random walk)?</span><span class="zh">跑赢"预测 0"（随机游走）？</span></h3><p><span class="en">Significant in <b data-r="holdout_dm_zero_sig">0 / 8</b>. The gain over naive is shrinkage towards zero, not foresight.</span><span class="zh">显著：<b data-r="holdout_dm_zero_sig">0 / 8</b>。对 naive 的优势来自"向 0 收缩"，而不是预见能力。</span></p></div></div>
+    <div class="card verdict"><div class="ans no"><span class="en">No</span><span class="zh">否</span></div><div><h3><span class="en">Call the direction?</span><span class="zh">判断涨跌方向？</span></h3><p><span class="en">Best directional accuracy <b data-r="holdout_dir_max">48.6%</b>; a coin flip is 50%.</span><span class="zh">最高方向准确率 <b data-r="holdout_dir_max">48.6%</b>；抛硬币是 50%。</span></p></div></div>
+    <div class="card verdict"><div class="ans no"><span class="en">No</span><span class="zh">否</span></div><div><h3><span class="en">Beat buy-and-hold after costs?</span><span class="zh">扣成本后跑赢 buy-and-hold？</span></h3><p><span class="en">The one holdout winner (<span data-r="holdout_best_name">kalman · price · h=10</span>, <span data-r="holdout_best_return">+6.7%</span>) lost <span data-r="holdout_best_wf_return">-66%</span> in walk-forward.</span><span class="zh">holdout 上唯一的赢家（<span data-r="holdout_best_name">kalman · price · h=10</span>，<span data-r="holdout_best_return">+6.7%</span>）在 walk-forward 中亏了 <span data-r="holdout_best_wf_return">-66%</span>。</span></p></div></div>
+    <div class="card verdict"><div class="ans yes"><span class="en">Yes</span><span class="zh">是</span></div><div><h3><span class="en">Are GARCH's 95% intervals calibrated?</span><span class="zh">GARCH 的 95% 区间校准吗？</span></h3><p><span class="en">Kupiec test passed at <b data-r="holdout_garch_calibrated">3 / 3</b> horizons; coverage at h = 1 <b data-r="holdout_garch_cov_h1">95.6%</b>.</span><span class="zh">Kupiec 检验在 <b data-r="holdout_garch_calibrated">3 / 3</b> 个预测期通过；h = 1 覆盖率 <b data-r="holdout_garch_cov_h1">95.6%</b>。</span></p></div></div>
+  </div>
+  <div class="callout"><span class="en"><b>Takeaway.</b> Daily Bitcoin returns behave close to a random walk: none of the four model families forecasts the next move better than "no change", and no strategy beats buy-and-hold after costs. GARCH is still useful for what it is built for: honest risk bands.</span><span class="zh"><b>结论。</b>比特币的日收益率接近随机游走：四类模型没有一个能比"不变"更好地预测下一步，也没有一个策略在扣成本后跑赢 buy-and-hold。GARCH 依然有它的本职价值：可靠的风险区间。</span></div>
+</section>
+
+<section class="ch" id="system">
+  <div class="kicker"><span class="en">1 · System</span><span class="zh">1 · 系统</span></div>
+  <h2><span class="en">Five layers, each feeding the next</span><span class="zh">五层结构，逐层传递</span></h2>
+  <svg viewBox="0 0 1120 210" role="img" aria-label="Data, models, validation, strategy and UI layers" style="width:100%;height:auto;background:#fff;border:1px solid var(--border)">
+    <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#111"/></marker></defs>
+    <g font-size="13">
+      <g transform="translate(20,30)"><rect width="190" height="150" fill="#faf9f6" stroke="#111"/><rect width="190" height="4" fill="#111"/><text x="14" y="30" font-weight="700" font-size="15">1 · Data</text><text x="14" y="56" fill="#57534c">Yahoo Finance, daily</text><text x="14" y="76" fill="#57534c">cache · spike fix</text><text x="14" y="96" fill="#57534c">log returns</text><text x="14" y="116" fill="#57534c">locked holdout</text><text x="14" y="138" font-family="monospace" font-size="12" fill="#0b5aa6">src/data/</text></g>
+      <g transform="translate(245,30)"><rect width="190" height="150" fill="#faf9f6" stroke="#111"/><rect width="190" height="4" fill="#111"/><text x="14" y="30" font-weight="700" font-size="15">2 · Models</text><text x="14" y="56" fill="#57534c">GARCH · Kalman</text><text x="14" y="76" fill="#57534c">RNN · LSTM</text><text x="14" y="96" fill="#57534c">softmax classifiers</text><text x="14" y="116" fill="#57534c">one fit/predict API</text><text x="14" y="138" font-family="monospace" font-size="12" fill="#0b5aa6">src/models/</text></g>
+      <g transform="translate(470,30)"><rect width="190" height="150" fill="#faf9f6" stroke="#111"/><rect width="190" height="4" fill="#111"/><text x="14" y="30" font-weight="700" font-size="15">3 · Validation</text><text x="14" y="56" fill="#57534c">purged walk-forward</text><text x="14" y="76" fill="#57534c">naive on every fold</text><text x="14" y="96" fill="#57534c">DM · Kupiec tests</text><text x="14" y="116" fill="#57534c">one-time holdout</text><text x="14" y="138" font-family="monospace" font-size="12" fill="#0b5aa6">src/validation/</text></g>
+      <g transform="translate(695,30)"><rect width="190" height="150" fill="#faf9f6" stroke="#111"/><rect width="190" height="4" fill="#111"/><text x="14" y="30" font-weight="700" font-size="15">4 · Strategy</text><text x="14" y="56" fill="#57534c">signal t → trade t+1</text><text x="14" y="76" fill="#57534c">0.1% per side</text><text x="14" y="96" fill="#57534c">gross and net</text><text x="14" y="116" fill="#57534c">vs buy-and-hold</text><text x="14" y="138" font-family="monospace" font-size="12" fill="#0b5aa6">src/strategy/</text></g>
+      <g transform="translate(920,30)"><rect width="180" height="150" fill="#faf9f6" stroke="#111"/><rect width="180" height="4" fill="#111"/><text x="14" y="30" font-weight="700" font-size="15">5 · Product</text><text x="14" y="56" fill="#57534c">React web app</text><text x="14" y="76" fill="#57534c">FastAPI adapter</text><text x="14" y="96" fill="#57534c">report · notebooks</text><text x="14" y="116" fill="#57534c">Streamlit fallback</text><text x="14" y="138" font-family="monospace" font-size="12" fill="#0b5aa6">src/api · web/</text></g>
+      <g stroke="#111" stroke-width="1.5" marker-end="url(#arr)"><line x1="212" y1="105" x2="243" y2="105"/><line x1="437" y1="105" x2="468" y2="105"/><line x1="662" y1="105" x2="693" y2="105"/><line x1="887" y1="105" x2="918" y2="105"/></g>
+    </g>
+  </svg>
+  <p class="note"><span class="en">Assets: Bitcoin (focus), Ethereum, Solana, BNB, XRP. The course's FX pairs are covered by a separate team. Every setting lives in <code>configs/*.yaml</code>.</span><span class="zh">资产：比特币（重点）、以太坊、Solana、BNB、XRP。课程里的外汇货币对由另一个小组负责。所有设置都在 <code>configs/*.yaml</code> 里。</span></p>
+</section>
+
+<section class="ch" id="rules">
+  <div class="kicker"><span class="en">2 · Rules</span><span class="zh">2 · 规则</span></div>
+  <h2><span class="en">Three rules shape every result</span><span class="zh">三条规则决定了每一个结果</span></h2>
+  <div class="grid3">
+    <div class="card"><div class="tag"><span class="en">Rule 1</span><span class="zh">规则 1</span></div><h3><span class="en">No look-ahead</span><span class="zh">不偷看未来</span></h3><p><span class="en">Transforms are fit on the training window only, folds are chronological with a purge gap ≥ the horizon, a signal made on day t trades at t+1. A perturbation test checks every model: changing future rows must not change past forecasts.</span><span class="zh">特征变换只在训练窗口上拟合；折按时间顺序切分，清洗间隔 ≥ 预测期；第 t 天的信号最早在 t+1 成交。每个模型都要通过扰动测试：改动未来的数据，过去的预测不能变。</span></p></div>
+    <div class="card"><div class="tag"><span class="en">Rule 2</span><span class="zh">规则 2</span></div><h3><span class="en">A locked final holdout</span><span class="zh">锁定的最终 holdout</span></h3><p><span class="en">Data from <span data-r="holdout_start">2026-06-01</span> on is never fetched during development. Settings are frozen into a fingerprinted manifest first; the holdout is then evaluated once (runs so far: <span data-r="holdout_runs">1</span>).</span><span class="zh"><span data-r="holdout_start">2026-06-01</span> 之后的数据在开发期间从不下载。先把设置冻结进带指纹的 manifest，再对 holdout 只评估一次（目前次数：<span data-r="holdout_runs">1</span>）。</span></p></div>
+    <div class="card"><div class="tag"><span class="en">Rule 3</span><span class="zh">规则 3</span></div><h3><span class="en">Costs, always</span><span class="zh">始终计算成本</span></h3><p><span class="en">Every backtest pays 0.1% per side and reports gross and net next to buy-and-hold on the same days. A strategy that only works before costs is not a strategy.</span><span class="zh">每次回测都按每边 0.1% 收费，并在同样的日期上和 buy-and-hold 并列报告扣成本前后的结果。只在扣成本前有效的策略不算策略。</span></p></div>
+  </div>
+</section>
+
+<section class="ch" id="routes">
+  <div class="kicker"><span class="en">3 · Read on</span><span class="zh">3 · 继续阅读</span></div>
+  <h2><span class="en">Two ways through the project</span><span class="zh">两条路线</span></h2>
+  <div class="routes">
+    <a class="route" href="story/data.html">
+      <span class="kicker"><span class="en">Route A · for the audience</span><span class="zh">路线 A · 给观众</span></span>
+      <h2><span class="en">The story, chapter by chapter</span><span class="zh">按章节讲故事</span></h2>
+      <p><span class="en">Data → models → validation → trading → product: what each layer does, what we found and the evidence behind it.</span><span class="zh">数据 → 模型 → 验证 → 交易 → 产品：每一层做什么、发现了什么、证据是什么。</span></p>
+      <span class="go"><span class="en">Start with chapter 1 →</span><span class="zh">从第 1 章开始 →</span></span>
+    </a>
+    <a class="route" href="design/index.html">
+      <span class="kicker"><span class="en">Route B · for the team</span><span class="zh">路线 B · 给组员</span></span>
+      <h2><span class="en">System design</span><span class="zh">系统设计</span></h2>
+      <p><span class="en">Module map, interfaces and contracts, the HTTP API and job lifecycle, the holdout protocol, the test strategy, and how to add a model.</span><span class="zh">模块地图、接口与契约、HTTP API 与任务生命周期、holdout 协议、测试策略，以及如何新增一个模型。</span></p>
+      <span class="go"><span class="en">Open the system design →</span><span class="zh">打开系统设计 →</span></span>
+    </a>
+  </div>
+</section>
+</main>
+</body>
+</html>

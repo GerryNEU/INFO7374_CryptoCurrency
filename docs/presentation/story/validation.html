@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3 · Validation · Crypto Forecast Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../shared/site.css">
+<script defer src="../shared/results.js"></script>
+<script defer src="../shared/site.js"></script>
+</head>
+<body>
+<main class="wrap">
+<header class="page">
+  <div class="kicker"><span class="en">Chapter 3 · Validation</span><span class="zh">第 3 章 · 验证</span></div>
+  <h1><span class="en">The models beat naive on returns, but not the random walk</span><span class="zh">模型在收益率上跑赢 naive，但跑不赢随机游走</span></h1>
+  <p class="lead"><span class="en">A lower error is only interesting if it was earned out of sample, on folds the model never trained on, and if it is larger than luck. This chapter shows how we score, and what survives a significance test.</span><span class="zh">更低的误差只有在样本外、在模型从没训练过的折上取得，并且大于运气时才有意义。这一章说明我们怎么打分，以及哪些结果经得起显著性检验。</span></p>
+  <nav class="chapters"><a href="#folds"><b>1</b><span class="en">Walk-forward</span><span class="zh">Walk-forward</span></a><a href="#scores"><b>2</b><span class="en">Scores</span><span class="zh">得分</span></a><a href="#dm"><b>3</b><span class="en">Is it luck?</span><span class="zh">是运气吗？</span></a><a href="#intervals"><b>4</b><span class="en">Intervals</span><span class="zh">区间</span></a></nav>
+</header>
+
+<section class="ch" id="folds">
+  <div class="kicker"><span class="en">1 · Purged walk-forward</span><span class="zh">1 · 带清洗间隔的 walk-forward</span></div>
+  <h2><span class="en">Refit on the past, test on the next 30 days, step forward, repeat</span><span class="zh">用过去拟合，测试接下来的 30 天，向前滚动，重复</span></h2>
+  <svg viewBox="0 0 1100 190" role="img" aria-label="Expanding walk-forward folds with a purge gap" style="width:100%;height:auto;background:#fff;border:1px solid var(--border)">
+    <g font-size="12">
+      <text x="20" y="22" fill="#57534c">fold</text>
+      <g transform="translate(0,34)"><text x="20" y="16">1</text><rect x="60" y="2" width="420" height="20" fill="#dbe7f3" stroke="#0b5aa6"/><rect x="480" y="2" width="10" height="20" fill="#eee" stroke="#9b968c"/><rect x="490" y="2" width="70" height="20" fill="#111"/></g>
+      <g transform="translate(0,64)"><text x="20" y="16">2</text><rect x="60" y="2" width="490" height="20" fill="#dbe7f3" stroke="#0b5aa6"/><rect x="550" y="2" width="10" height="20" fill="#eee" stroke="#9b968c"/><rect x="560" y="2" width="70" height="20" fill="#111"/></g>
+      <g transform="translate(0,94)"><text x="20" y="16">3</text><rect x="60" y="2" width="560" height="20" fill="#dbe7f3" stroke="#0b5aa6"/><rect x="620" y="2" width="10" height="20" fill="#eee" stroke="#9b968c"/><rect x="630" y="2" width="70" height="20" fill="#111"/></g>
+      <g transform="translate(0,124)"><text x="20" y="16">…</text><rect x="60" y="2" width="840" height="20" fill="#dbe7f3" stroke="#0b5aa6"/><rect x="900" y="2" width="10" height="20" fill="#eee" stroke="#9b968c"/><rect x="910" y="2" width="70" height="20" fill="#111"/></g>
+      <g transform="translate(60,172)"><rect width="14" height="10" fill="#dbe7f3" stroke="#0b5aa6"/><text x="20" y="10">train (expanding, scalers fit here only)</text><rect x="300" width="14" height="10" fill="#eee" stroke="#9b968c"/><text x="320" y="10">purge gap ≥ horizon h</text><rect x="480" width="14" height="10" fill="#111"/><text x="500" y="10">test, 30 days, scored</text></g>
+    </g>
+  </svg>
+  <div class="kpis">
+    <div class="kpi"><div class="v" data-r="dev_folds">90</div><div class="l"><span class="en">walk-forward folds, each a fresh refit</span><span class="zh">walk-forward 折数，每折重新拟合</span></div></div>
+    <div class="kpi"><div class="v" data-r="dev_n_scored">2,700</div><div class="l"><span class="en">out-of-sample days scored per model</span><span class="zh">每个模型的样本外评分天数</span></div></div>
+    <div class="kpi"><div class="v">1 · 5 · 10</div><div class="l"><span class="en">forecast horizons (days ahead)</span><span class="zh">预测期（提前天数）</span></div></div>
+  </div>
+</section>
+
+<section class="ch" id="scores">
+  <div class="kicker"><span class="en">2 · Forecast scores</span><span class="zh">2 · 预测得分</span></div>
+  <h2><span class="en">Price: a tie with naive. Log returns: about 30% lower error</span><span class="zh">价格：和 naive 打平；对数收益率：误差低约 30%</span></h2>
+  <div class="grid3">
+    <div class="kpi"><div class="v"><span data-r="dev_price_ratio_min">0.999</span>–<span data-r="dev_price_ratio_max">1.017</span></div><div class="l"><span class="en">price RMSE ÷ naive RMSE, all models (1 = a tie)</span><span class="zh">价格 RMSE ÷ naive RMSE，所有模型（1 = 打平）</span></div></div>
+    <div class="kpi"><div class="v pos" data-r="dev_best_lr_ratio">0.689</div><div class="l"><span class="en">best log-return RMSE ÷ naive, h = 1</span><span class="zh">最佳对数收益率 RMSE ÷ naive，h = 1</span></div></div>
+    <div class="kpi"><div class="v" data-r="dev_dir_max">50.6%</div><div class="l"><span class="en">best directional accuracy, log returns, h = 1</span><span class="zh">最佳方向准确率，对数收益率，h = 1</span></div></div>
+  </div>
+  <figure><img src="../../../reports/figures/dev_forecast_garch_log_return_h1.png" alt="GARCH log-return forecasts against actual returns"><figcaption><span class="en">GARCH log-return forecasts (walk-forward): the forecast stays near zero while actual returns swing widely.</span><span class="zh">GARCH 对数收益率预测（walk-forward）：预测值停在 0 附近，而真实收益率大幅波动。</span></figcaption></figure>
+</section>
+
+<section class="ch" id="dm">
+  <div class="kicker"><span class="en">3 · Diebold–Mariano tests</span><span class="zh">3 · Diebold–Mariano 检验</span></div>
+  <h2><span class="en">"Better than naive" is significant, "better than zero" never is</span><span class="zh">"比 naive 好"是显著的，"比 0 好"从来不显著</span></h2>
+  <div class="math">$$d_t = e_{\text{model},t}^2 - e_{\text{benchmark},t}^2,\qquad DM = \frac{\bar d}{\sqrt{\widehat{\operatorname{LRV}}(d)/n}}\ \ \text{(Newey–West, } h-1\text{ lags, HLN correction)}$$</div>
+  <table>
+    <thead><tr><th><span class="en">Comparison (log returns, all models and horizons)</span><span class="zh">比较（对数收益率，所有模型和预测期）</span></th><th class="r"><span class="en">Walk-forward</span><span class="zh">Walk-forward</span></th><th class="r">Holdout</th></tr></thead>
+    <tbody>
+      <tr><td><span class="en">significantly better than <b>naive</b> (repeat the last return)</span><span class="zh">显著优于 <b>naive</b>（重复上一期收益）</span></td><td class="r" data-r="dev_dm_naive_sig">8 / 8</td><td class="r" data-r="holdout_dm_naive_sig">8 / 8</td></tr>
+      <tr><td><span class="en">significantly better than a <b>zero</b> forecast (random walk)</span><span class="zh">显著优于<b>预测 0</b>（随机游走）</span></td><td class="r" data-r="dev_dm_zero_sig">0 / 8</td><td class="r" data-r="holdout_dm_zero_sig">0 / 8</td></tr>
+      <tr><td><span class="en">smallest RMSE ratio against zero (≥ 1 means worse)</span><span class="zh">相对"预测 0"的最小 RMSE 比值（≥ 1 表示更差）</span></td><td class="r" data-r="dev_zero_ratio_min">1.000</td><td class="r" data-r="holdout_zero_ratio_min">1.002</td></tr>
+      <tr><td><span class="en">price: significantly better than naive</span><span class="zh">价格：显著优于 naive</span></td><td class="r" data-r="dev_dm_price_sig">0 / 8</td><td class="r" data-r="holdout_dm_price_sig">0 / 8</td></tr>
+    </tbody>
+  </table>
+  <div class="callout"><span class="en"><b>What this means.</b> Naive on returns repeats yesterday's move, which is a noisy forecast. Every model forecasts returns close to zero, so it beats naive; but forecasting exactly zero does at least as well. The models add no information about the next day's move.</span><span class="zh"><b>这意味着什么。</b>收益率上的 naive 重复昨天的涨跌，本身就是一个噪声很大的预测。所有模型预测的收益率都接近 0，所以能跑赢 naive；但直接预测 0 至少一样好。模型没有提供任何关于第二天涨跌的信息。</span></div>
+</section>
+
+<section class="ch" id="intervals">
+  <div class="kicker"><span class="en">4 · Prediction intervals</span><span class="zh">4 · 预测区间</span></div>
+  <h2><span class="en">GARCH's 95% bands hold up on the holdout</span><span class="zh">GARCH 的 95% 区间在 holdout 上站得住</span></h2>
+  <div class="kpis">
+    <div class="kpi"><div class="v pos" data-r="holdout_garch_cov_h1">95.6%</div><div class="l"><span class="en">holdout days inside GARCH's 95% band, h = 1</span><span class="zh">落在 GARCH 95% 区间内的 holdout 天数比例，h = 1</span></div></div>
+    <div class="kpi"><div class="v" data-r="holdout_garch_calibrated">3 / 3</div><div class="l"><span class="en">horizons passing Kupiec's test on the holdout</span><span class="zh">holdout 上通过 Kupiec 检验的预测期</span></div></div>
+    <div class="kpi"><div class="v" data-r="dev_garch_cov_h1">95.9%</div><div class="l"><span class="en">walk-forward coverage, GARCH, h = 1 (slightly wide)</span><span class="zh">walk-forward 覆盖率，GARCH，h = 1（略宽）</span></div></div>
+    <div class="kpi"><div class="v" data-r="dev_nn_cov">93.9%</div><div class="l"><span class="en">walk-forward coverage, RNN/LSTM (slightly narrow)</span><span class="zh">walk-forward 覆盖率，RNN/LSTM（略窄）</span></div></div>
+  </div>
+  <p class="note"><span class="en">The holdout statistics were computed after the holdout was read: they evaluate frozen forecasts and informed no choice.</span><span class="zh">holdout 上的统计量是在 holdout 读取之后计算的：它们评估的是冻结的预测，没有用于任何选择。</span></p>
+</section>
+</main>
+</body>
+</html>

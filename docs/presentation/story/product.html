@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5 · Product · Crypto Forecast Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../shared/site.css">
+<script defer src="../shared/results.js"></script>
+<script defer src="../shared/site.js"></script>
+</head>
+<body>
+<main class="wrap">
+<header class="page">
+  <div class="kicker"><span class="en">Chapter 5 · Product</span><span class="zh">第 5 章 · 产品</span></div>
+  <h1><span class="en">Every step above, open in a web app, with the same numbers as the report</span><span class="zh">上面的每一步都能在 Web 应用里打开，数字和报告完全一致</span></h1>
+  <p class="lead"><span class="en">The guideline asks for a UI to choose the asset, the dates, the model and price or log return. Ours also backtests, compares models, explains the equations and shows the final findings.</span><span class="zh">guideline 要求一个可以选择资产、日期、模型以及价格或对数收益率的 UI。我们的 UI 还能回测、比较模型、解释公式，并展示最终结论。</span></p>
+  <nav class="chapters"><a href="#pages"><b>1</b><span class="en">Pages</span><span class="zh">页面</span></a><a href="#arch"><b>2</b><span class="en">Architecture</span><span class="zh">架构</span></a><a href="#trust"><b>3</b><span class="en">Guarantees</span><span class="zh">保证</span></a><a href="#demo"><b>4</b><span class="en">Live demo</span><span class="zh">现场演示</span></a></nav>
+</header>
+
+<section class="ch" id="pages">
+  <div class="kicker"><span class="en">1 · Pages</span><span class="zh">1 · 页面</span></div>
+  <h2><span class="en">Six pages, from a market overview to the final verdicts</span><span class="zh">六个页面，从市场总览到最终结论</span></h2>
+  <div class="grid2">
+    <figure><img src="../../ui/real/forecast.png" alt="Forecast page"><figcaption><span class="en"><b>Forecast</b>: pick inputs, run with live fold progress, KPIs against naive, forecast with 95% band.</span><span class="zh"><b>Forecast</b>：选择输入，运行时实时显示每折进度，KPI 和 naive 对比，预测带 95% 区间。</span></figcaption></figure>
+    <figure><img src="../../ui/real/backtest.png" alt="Backtest page"><figcaption><span class="en"><b>Backtest</b>: the same forecasts traded after costs; settings re-trade without refitting.</span><span class="zh"><b>Backtest</b>：同一组预测扣成本交易；改设置只重新交易，不重新拟合。</span></figcaption></figure>
+    <figure><img src="../../ui/real/models.png" alt="Models page"><figcaption><span class="en"><b>Models</b>: the guideline's equations next to our implementation and the live settings.</span><span class="zh"><b>Models</b>：guideline 的公式、我们的实现和当前设置并排展示。</span></figcaption></figure>
+    <figure><img src="../../ui/real/findings.png" alt="Findings page"><figcaption><span class="en"><b>Findings</b>: the six holdout answers, computed from the saved results.</span><span class="zh"><b>Findings</b>：holdout 的六个答案，由保存的结果计算得出。</span></figcaption></figure>
+  </div>
+</section>
+
+<section class="ch" id="arch">
+  <div class="kicker"><span class="en">2 · Architecture</span><span class="zh">2 · 架构</span></div>
+  <h2><span class="en">Two front ends, one source of numbers</span><span class="zh">两个前端，一个数字来源</span></h2>
+  <svg viewBox="0 0 1100 230" role="img" aria-label="React and Streamlit front ends over one view layer and the model, validation and strategy layers" style="width:100%;height:auto;background:#fff;border:1px solid var(--border)">
+    <defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#111"/></marker></defs>
+    <g font-size="13">
+      <rect x="30" y="20" width="230" height="56" fill="#faf9f6" stroke="#111"/><text x="44" y="44" font-weight="700">React web app</text><text x="44" y="64" fill="#57534c" font-size="12">web/ · Vite · TypeScript</text>
+      <rect x="30" y="140" width="230" height="56" fill="#faf9f6" stroke="#111"/><text x="44" y="164" font-weight="700">Streamlit (fallback)</text><text x="44" y="184" fill="#57534c" font-size="12">src/app/streamlit_app.py</text>
+      <rect x="330" y="20" width="220" height="56" fill="#faf9f6" stroke="#111"/><text x="344" y="44" font-weight="700">FastAPI adapter</text><text x="344" y="64" fill="#57534c" font-size="12">src/api/ · jobs · SSE</text>
+      <rect x="620" y="60" width="220" height="96" fill="#dbe7f3" stroke="#0b5aa6"/><text x="634" y="86" font-weight="700">View layer</text><text x="634" y="108" fill="#0b4a86" font-size="12">src/app/views.py</text><text x="634" y="128" fill="#0b4a86" font-size="12">every number: value + text</text>
+      <rect x="900" y="20" width="180" height="176" fill="#faf9f6" stroke="#111"/><text x="914" y="44" font-weight="700">Service layer</text><text x="914" y="68" fill="#57534c" font-size="12">service · backtesting</text><text x="914" y="92" fill="#57534c" font-size="12">models (registry)</text><text x="914" y="116" fill="#57534c" font-size="12">validation</text><text x="914" y="140" fill="#57534c" font-size="12">strategy</text><text x="914" y="164" fill="#57534c" font-size="12">data (locked holdout)</text>
+      <g stroke="#111" stroke-width="1.5" marker-end="url(#a2)" fill="none"><line x1="262" y1="48" x2="328" y2="48"/><path d="M552,48 C590,48 590,90 618,94"/><path d="M262,168 C450,168 560,140 618,130"/><line x1="842" y1="108" x2="898" y2="108"/></g>
+    </g>
+  </svg>
+  <p class="note"><span class="en">The browser only formats and displays; a test runs the Streamlit page and checks that its metrics equal the API's, digit for digit.</span><span class="zh">浏览器只负责格式化和显示；有一个测试会运行 Streamlit 页面，检查它的指标和 API 返回的逐位相同。</span></p>
+</section>
+
+<section class="ch" id="trust">
+  <div class="kicker"><span class="en">3 · Guarantees</span><span class="zh">3 · 保证</span></div>
+  <h2><span class="en">What the app will not let you do</span><span class="zh">应用不允许你做的事</span></h2>
+  <div class="grid3">
+    <div class="card"><h3><span class="en">Peek at the holdout</span><span class="zh">偷看 holdout</span></h3><p><span class="en">Every data, fit, backtest and comparison endpoint answers HTTP 423 unless the project is in development mode.</span><span class="zh">除非项目处于开发模式，所有涉及数据、拟合、回测和比较的接口都返回 HTTP 423。</span></p></div>
+    <div class="card"><h3><span class="en">Lose a long run</span><span class="zh">丢失长时间运行</span></h3><p><span class="en">Runs are server jobs: progress streams fold by fold, Stop stores nothing, and a reloaded page reattaches.</span><span class="zh">运行是服务器上的任务：进度逐折推送，停止时什么都不保存，刷新页面后会重新接上。</span></p></div>
+    <div class="card"><h3><span class="en">Refit by accident</span><span class="zh">意外重新拟合</span></h3><p><span class="en">Changing a backtest setting re-trades the stored forecasts; an identical run request reuses the finished result.</span><span class="zh">修改回测设置只会重新交易已保存的预测；相同的运行请求会直接复用已完成的结果。</span></p></div>
+  </div>
+</section>
+
+<section class="ch" id="demo">
+  <div class="kicker"><span class="en">4 · Live demo</span><span class="zh">4 · 现场演示</span></div>
+  <h2><span class="en">A three-minute walk through</span><span class="zh">三分钟演示流程</span></h2>
+  <ol class="steps">
+    <li><span class="en">Start: <code>npm --prefix web run build &amp;&amp; python -m src.api</code>, open <code>http://127.0.0.1:8000</code>.</span><span class="zh">启动：<code>npm --prefix web run build &amp;&amp; python -m src.api</code>，打开 <code>http://127.0.0.1:8000</code>。</span></li>
+    <li><span class="en"><b>Overview</b> → Quick start on Bitcoin.</span><span class="zh"><b>Overview</b> → 点比特币的 Quick start。</span></li>
+    <li><span class="en"><b>Forecast</b>: GARCH, log return, h = 1, walk-forward → Run. Point at the fold progress, the KPIs against naive and the 95% band.</span><span class="zh"><b>Forecast</b>：GARCH、对数收益率、h = 1、walk-forward → Run。指出每折进度、和 naive 对比的 KPI，以及 95% 区间。</span></li>
+    <li><span class="en"><b>Backtest</b>: change the cost per side from 0.1% to 0.3% and show that only the backtest updates.</span><span class="zh"><b>Backtest</b>：把每边成本从 0.1% 改成 0.3%，说明只有回测在更新。</span></li>
+    <li><span class="en"><b>Compare</b>: GARCH, Kalman, RNN, LSTM → Compare models; switch net ↔ gross.</span><span class="zh"><b>Compare</b>：选 GARCH、Kalman、RNN、LSTM → Compare models；在扣成本前后之间切换。</span></li>
+    <li><span class="en"><b>Findings</b>: read the six answers aloud, end on "Beat a zero-return forecast? No".</span><span class="zh"><b>Findings</b>：念出六个答案，最后停在"跑赢预测 0 吗？否"。</span></li>
+  </ol>
+</section>
+</main>
+</body>
+</html>

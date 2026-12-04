@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1 · Data · Crypto Forecast Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../shared/site.css">
+<script defer src="../shared/results.js"></script>
+<script defer src="../shared/site.js"></script>
+</head>
+<body>
+<main class="wrap">
+<header class="page">
+  <div class="kicker"><span class="en">Chapter 1 · Data</span><span class="zh">第 1 章 · 数据</span></div>
+  <h1><span class="en">Twelve years of daily Bitcoin closes, cleaned once, with the last six months locked away</span><span class="zh">十二年的比特币日收盘价，清洗一次，最后六个月锁起来</span></h1>
+  <p class="lead"><span class="en">Everything downstream rests on one rule here: the model may only see what was known on the day of the decision, and the final test period stays unseen until the end.</span><span class="zh">后面的一切都建立在这一章的一条规则上：模型只能看到决策当天已知的信息，最后的测试期在项目结束前始终不可见。</span></p>
+  <nav class="chapters"><a href="#source"><b>1</b><span class="en">Source &amp; cleaning</span><span class="zh">来源与清洗</span></a><a href="#facts"><b>2</b><span class="en">Four facts</span><span class="zh">四个事实</span></a><a href="#holdout"><b>3</b><span class="en">The locked holdout</span><span class="zh">锁定的 holdout</span></a></nav>
+</header>
+
+<section class="ch" id="source">
+  <div class="kicker"><span class="en">1 · Source &amp; cleaning</span><span class="zh">1 · 来源与清洗</span></div>
+  <h2><span class="en">One provider, one daily clock, one cache</span><span class="zh">一个数据源、一个日频时钟、一份缓存</span></h2>
+  <div class="kpis">
+    <div class="kpi"><div class="v" data-r="eda_obs">4,274</div><div class="l"><span class="en">daily BTC observations used for analysis</span><span class="zh">用于分析的 BTC 日度观测</span></div></div>
+    <div class="kpi"><div class="v"><span data-r="eda_first">2014-09-18</span></div><div class="l"><span class="en">first day · last development day <span data-r="eda_last">2026-05-31</span></span><span class="zh">第一天 · 开发期最后一天 <span data-r="eda_last">2026-05-31</span></span></div></div>
+    <div class="kpi"><div class="v">5</div><div class="l"><span class="en">coins in the app: BTC, ETH, SOL, BNB, XRP</span><span class="zh">应用里的币种：BTC、ETH、SOL、BNB、XRP</span></div></div>
+  </div>
+  <ol class="steps">
+    <li><span class="en"><b>Download</b> daily bars with <code>yf.download(ticker, start, end, interval="1d", auto_adjust=False)</code>; <code>end</code> is exclusive; keep <code>Close</code>. Downloads are cached under <code>data/raw/</code>.</span><span class="zh"><b>下载</b>：用 <code>yf.download(ticker, start, end, interval="1d", auto_adjust=False)</code> 取日线，<code>end</code> 不包含在内，保留 <code>Close</code>。下载结果缓存在 <code>data/raw/</code>。</span></li>
+    <li><span class="en"><b>Clean</b>: a one-day price spike that fully reverses the next day is corrected; the raw close is kept as <code>close_raw</code>, so nothing is thrown away and the correction can be switched off.</span><span class="zh"><b>清洗</b>：第二天完全回撤的单日价格尖刺会被修正；原始收盘价保留为 <code>close_raw</code>，不丢弃任何数据，修正也可以关闭。</span></li>
+    <li><span class="en"><b>Transform</b>: \(r_t = \ln C_t - \ln C_{t-1}\). The return series is one observation shorter than the price series. Scalers are fit inside each training window only.</span><span class="zh"><b>变换</b>：\(r_t = \ln C_t - \ln C_{t-1}\)，收益率序列比价格序列少一个观测。标准化只在每个训练窗口内拟合。</span></li>
+  </ol>
+</section>
+
+<section class="ch" id="facts">
+  <div class="kicker"><span class="en">2 · What the data says</span><span class="zh">2 · 数据告诉我们什么</span></div>
+  <h2><span class="en">Four facts that decide which models make sense</span><span class="zh">四个决定模型选择的事实</span></h2>
+  <div class="grid2">
+    <div class="vcard"><h3><span class="en">Prices wander; returns do not</span><span class="zh">价格漂移，收益率平稳</span></h3><p><span class="en">ADF on log price: p = <b data-r="adf_price_p">0.84</b> (non-stationary). ADF on log returns: statistic <b data-r="adf_return_stat">-19.9</b> (stationary). So models work on returns, and a price forecast is rebuilt from forecast returns.</span><span class="zh">对数价格的 ADF：p = <b data-r="adf_price_p">0.84</b>（非平稳）。对数收益率的 ADF：统计量 <b data-r="adf_return_stat">-19.9</b>（平稳）。所以模型在收益率上建模，价格预测由预测收益率还原。</span></p></div>
+    <div class="vcard"><h3><span class="en">Almost no memory in returns</span><span class="zh">收益率几乎没有记忆</span></h3><p><span class="en">Ljung–Box on returns at lag 10: p = <b data-r="lb_ret10_p">0.024</b>, a weak and unstable dependence. This is the first hint that "tomorrow's return" will be hard to forecast.</span><span class="zh">收益率在滞后 10 阶的 Ljung–Box：p = <b data-r="lb_ret10_p">0.024</b>，依赖很弱且不稳定。这是"明天的收益难以预测"的第一个信号。</span></p></div>
+    <div class="vcard"><h3><span class="en">Strong memory in volatility</span><span class="zh">波动率有很强的记忆</span></h3><p><span class="en">Ljung–Box on squared returns: p = <b data-r="lb_sq10_p">7e-38</b>; ARCH-LM: p = <b data-r="arch_lm_p">6e-27</b>. Calm and wild periods cluster, which is exactly what GARCH models.</span><span class="zh">收益率平方的 Ljung–Box：p = <b data-r="lb_sq10_p">7e-38</b>；ARCH-LM：p = <b data-r="arch_lm_p">6e-27</b>。平静期和剧烈期成簇出现，这正是 GARCH 要建模的。</span></p></div>
+    <div class="vcard"><h3><span class="en">Fat tails</span><span class="zh">厚尾</span></h3><p><span class="en">Excess kurtosis <b data-r="eda_kurt">11.9</b>; worst day <b data-r="eda_min">-46.5%</b> on <span data-r="eda_min_date">2020-03-12</span>; annualized volatility <b data-r="eda_vol">67%</b>. Normal-error intervals need checking, which chapter 3 does.</span><span class="zh">超额峰度 <b data-r="eda_kurt">11.9</b>；最差的一天 <b data-r="eda_min">-46.5%</b>（<span data-r="eda_min_date">2020-03-12</span>）；年化波动率 <b data-r="eda_vol">67%</b>。基于正态误差的区间需要检验，第 3 章会做。</span></p></div>
+  </div>
+  <div class="grid2">
+    <figure><img src="../../../reports/figures/eda_returns.png" alt="BTC daily log returns"><figcaption><span class="en">Daily log returns: quiet stretches and violent ones cluster.</span><span class="zh">日对数收益率：平静和剧烈的时段成簇出现。</span></figcaption></figure>
+    <figure><img src="../../../reports/figures/eda_acf_sq_returns.png" alt="ACF of squared returns"><figcaption><span class="en">Autocorrelation of squared returns stays positive for weeks: volatility clustering.</span><span class="zh">收益率平方的自相关持续数周为正：波动率聚集。</span></figcaption></figure>
+  </div>
+</section>
+
+<section class="ch" id="holdout">
+  <div class="kicker"><span class="en">3 · The locked holdout</span><span class="zh">3 · 锁定的 holdout</span></div>
+  <h2><span class="en">The last six months were never seen until the very end</span><span class="zh">最后六个月直到最后才被看到</span></h2>
+  <svg viewBox="0 0 1100 120" role="img" aria-label="Timeline: development data until 2026-05-31, holdout from 2026-06-01" style="width:100%;height:auto;background:#fff;border:1px solid var(--border)">
+    <g font-size="13">
+      <rect x="30" y="40" width="840" height="34" fill="#dbe7f3" stroke="#0b5aa6"/><text x="44" y="62" fill="#0b4a86" font-weight="600">Development: EDA, model choice, walk-forward, tuning</text>
+      <rect x="870" y="40" width="200" height="34" fill="#fbe3df" stroke="#b8332a"/><text x="884" y="62" fill="#8f2a22" font-weight="600">Locked holdout</text>
+      <line x1="870" y1="28" x2="870" y2="90" stroke="#111" stroke-width="2"/><text x="876" y="24">cutoff 2026-06-01</text>
+      <text x="30" y="102" fill="#57534c">2014</text><text x="1030" y="102" fill="#57534c">2026-11</text>
+    </g>
+  </svg>
+  <ol class="steps">
+    <li><span class="en">The cutoff lives in <code>configs/data.yaml</code>. While <code>holdout.mode: dev</code>, the loader cannot fetch, cache or return any row on or after it (tested). The UI and the API refuse to run in any other mode.</span><span class="zh">截止日写在 <code>configs/data.yaml</code>。只要 <code>holdout.mode: dev</code>，数据加载器就无法下载、缓存或返回截止日及之后的任何数据（有测试保证）。在其他模式下 UI 和 API 都拒绝运行。</span></li>
+    <li><span class="en">Before reading the holdout, every setting is frozen into a manifest whose name is a SHA-256 fingerprint (<code data-r="manifest">6474db8fa7f7</code>). A later change shows up as drift and blocks the run.</span><span class="zh">读取 holdout 之前，所有设置被冻结进一个以 SHA-256 指纹命名的 manifest（<code data-r="manifest">6474db8fa7f7</code>）。之后的任何改动都会被识别为偏离并阻止运行。</span></li>
+    <li><span class="en">The holdout is evaluated once per manifest and every access is logged. Completed runs: <b data-r="holdout_runs">1</b>.</span><span class="zh">每个 manifest 只评估一次 holdout，每次访问都有日志。已完成次数：<b data-r="holdout_runs">1</b>。</span></li>
+  </ol>
+</section>
+</main>
+</body>
+</html>
