@@ -22,10 +22,9 @@ from src.app import backtesting as bt  # noqa: E402
 from src.app import report, service  # noqa: E402
 from src.app import theme as th  # noqa: E402
 from src.app import views  # noqa: E402
-from src.app.copy import (CLASS_NAMES, COUNT_ROWS, FILL_LABELS, HOW_TO_READ,  # noqa: E402
-                          LANDING_STEPS, MODEL_NOTES, PCT_MEASURES, SCHEME_LABELS,
-                          SHOWN_TARGETS, SIGNAL_LABELS, SIGNED_MEASURES, STALE, SUMMARY_COLUMNS,
-                          TARGET_LABELS)
+from src.app.copy import (CLASS_NAMES, FILL_LABELS, HOW_TO_READ,  # noqa: E402
+                          LANDING_STEPS, MODEL_NOTES, SCHEME_LABELS,
+                          SHOWN_TARGETS, SIGNAL_LABELS, SIGNED_MEASURES, STALE, TARGET_LABELS)
 from src.app.errors import UserFacingError  # noqa: E402
 from src.app.service import RunRequest, RunResult  # noqa: E402
 from src.app.settings import SCHEMES, default_dates, load_app_settings  # noqa: E402
@@ -246,14 +245,7 @@ def render_classification(result: RunResult) -> None:
 
 def anchored_equity(b: BacktestResult, prices: pd.DataFrame) -> pd.DataFrame:
     """Equity series with a 1.0 anchor on the price row before the first backtest day (FR-003)."""
-    led = b.ledger
-    pos = prices.index.get_loc(b.description.start)
-    anchor = prices.index[pos - 1] if pos > 0 else led.index[0] - pd.Timedelta(days=1)
-    cols = {"Strategy net": "equity_net", "Strategy gross": "equity_gross",
-            "Buy-and-hold": "bh_equity_net"}
-    body = pd.DataFrame({name: led[col] for name, col in cols.items()})
-    head = pd.DataFrame({name: [1.0] for name in cols}, index=pd.DatetimeIndex([anchor]))
-    return pd.concat([head, body])
+    return views.equity_series(b, prices)
 
 
 EQUITY_LINES = {"Strategy net": {"color": th.ACCENT, "width": 2},
@@ -269,8 +261,7 @@ def equity_chart(b: BacktestResult, prices: pd.DataFrame) -> go.Figure:
 
 
 def drawdown_chart(b: BacktestResult, prices: pd.DataFrame) -> go.Figure:
-    eq = anchored_equity(b, prices)[["Strategy net", "Buy-and-hold"]]
-    dd = eq / eq.cummax() - 1.0
+    dd = views.drawdown_series(b, prices)
     fig = go.Figure([
         go.Scatter(x=dd.index, y=dd["Strategy net"], name="Strategy net", fill="tozeroy",
                    fillcolor=th.ACCENT_FILL, line=EQUITY_LINES["Strategy net"]),
@@ -288,43 +279,17 @@ def position_chart(b: BacktestResult) -> go.Figure:
 
 
 def backtest_kpis(b: BacktestResult) -> None:
-    s = b.summary
-    net, bh = s["strategy_net"], s["buy_hold_net"]
-    d_ret = th.pp_delta(net["total_return"], bh["total_return"], against="B&H")
-    d_sh = th.diff_delta(net["sharpe"], bh["sharpe"], against="B&H")
-    d_dd = th.pp_delta(-net["max_drawdown"], -bh["max_drawdown"], against="B&H")
-    c = st.columns(5)
-    c[0].metric("Net total return", th.pct(net["total_return"], signed=True), d_ret,
-                delta_color=th.delta_color(d_ret), delta_arrow=th.delta_arrow(d_ret), border=True,
-                help="Compounded return after transaction costs; B&H = buy-and-hold over the same days.")
-    c[1].metric("Net Sharpe", th.num(net["sharpe"], 3), d_sh, delta_color=th.delta_color(d_sh), delta_arrow=th.delta_arrow(d_sh), border=True,
-                help="Annualized with the asset's own calendar (365 for crypto, 252 otherwise).")
-    c[2].metric("Max drawdown", th.pct(-net["max_drawdown"]), d_dd, delta_color=th.delta_color(d_dd), delta_arrow=th.delta_arrow(d_dd),
-                border=True, help="Largest peak-to-trough fall of the net equity curve.")
-    c[3].metric("Hit rate", th.pct(net["hit_rate"]), border=True,
-                help="Share of days in the market with a positive gross return.")
-    c[4].metric("Costs paid", th.pct(net["total_cost"], 2), border=True,
-                help="Sum of the daily transaction-cost returns (per-side cost × traded exposure).")
-
-
-SUMMARY_ROWS = {**bt.MEASURE_LABELS, "n_rebalance_days": "Rebalance days",
-                "mean_abs_exposure": "Mean |exposure|", "n_days": "Days"}
+    kpis = views.backtest_kpis(b)
+    for col, k in zip(st.columns(len(kpis)), kpis):
+        metric(col, k)
 
 
 def summary_display(b: BacktestResult):
-    table = b.summary[list(SUMMARY_COLUMNS)].rename(columns=SUMMARY_COLUMNS)
-    table = table.rename(index=SUMMARY_ROWS)
-    table.index.name = "Measure"
-    rows = {**{m: th.pct for m in PCT_MEASURES}, "Sharpe": th.fixed(2), "Calmar": th.fixed(2),
-            "Turnover": th.fixed(1), **{m: th.count for m in COUNT_ROWS}}
-    return th.table(table, rows=rows, signed_rows=SIGNED_MEASURES)
+    return th.table(views.summary_frame(b), rows=views.summary_formatters(), signed_rows=SIGNED_MEASURES)
 
 
 def settings_line(b: BacktestResult) -> str:
-    d = b.description
-    return (f"{d} | risk-free {d.risk_free_rate:g} | missing-forecast days {d.n_missing_forecast_days}"
-            f" · undefined-return days {d.n_undefined_return_days}"
-            f" · open-fallback days {d.n_open_fallback_days}")
+    return views.settings_line(b)
 
 
 def render_backtest(result: RunResult, prices: pd.DataFrame, knobs: bt.BacktestKnobs, stale: bool) -> None:
@@ -343,11 +308,8 @@ def render_backtest(result: RunResult, prices: pd.DataFrame, knobs: bt.BacktestK
         show_error(b)
         return
     d = b.description
-    run_header(f"Backtest · {asset_name(req.ticker)} · {registry.get(req.model).label}",
-               [req.ticker, SHOWN_TARGETS[req.target], f"h = {req.horizon}", SCHEME_LABELS[req.scheme],
-                f"{d.start.date()} → {d.end.date()}", f"{d.n_days} days",
-                SIGNAL_LABELS.get(knobs.signal_mode, knobs.signal_mode),
-                f"cost {knobs.cost_per_side * 100:g}% per side"])
+    head = views.backtest_header(result, b, knobs)
+    run_header(head["title"], head["chips"])
     backtest_kpis(b)
     how_to_read("backtest")
     chart(equity_chart(b, prices), "bt_equity")
@@ -362,7 +324,7 @@ def render_backtest(result: RunResult, prices: pd.DataFrame, knobs: bt.BacktestK
     st.caption(settings_line(b))
     for note in d.notes:
         st.caption(note)
-    stem = f"{req.ticker}_{req.model}_{req.target}_h{req.horizon}_{req.scheme}_backtest".replace("=", "")
+    stem = views.export_stem(req, "_backtest")
     c1, c2, _ = st.columns([1, 1, 3])
     c1.download_button("Ledger (CSV)", ledger_csv(b), file_name=f"{stem}.csv", mime="text/csv",
                        key="dl_bt_csv")

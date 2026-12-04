@@ -3,7 +3,7 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useDebounced } from '@/lib/useDebounced'
 import { api } from './client'
-import type { Knobs, Meta, Overview, RunRequest, RunResponse, Validation } from './types'
+import type { BacktestResponse, Knobs, Meta, Overview, RunRequest, RunResponse, Validation } from './types'
 
 export const DEBOUNCE_MS = 250
 
@@ -46,4 +46,16 @@ export function useRun(runId: string | null) {
 
 export function useOverview() {
   return useQuery({ queryKey: ['overview'], queryFn: ({ signal }) => api.get<Overview>('/overview', undefined, signal), staleTime: 5 * 60_000 })
+}
+
+export function useBacktest(runId: string | null, knobs: Knobs | null) {
+  const debounced = useDebounced(knobs, DEBOUNCE_MS)
+  return useQuery({
+    queryKey: ['backtest', runId, debounced],
+    queryFn: ({ signal }) => api.get<BacktestResponse>(`/runs/${runId}/backtest`, { ...debounced }, signal),
+    enabled: !!runId && debounced !== null,
+    placeholderData: keepPreviousData,
+    staleTime: Infinity,
+    retry: false,
+  })
 }

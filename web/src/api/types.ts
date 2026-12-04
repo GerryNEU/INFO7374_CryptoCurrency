@@ -83,6 +83,7 @@ export interface Series {
   band?: [string, number | null, number | null][]
   color_key: string
   hidden: boolean
+  dashed?: boolean
 }
 
 export interface Header {
@@ -265,6 +266,14 @@ export interface BacktestView {
   settings_line: string
   notes: string[]
   stale_text: string
+  exports: { csv: string; json: string; stem: string; query: Knobs }
+}
+
+export interface BacktestResponse {
+  run_id: string
+  request: RunRequest
+  knobs: Knobs
+  view: BacktestView
 }
 
 // ----------------------------------------------------------------------------- compare

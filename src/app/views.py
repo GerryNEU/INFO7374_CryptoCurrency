@@ -413,3 +413,116 @@ def classification_view(result) -> dict[str, Any]:
 
 def run_view(result) -> dict[str, Any]:
     return classification_view(result) if result.kind == "classifier" else forecast_view(result)
+
+
+# ----------------------------------------------------------------------------- backtest (US2, spec 008)
+
+BACKTEST_KPI_HELP = {
+    "net_total_return": "Compounded return after transaction costs; B&H = buy-and-hold over the same days.",
+    "net_sharpe": "Annualized with the asset's own calendar (365 for crypto, 252 otherwise).",
+    "max_drawdown": "Largest peak-to-trough fall of the net equity curve.",
+    "hit_rate": "Share of days in the market with a positive gross return.",
+    "costs": "Sum of the daily transaction-cost returns (per-side cost × traded exposure).",
+}
+PCT_SUMMARY_ROWS = ("Total return", "Annual return", "Annual volatility", "Max drawdown", "Time in market",
+                    "Mean |exposure|", "Hit rate", "Total cost")
+SIGNED_SUMMARY_ROWS = ("Total return", "Annual return", "Sharpe", "Calmar")
+COUNT_SUMMARY_ROWS = ("Rebalance days", "Days")
+EQUITY_COLUMNS = {"Strategy net": "equity_net", "Strategy gross": "equity_gross", "Buy-and-hold": "bh_equity_net"}
+
+
+def equity_series(b, prices: pd.DataFrame) -> pd.DataFrame:
+    """Equity series with a 1.0 anchor on the price row before the first backtest day (spec 008 FR-003)."""
+    led = b.ledger
+    pos = prices.index.get_loc(b.description.start)
+    anchor = prices.index[pos - 1] if pos > 0 else led.index[0] - pd.Timedelta(days=1)
+    body = pd.DataFrame({name: led[col] for name, col in EQUITY_COLUMNS.items()})
+    head = pd.DataFrame({name: [1.0] for name in EQUITY_COLUMNS}, index=pd.DatetimeIndex([anchor]))
+    return pd.concat([head, body])
+
+
+def drawdown_series(b, prices: pd.DataFrame) -> pd.DataFrame:
+    """Drawdown of the net strategy and buy-and-hold: equity / running peak − 1."""
+    eq = equity_series(b, prices)[["Strategy net", "Buy-and-hold"]]
+    return eq / eq.cummax() - 1.0
+
+
+def backtest_kpis(b) -> list[dict[str, Any]]:
+    """Net total return, net Sharpe, max drawdown, hit rate and costs (Streamlit ``backtest_kpis``)."""
+    s = b.summary
+    net, bh = s["strategy_net"], s["buy_hold_net"]
+    return [
+        kpi("net_total_return", "Net total return", cell(net["total_return"], fmt.signed_pct),
+            fmt.pp_delta(net["total_return"], bh["total_return"], against="B&H"), help=BACKTEST_KPI_HELP["net_total_return"]),
+        kpi("net_sharpe", "Net Sharpe", cell(net["sharpe"], lambda v: fmt.num(v, 3)),
+            fmt.diff_delta(net["sharpe"], bh["sharpe"], against="B&H"), help=BACKTEST_KPI_HELP["net_sharpe"]),
+        kpi("max_drawdown", "Max drawdown", cell(-net["max_drawdown"], fmt.pct),
+            fmt.pp_delta(-net["max_drawdown"], -bh["max_drawdown"], against="B&H"), help=BACKTEST_KPI_HELP["max_drawdown"]),
+        kpi("hit_rate", "Hit rate", cell(net["hit_rate"], fmt.pct), help=BACKTEST_KPI_HELP["hit_rate"]),
+        kpi("costs", "Costs paid", cell(net["total_cost"], lambda v: fmt.pct(v, 2)), help=BACKTEST_KPI_HELP["costs"]),
+    ]
+
+
+def summary_rows() -> dict[str, str]:
+    from src.app.backtesting import MEASURE_LABELS
+    return {**MEASURE_LABELS, "n_rebalance_days": "Rebalance days", "mean_abs_exposure": "Mean |exposure|",
+            "n_days": "Days"}
+
+
+def summary_frame(b) -> pd.DataFrame:
+    from src.app.copy import SUMMARY_COLUMNS
+    table_ = b.summary[list(SUMMARY_COLUMNS)].rename(columns=SUMMARY_COLUMNS).rename(index=summary_rows())
+    table_.index.name = "Measure"
+    return table_
+
+
+def summary_formatters() -> dict[str, Fmt]:
+    return {**{m: fmt.pct for m in PCT_SUMMARY_ROWS}, "Sharpe": fmt.fixed(2), "Calmar": fmt.fixed(2),
+            "Turnover": fmt.fixed(1), **{m: fmt.count for m in COUNT_SUMMARY_ROWS}}
+
+
+def summary_table(b) -> dict[str, Any]:
+    """The gross/net performance table (Streamlit ``summary_display``)."""
+    return table(summary_frame(b), rows=summary_formatters(), signed_rows=SIGNED_SUMMARY_ROWS)
+
+
+def settings_line(b) -> str:
+    d = b.description
+    return (f"{d} | risk-free {d.risk_free_rate:g} | missing-forecast days {d.n_missing_forecast_days}"
+            f" · undefined-return days {d.n_undefined_return_days}"
+            f" · open-fallback days {d.n_open_fallback_days}")
+
+
+def backtest_header(result, b, knobs) -> dict[str, Any]:
+    from src.app.copy import SCHEME_LABELS, SHOWN_TARGETS, SIGNAL_LABELS
+    req, d = result.request, b.description
+    return {"title": f"Backtest · {asset_name(req.ticker)} · {model_label(req.model)}",
+            "chips": [req.ticker, SHOWN_TARGETS[req.target], f"h = {req.horizon}", SCHEME_LABELS[req.scheme],
+                      f"{d.start.date()} → {d.end.date()}", f"{d.n_days} days",
+                      SIGNAL_LABELS.get(knobs.signal_mode, knobs.signal_mode),
+                      f"cost {knobs.cost_per_side * 100:g}% per side"]}
+
+
+def backtest_view(result, b, prices: pd.DataFrame, knobs) -> dict[str, Any]:
+    """BacktestView (contracts/views.md): the run's own forecasts traded, gross and net (spec 008)."""
+    from src.app.copy import HOW_TO_READ, STALE
+    from src.strategy.compare import BUY_AND_HOLD
+    model = result.request.model
+    eq = equity_series(b, prices)
+    dd = drawdown_series(b, prices)
+    return {
+        "header": backtest_header(result, b, knobs),
+        "kpis": backtest_kpis(b),
+        "how_to_read": list(HOW_TO_READ["backtest"]),
+        "equity": [series("net", "Strategy net", eq["Strategy net"], color_key=model),
+                   {**series("gross", "Strategy gross", eq["Strategy gross"], color_key=model), "dashed": True},
+                   series("buy_hold", "Buy-and-hold", eq["Buy-and-hold"], color_key=BUY_AND_HOLD)],
+        "drawdown": [series("net", "Strategy net", dd["Strategy net"], kind="area", color_key=model),
+                     series("buy_hold", "Buy-and-hold", dd["Buy-and-hold"], color_key=BUY_AND_HOLD)],
+        "exposure": series("exposure", "Exposure", b.ledger["position"], kind="step", color_key=model),
+        "summary": summary_table(b),
+        "settings_line": settings_line(b),
+        "notes": list(b.description.notes),
+        "stale_text": STALE,
+        "exports": {"stem": export_stem(result.request, "_backtest")},
+    }

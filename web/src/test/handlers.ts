@@ -8,6 +8,8 @@ export const handlers = [
   http.get('/api/overview', () => HttpResponse.json(fx.overview)),
   http.get('/api/jobs/current', () => HttpResponse.json({ job: null })),
   http.get('/api/runs/:id', () => HttpResponse.json(fx.runForecaster)),
+  http.get('/api/runs/:id/backtest', () => HttpResponse.json(fx.backtest)),
+  http.get('/api/backtest/validate', () => HttpResponse.json({ issues: [] })),
 ]
 
 /** GET /api/jobs/:id that leaves /api/jobs/current to its own handler. */

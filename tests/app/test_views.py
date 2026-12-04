@@ -199,3 +199,66 @@ def test_classification_view(runs):
     assert (v["collapse_warning"] is not None) == bool(res.aggregate["collapsed"])
     assert_json_safe(v)
     assert views.run_view(r)["kind"] == "classifier"
+
+
+# ----------------------------------------------------------------------------- backtest parity (US2)
+
+from src.app import backtesting as bt_app  # noqa: E402
+
+
+@pytest.fixture(scope="module")
+def backtests(runs):
+    from tests.conftest import FakeFetcher
+    out = {}
+    for name in ("forecaster_walk_forward", "classifier"):
+        r = runs[name]
+        prices, _ = service.load_data(r.request, fetcher=FakeFetcher(use_fixtures=False))
+        out[name] = (r, bt_app.backtest_run(r, prices, bt_app.default_knobs()), prices)
+    return out
+
+
+def test_equity_and_drawdown_series(backtests):
+    r, b, prices = backtests["forecaster_walk_forward"]
+    eq = views.equity_series(b, prices)
+    assert eq.iloc[0].tolist() == [1.0, 1.0, 1.0]                       # anchored at 1 (spec 008 FR-003)
+    assert eq.index[0] < b.ledger.index[0]
+    assert (eq["Strategy net"].iloc[1:].to_numpy() == b.ledger["equity_net"].to_numpy()).all()
+    dd = views.drawdown_series(b, prices)
+    ref = eq[["Strategy net", "Buy-and-hold"]]
+    assert dd.equals(ref / ref.cummax() - 1.0) and (dd <= 0).all().all()
+
+
+def test_backtest_kpis_match_the_old_st_metric_arguments(backtests):
+    _, b, _ = backtests["forecaster_walk_forward"]
+    s = b.summary
+    net, bh = s["strategy_net"], s["buy_hold_net"]
+    k = {x["key"]: x for x in views.backtest_kpis(b)}
+    assert k["net_total_return"]["value"]["text"] == th.pct(net["total_return"], signed=True)
+    assert k["net_total_return"]["delta"]["text"] == th.pp_delta(net["total_return"], bh["total_return"], against="B&H")
+    assert k["net_sharpe"]["value"]["text"] == th.num(net["sharpe"], 3)
+    assert k["net_sharpe"]["delta"]["text"] == th.diff_delta(net["sharpe"], bh["sharpe"], against="B&H")
+    assert k["max_drawdown"]["value"]["text"] == th.pct(-net["max_drawdown"])
+    assert k["hit_rate"]["value"]["text"] == th.pct(net["hit_rate"])
+    assert k["costs"]["value"]["text"] == th.pct(net["total_cost"], 2)
+
+
+def test_summary_table_matches_streamlit(backtests):
+    _, b, _ = backtests["forecaster_walk_forward"]
+    frame = views.summary_frame(b)
+    sty = th.table(frame, rows=views.summary_formatters(), signed_rows=views.SIGNED_SUMMARY_ROWS)
+    t = views.summary_table(b)
+    assert view_text(t) == styler_text(sty, frame)
+    assert [c["label"] for c in t["columns"]] == ["Strategy net", "Strategy gross", "Buy-and-hold net", "Buy-and-hold gross"]
+
+
+def test_backtest_view(backtests):
+    for r, b, prices in backtests.values():
+        knobs = bt_app.default_knobs()
+        v = views.backtest_view(r, b, prices, knobs)
+        assert [s["key"] for s in v["equity"]] == ["net", "gross", "buy_hold"]
+        assert v["equity"][1]["dashed"] is True
+        assert v["drawdown"][0]["kind"] == "area" and v["exposure"]["kind"] == "step"
+        assert len(v["exposure"]["points"]) == len(b.ledger)
+        assert v["settings_line"] == views.settings_line(b) and v["settings_line"].startswith(str(b.description))
+        assert v["header"]["chips"][-1] == f"cost {knobs.cost_per_side * 100:g}% per side"
+        assert_json_safe(v)

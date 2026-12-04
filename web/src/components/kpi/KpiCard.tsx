@@ -44,7 +44,7 @@ export function KpiCard({ kpi, accent }: { kpi: Kpi; accent?: boolean }) {
 
 export function KpiStrip({ kpis, className }: { kpis: Kpi[]; className?: string }) {
   return (
-    <div className={cn('grid grid-cols-2 gap-3 md:grid-cols-3', kpis.length >= 4 && 'lg:grid-cols-4', kpis.length >= 5 && '2xl:grid-cols-5', className)}>
+    <div className={cn('grid grid-cols-2 gap-3 md:grid-cols-3', kpis.length === 4 && 'lg:grid-cols-4', kpis.length >= 5 && 'xl:grid-cols-5', className)}>
       {kpis.map((k, i) => (
         <KpiCard key={k.key} kpi={k} accent={i === 0} />
       ))}

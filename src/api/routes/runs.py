@@ -9,9 +9,12 @@ from fastapi.responses import JSONResponse, Response
 
 from src.api.jobs import JobConflict
 from src.api.main import ApiError, core, jobs, require_dev
-from src.api.schemas import Accepted, ErrorEnvelope, RunRequestIn, request_dict
+from src.api.schemas import Accepted, ErrorEnvelope, RunRequestIn, knobs_dict, knobs_query, request_dict
 from src.api.state import run_id
-from src.app import report, service, views
+from src.app import backtesting, report, service, views
+from src.app.backtesting import BacktestKnobs, validate_knobs
+from src.app.errors import UserFacingError
+from src.strategy import ledger_csv, summary_json
 
 router = APIRouter(tags=["runs"])
 
@@ -77,3 +80,47 @@ def forecasts_csv(rid: str, state=Depends(core)):
 def report_json(rid: str, state=Depends(core)):
     result = stored_run(state, rid)
     return attachment(report.report_json(result), f"{views.export_stem(result.request)}.json", "application/json")
+
+
+# ----------------------------------------------------------------------------- backtests (US2, FR-013–FR-015)
+
+def _backtest(state, rid: str, knobs: BacktestKnobs):
+    """The run's own forecasts traded under ``knobs``; cached per (run, knobs), never a refit."""
+    result = stored_run(state, rid)
+    issues = validate_knobs(knobs, settings=state.settings)
+    if issues:
+        raise ApiError.from_issues(issues)
+    key = (rid, knobs)
+    cached = state.backtests.get(key)
+    if cached is None:
+        prices, _ = state.load_data(result.request.ticker, result.request.start, result.request.end)
+        try:
+            cached = (backtesting.backtest_run(result, prices, knobs), prices)
+        except UserFacingError as err:
+            cached = err
+        state.backtests.put(key, cached)
+    if isinstance(cached, UserFacingError):
+        raise ApiError.from_user_error(cached, status=422)
+    return result, cached[0], cached[1]
+
+
+@router.get("/runs/{rid}/backtest", dependencies=[Depends(require_dev)])
+def get_backtest(rid: str, knobs: BacktestKnobs = Depends(knobs_query), state=Depends(core)) -> dict[str, Any]:
+    result, b, prices = _backtest(state, rid, knobs)
+    view = views.backtest_view(result, b, prices, knobs)
+    q = knobs_dict(knobs)
+    view["exports"] |= {"csv": f"/runs/{rid}/backtest/ledger.csv", "json": f"/runs/{rid}/backtest/summary.json",
+                        "query": q}
+    return {"run_id": rid, "request": request_dict(result.request), "knobs": q, "view": view}
+
+
+@router.get("/runs/{rid}/backtest/ledger.csv", dependencies=[Depends(require_dev)], response_class=Response)
+def backtest_ledger(rid: str, knobs: BacktestKnobs = Depends(knobs_query), state=Depends(core)):
+    result, b, _ = _backtest(state, rid, knobs)
+    return attachment(ledger_csv(b), f"{views.export_stem(result.request, '_backtest')}.csv", "text/csv")
+
+
+@router.get("/runs/{rid}/backtest/summary.json", dependencies=[Depends(require_dev)], response_class=Response)
+def backtest_summary(rid: str, knobs: BacktestKnobs = Depends(knobs_query), state=Depends(core)):
+    result, b, _ = _backtest(state, rid, knobs)
+    return attachment(summary_json(b), f"{views.export_stem(result.request, '_backtest')}.json", "application/json")

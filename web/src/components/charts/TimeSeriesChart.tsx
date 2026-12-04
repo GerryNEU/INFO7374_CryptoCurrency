@@ -116,7 +116,7 @@ export function TimeSeriesChart({
     apisRef.current = apis
     const lookup = new Map<string, Map<string, number>>()
     for (const s of plotted) {
-      const st = seriesStyle(s.color_key, theme)
+      const st = { ...seriesStyle(s.color_key, theme), ...(s.dashed ? { dashed: true } : {}) }
       const common = { priceLineVisible: false, lastValueVisible: false, visible: !hiddenRef.current.has(s.key), title: '' }
       let api: ISeriesApi<SeriesType>
       if (s.kind === 'area') {
@@ -235,7 +235,7 @@ export function TimeSeriesChart({
       {legend && plotted.length > 1 && (
         <div className="mb-2 flex flex-wrap items-center gap-x-1 gap-y-1" role="group" aria-label="Series">
           {plotted.map((s) => {
-            const st = seriesStyle(s.color_key, theme)
+            const st = { ...seriesStyle(s.color_key, theme), ...(s.dashed ? { dashed: true } : {}) }
             const off = hidden.has(s.key)
             return (
               <button

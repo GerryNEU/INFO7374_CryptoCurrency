@@ -45,6 +45,11 @@ export function createChart() {
     getVisibleLogicalRange: () => ({ from: 0, to: 10 }),
     subscribeVisibleLogicalRangeChange: (h: (r: unknown) => void) => rec.rangeHandlers.push(h),
     unsubscribeVisibleLogicalRangeChange: () => {},
+    subscribeVisibleTimeRangeChange: (h: (r: unknown) => void) => rec.rangeHandlers.push(h),
+    unsubscribeVisibleTimeRangeChange: (h: (r: unknown) => void) => {
+      rec.rangeHandlers = rec.rangeHandlers.filter((x) => x !== h)
+    },
+    getVisibleRange: () => null,
     timeToCoordinate: () => 0,
   }
   return {
@@ -55,7 +60,9 @@ export function createChart() {
     },
     timeScale: () => timeScale,
     subscribeCrosshairMove: (h: (p: unknown) => void) => rec.crosshairHandlers.push(h),
-    unsubscribeCrosshairMove: () => {},
+    unsubscribeCrosshairMove: (h: (p: unknown) => void) => {
+      rec.crosshairHandlers = rec.crosshairHandlers.filter((x) => x !== h)
+    },
     setCrosshairPosition: (...args: unknown[]) => rec.crosshair.push(args),
     clearCrosshairPosition: () => rec.crosshair.push('clear'),
     applyOptions: () => {},
