@@ -17,6 +17,10 @@ ROUTES: list[tuple[str, str, dict | None]] = [
     ("GET", "/api/runs/0123456789abcdef/backtest", None),
     ("GET", "/api/runs/0123456789abcdef/backtest/ledger.csv", None),
     ("GET", "/api/runs/0123456789abcdef/backtest/summary.json", None),
+    ("POST", "/api/comparisons", COMPARE),
+    ("GET", "/api/comparisons/0123456789abcdef/leaderboard", None),
+    ("GET", "/api/comparisons/0123456789abcdef/leaderboard.csv", None),
+    ("GET", "/api/comparisons/0123456789abcdef/comparison.json", None),
 ]
 
 

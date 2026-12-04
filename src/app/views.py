@@ -526,3 +526,138 @@ def backtest_view(result, b, prices: pd.DataFrame, knobs) -> dict[str, Any]:
         "stale_text": STALE,
         "exports": {"stem": export_stem(result.request, "_backtest")},
     }
+
+
+# ----------------------------------------------------------------------------- compare (US3, spec 008)
+
+LEADERBOARD_PCT = ("Total return", "Annual return", "Annual volatility", "Max drawdown", "Time in market",
+                   "Hit rate", "Total cost")
+
+
+def compare_kpis(lb) -> list[dict[str, Any]]:
+    """Best net Sharpe, its net total return vs buy-and-hold, and buy-and-hold's Sharpe."""
+    from src.app.backtesting import display_label
+    from src.strategy.compare import BUY_AND_HOLD
+    t = lb.table
+    models = t.drop(index=[k for k in (BUY_AND_HOLD,) if k in t.index])
+    sharpe = models["sharpe_net"].dropna()
+    out: list[dict[str, Any]] = []
+    if not sharpe.empty:
+        best = sharpe.idxmax()
+        out.append(kpi("best_sharpe", f"Best net Sharpe · {display_label(best)}", cell(sharpe[best], lambda v: fmt.num(v, 3)),
+                       help="Highest Sharpe ratio after costs among the compared models and the naive baseline."))
+        bh_ret = t.loc[BUY_AND_HOLD, "total_return_net"] if BUY_AND_HOLD in t.index else None
+        out.append(kpi("best_return", "Its net total return", cell(models.loc[best, "total_return_net"], fmt.signed_pct),
+                       fmt.pp_delta(models.loc[best, "total_return_net"], bh_ret, against="B&H"),
+                       help="Net total return of the best-Sharpe model; B&H = buy-and-hold."))
+    if BUY_AND_HOLD in t.index:
+        out.append(kpi("bh_sharpe", "Buy-and-hold net Sharpe", cell(t.loc[BUY_AND_HOLD, "sharpe_net"], lambda v: fmt.num(v, 3)),
+                       help="The passive benchmark over the same days."))
+    return out
+
+
+def leaderboard_formatters(basis: str) -> tuple[dict[str, Fmt], list[str]]:
+    cols = {**{f"{m} ({basis})": fmt.pct for m in LEADERBOARD_PCT},
+            **{f"{m} ({basis})": fmt.fixed(2) for m in ("Sharpe", "Calmar")},
+            f"Turnover ({basis})": fmt.fixed(1), "RMSE": (lambda v: fmt.num(v, 4)), "MAE": (lambda v: fmt.num(v, 4)),
+            "MAPE (%)": fmt.fixed(2), "Directional accuracy": fmt.pct, "RMSE / naive": fmt.fixed(3),
+            "Balanced accuracy": fmt.pct, "Log loss": fmt.fixed(3), "Flat calls": fmt.pct}
+    signed = [f"{m} ({basis})" for m in ("Total return", "Annual return", "Sharpe")]
+    return cols, signed
+
+
+def leaderboard_best(lb, basis: str) -> str | None:
+    """Display label of the highlighted row: best Sharpe on ``basis``, buy-and-hold excluded."""
+    from src.app.backtesting import display_label, measure_view
+    from src.strategy.compare import BUY_AND_HOLD
+    view = measure_view(lb, basis)
+    sharpe = view[f"Sharpe ({basis})"].drop(index=[display_label(BUY_AND_HOLD)], errors="ignore")
+    return sharpe.astype(float).idxmax() if sharpe.notna().any() else None
+
+
+def leaderboard_table(lb, basis: str) -> dict[str, Any]:
+    from src.app.backtesting import display_label, measure_view
+    from src.strategy.compare import BUY_AND_HOLD
+    from src.validation.compare import BASELINE_LABEL
+    cols, signed = leaderboard_formatters(basis)
+    t = table(measure_view(lb, basis), cols=cols, highlight=leaderboard_best(lb, basis), signed_cols=signed,
+              muted=[display_label(BUY_AND_HOLD), display_label(BASELINE_LABEL)])
+    for row, key in zip(t["rows"], lb.table.index):         # keep the registry key for colour and notes
+        row["entity"] = str(key)
+    return t
+
+
+def sharpe_ranking(lb, basis: str) -> list[dict[str, Any]]:
+    """Every row ranked by Sharpe, best first (Streamlit ``sharpe_chart``)."""
+    from src.app.backtesting import display_label
+    from src.strategy.compare import BUY_AND_HOLD
+    from src.validation.compare import BASELINE_LABEL
+    s = lb.table[f"sharpe_{basis}"].dropna().sort_values(ascending=False, kind="stable")
+    return [{"key": str(k), "label": display_label(k), "value": cell(v, lambda x: f"{float(x):.2f}", signed=True),
+             "reference": k in (BUY_AND_HOLD, BASELINE_LABEL)} for k, v in s.items()]
+
+
+def overlay_series(lb, prices: pd.DataFrame) -> list[dict[str, Any]]:
+    """Net equity per row plus buy-and-hold over the common period (Streamlit ``overlay_chart``)."""
+    from src.app.backtesting import display_label
+    from src.strategy.compare import BUY_AND_HOLD
+    out = []
+    for label, res in lb.backtests.results.items():
+        out.append(series(str(label), display_label(label), equity_series(res, prices)["Strategy net"], color_key=str(label)))
+    first = next(iter(lb.backtests.results.values()))
+    out.append(series(BUY_AND_HOLD, "Buy-and-hold", equity_series(first, prices)["Buy-and-hold"], color_key=BUY_AND_HOLD))
+    return out
+
+
+def leaderboard_caption(lb, basis: str) -> str:
+    d = lb.description
+    return (f"Showing {'net' if basis == 'net' else 'gross'} figures · sorted by net Sharpe "
+            "(click a column to sort) · cost "
+            f"{d['cost_per_side'] * 100:g}% per side · {d['signal_mode']} · fill {d['fill']}")
+
+
+def leaderboard_header(lb) -> dict[str, Any]:
+    from src.app.copy import SCHEME_LABELS, SHOWN_TARGETS
+    r, d = lb.request, lb.description
+    start, end, n = lb.period
+    return {"title": f"Leaderboard · {r.ticker} · {SHOWN_TARGETS[r.target]} · h = {r.horizon} · {SCHEME_LABELS[r.scheme]}",
+            "chips": [f"evaluation: {d['evaluation']}", "out of sample, never the holdout",
+                      f"{start.date()} → {end.date()}", f"{n} days"]}
+
+
+def leaderboard_view(run, lb, prices: pd.DataFrame, basis: str) -> dict[str, Any]:
+    """LeaderboardView (contracts/views.md): one shared plan, same rule and costs for every row."""
+    from src.app.copy import HOW_TO_READ
+    if basis not in ("net", "gross"):
+        raise ValueError(f"basis must be 'net' or 'gross', got {basis!r}")
+    return {
+        "header": leaderboard_header(lb),
+        "kpis": compare_kpis(lb),
+        "how_to_read": list(HOW_TO_READ["compare"]),
+        "basis": basis,
+        "caption": leaderboard_caption(lb, basis),
+        "sharpe": sharpe_ranking(lb, basis),
+        "table": leaderboard_table(lb, basis),
+        "overlay": overlay_series(lb, prices),
+        "failed": [{"key": m, "label": model_label(m), "message": msg} for m, msg in lb.failed.items()],
+        "reused": [model_label(m) for m in run.reused],
+        "notes": list(run.notes),
+        "exports": {"stem": f"{lb.request.ticker}_compare_{lb.request.target}_h{lb.request.horizon}_{lb.request.scheme}".replace("=", "")},
+    }
+
+
+def compare_estimate_view(creq, settings, runs) -> dict[str, Any]:
+    """Fits, reused runs and the slow-model warning before a comparison runs (spec 008 FR-016)."""
+    from src.app import backtesting as bt
+    issues = bt.validate_comparison(creq, settings=settings)
+    est = bt.estimate_comparison(creq, settings=settings, runs=runs)
+    text = None
+    if not issues and est.n_fits is not None:
+        text = (f"About {est.n_fits} fits ({len(creq.models) - len(est.reused)} models × "
+                f"{est.n_folds} folds + naive); {len(est.reused)} reused from finished runs.")
+    slow = None
+    if not issues and est.slow and creq.scheme == "walk_forward":
+        slow = (", ".join(model_label(m) for m in est.slow) + " refit once per fold: "
+                "this comparison may take several minutes. You can stop it while it runs.")
+    return {"issues": [{"field": i.field, "message": i.message} for i in issues], "n_fits": est.n_fits,
+            "reused": list(est.reused), "slow": list(est.slow), "text": text, "slow_warning": slow}

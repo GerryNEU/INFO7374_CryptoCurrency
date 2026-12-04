@@ -14,15 +14,7 @@ export type JobStatus = Job['status']
 export type Accepted = components['schemas']['Accepted']
 export type ErrorOut = components['schemas']['ErrorOut']
 
-export interface ComparisonBody {
-  ticker: string
-  start: string
-  end: string
-  target: string
-  horizon: number
-  scheme: string
-  models: string[]
-}
+export type ComparisonBody = Omit<components['schemas']['ComparisonIn'], 'models'> & { models: string[] }
 
 export interface Issue {
   field: string
@@ -51,6 +43,8 @@ export interface Row {
   cells: Record<string, Cell>
   highlight: boolean
   muted: boolean
+  /** Registry or reference key of a leaderboard row (colour and identity). */
+  entity?: string
 }
 
 export interface Table {
@@ -297,11 +291,13 @@ export interface LeaderboardView {
   failed: { key: string; label: string; message: string }[]
   reused: string[]
   notes: string[]
+  exports: { csv: string; json: string; stem: string; query: Knobs }
 }
 
 export interface ComparisonResponse {
   comparison_id: string
   request: ComparisonBody
+  knobs: Knobs
   view: LeaderboardView
 }
 

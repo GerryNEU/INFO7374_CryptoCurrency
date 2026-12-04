@@ -4,6 +4,9 @@
  */
 
 import backtest from './fixtures/backtest.json'
+import compareEstimate from './fixtures/compare_estimate.json'
+import leaderboard from './fixtures/leaderboard.json'
+import leaderboardGross from './fixtures/leaderboard_gross.json'
 import jobFinished from './fixtures/job_finished.json'
 import meta from './fixtures/meta.json'
 import overview from './fixtures/overview.json'
@@ -11,7 +14,7 @@ import runClassifier from './fixtures/run_classifier.json'
 import runForecaster from './fixtures/run_forecaster.json'
 import validateIssues from './fixtures/validate_issues.json'
 import validateOk from './fixtures/validate_ok.json'
-import type { BacktestResponse, Job, Meta, Overview, RunResponse, Validation } from '@/api/types'
+import type { BacktestResponse, CompareEstimate, ComparisonResponse, Job, Meta, Overview, RunResponse, Validation } from '@/api/types'
 
 export const fx = {
   meta: meta as Meta,
@@ -22,6 +25,9 @@ export const fx = {
   validateIssues: validateIssues as Validation,
   jobFinished: jobFinished as unknown as Job,
   backtest: backtest as unknown as BacktestResponse,
+  compareEstimate: compareEstimate as CompareEstimate,
+  leaderboard: leaderboard as unknown as ComparisonResponse,
+  leaderboardGross: leaderboardGross as unknown as ComparisonResponse,
 }
 
 /** A type with string-literal unions widened to string (JSON imports widen literals). */
@@ -34,6 +40,6 @@ type Widen<T> = T extends string
       : T
 
 /** Compile-time shape checks: every field the UI reads exists in the real payload with its type. */
-export const _checks: [Widen<Meta>, Widen<Overview>, Widen<Validation>, Widen<Validation>, Widen<RunResponse>, Widen<RunResponse>, Widen<BacktestResponse>] = [
-  meta, overview, validateOk, validateIssues, runForecaster, runClassifier, backtest,
+export const _checks: [Widen<Meta>, Widen<Overview>, Widen<Validation>, Widen<Validation>, Widen<RunResponse>, Widen<RunResponse>, Widen<BacktestResponse>, Widen<CompareEstimate>, Widen<ComparisonResponse>] = [
+  meta, overview, validateOk, validateIssues, runForecaster, runClassifier, backtest, compareEstimate, leaderboard,
 ]

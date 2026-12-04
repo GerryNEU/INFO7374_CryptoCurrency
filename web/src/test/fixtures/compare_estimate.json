@@ -1,0 +1,10 @@
+{
+ "issues": [],
+ "n_fits": 1,
+ "reused": [
+  "garch"
+ ],
+ "slow": [],
+ "slow_warning": null,
+ "text": "About 1 fits (1 models \u00d7 1 folds + naive); 1 reused from finished runs."
+}

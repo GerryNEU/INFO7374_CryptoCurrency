@@ -262,3 +262,64 @@ def test_backtest_view(backtests):
         assert v["settings_line"] == views.settings_line(b) and v["settings_line"].startswith(str(b.description))
         assert v["header"]["chips"][-1] == f"cost {knobs.cost_per_side * 100:g}% per side"
         assert_json_safe(v)
+
+
+# ----------------------------------------------------------------------------- leaderboard parity (US3)
+
+from src.app.backtesting import ComparisonRequest, display_label, leaderboard, measure_view, run_comparison  # noqa: E402
+
+
+@pytest.fixture(scope="module")
+def comparison():
+    from tests.conftest import FakeFetcher
+    creq = ComparisonRequest("BTC-USD", date(2024, 6, 1), date(2026, 5, 31), "log_return", 1, "quick_split",
+                             ("garch", "kalman"))
+    prices, _ = service.load_data(make_request(), fetcher=FakeFetcher(use_fixtures=False))
+    run = run_comparison(creq, prices, model_overrides=TINY)
+    return run, leaderboard(run, prices, bt_app.default_knobs()), prices
+
+
+@pytest.mark.parametrize("basis", ["net", "gross"])
+def test_leaderboard_table_matches_streamlit(comparison, basis):
+    _, lb, _ = comparison
+    view = measure_view(lb, basis)
+    cols, signed = views.leaderboard_formatters(basis)
+    best = views.leaderboard_best(lb, basis)
+    sty = th.table(view, cols=cols, highlight=best, signed_cols=signed,
+                   muted=[display_label(th.BUY_HOLD_KEY), display_label(th.NAIVE_KEY)])
+    t = views.leaderboard_table(lb, basis)
+    assert view_text(t) == styler_text(sty, view)
+    assert [r["label"] for r in t["rows"] if r["highlight"]] == [best]
+    assert [r["entity"] for r in t["rows"]] == [str(k) for k in lb.table.index]
+    sharpe = view[f"Sharpe ({basis})"].drop(index=[display_label(th.BUY_HOLD_KEY)], errors="ignore")
+    assert best == sharpe.astype(float).idxmax()
+
+
+def test_sharpe_ranking_and_overlay(comparison):
+    run, lb, prices = comparison
+    ranking = views.sharpe_ranking(lb, "net")
+    values = [r["value"]["value"] for r in ranking]
+    assert values == sorted(values, reverse=True)
+    assert all(r["value"]["text"] == f"{r['value']['value']:.2f}" for r in ranking)
+    assert {r["key"] for r in ranking if r["reference"]} <= {th.BUY_HOLD_KEY, th.NAIVE_KEY}
+    overlay = views.overlay_series(lb, prices)
+    assert [s["key"] for s in overlay][-1] == th.BUY_HOLD_KEY
+    assert {s["key"] for s in overlay[:-1]} == {str(k) for k in lb.backtests.results}
+    assert all(s["points"][0][1] == 1.0 for s in overlay)
+
+
+def test_compare_kpis_and_view(comparison):
+    run, lb, prices = comparison
+    t = lb.table
+    models = t.drop(index=[th.BUY_HOLD_KEY])
+    best = models["sharpe_net"].dropna().idxmax()
+    k = views.compare_kpis(lb)
+    assert k[0]["label"] == f"Best net Sharpe · {display_label(best)}"
+    assert k[0]["value"]["text"] == th.num(models.loc[best, "sharpe_net"], 3)
+    assert k[1]["delta"]["text"] == th.pp_delta(models.loc[best, "total_return_net"],
+                                                 t.loc[th.BUY_HOLD_KEY, "total_return_net"], against="B&H")
+    v = views.leaderboard_view(run, lb, prices, "gross")
+    assert v["basis"] == "gross" and v["caption"].startswith("Showing gross figures")
+    assert_json_safe(v)
+    with pytest.raises(ValueError):
+        views.leaderboard_view(run, lb, prices, "both")

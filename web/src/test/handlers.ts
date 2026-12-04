@@ -10,6 +10,9 @@ export const handlers = [
   http.get('/api/runs/:id', () => HttpResponse.json(fx.runForecaster)),
   http.get('/api/runs/:id/backtest', () => HttpResponse.json(fx.backtest)),
   http.get('/api/backtest/validate', () => HttpResponse.json({ issues: [] })),
+  http.post('/api/comparisons/estimate', () => HttpResponse.json(fx.compareEstimate)),
+  http.get('/api/comparisons/:id/leaderboard', ({ request }) =>
+    HttpResponse.json(new URL(request.url).searchParams.get('basis') === 'gross' ? fx.leaderboardGross : fx.leaderboard)),
 ]
 
 /** GET /api/jobs/:id that leaves /api/jobs/current to its own handler. */

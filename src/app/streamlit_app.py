@@ -24,7 +24,7 @@ from src.app import theme as th  # noqa: E402
 from src.app import views  # noqa: E402
 from src.app.copy import (CLASS_NAMES, FILL_LABELS, HOW_TO_READ,  # noqa: E402
                           LANDING_STEPS, MODEL_NOTES, SCHEME_LABELS,
-                          SHOWN_TARGETS, SIGNAL_LABELS, SIGNED_MEASURES, STALE, TARGET_LABELS)
+                          SIGNAL_LABELS, SIGNED_MEASURES, STALE, TARGET_LABELS)
 from src.app.errors import UserFacingError  # noqa: E402
 from src.app.service import RunRequest, RunResult  # noqa: E402
 from src.app.settings import SCHEMES, default_dates, load_app_settings  # noqa: E402
@@ -420,56 +420,27 @@ def sharpe_chart(lb: bt.Leaderboard, basis: str) -> go.Figure:
 
 
 def leaderboard_table(lb: bt.Leaderboard, basis: str):
-    view = bt.measure_view(lb, basis)
-    pcts = ("Total return", "Annual return", "Annual volatility", "Max drawdown", "Time in market",
-            "Hit rate", "Total cost")
-    cols = {**{f"{m} ({basis})": th.pct for m in pcts},
-            **{f"{m} ({basis})": th.fixed(2) for m in ("Sharpe", "Calmar")},
-            f"Turnover ({basis})": th.fixed(1), "RMSE": (lambda v: th.num(v, 4)), "MAE": (lambda v: th.num(v, 4)),
-            "MAPE (%)": th.fixed(2), "Directional accuracy": th.pct, "RMSE / naive": th.fixed(3),
-            "Balanced accuracy": th.pct, "Log loss": th.fixed(3), "Flat calls": th.pct}
-    sharpe = view[f"Sharpe ({basis})"].drop(index=[bt.display_label(th.BUY_HOLD_KEY)], errors="ignore")
-    best = sharpe.astype(float).idxmax() if sharpe.notna().any() else None
-    return th.table(view, cols=cols, highlight=best,
-                    signed_cols=[f"{m} ({basis})" for m in ("Total return", "Annual return", "Sharpe")],
-                    muted=[bt.display_label(th.BUY_HOLD_KEY), bt.display_label(th.NAIVE_KEY)])
+    cols, signed = views.leaderboard_formatters(basis)
+    return th.table(bt.measure_view(lb, basis), cols=cols, highlight=views.leaderboard_best(lb, basis),
+                    signed_cols=signed, muted=[bt.display_label(th.BUY_HOLD_KEY), bt.display_label(th.NAIVE_KEY)])
 
 
 def compare_kpis(lb: bt.Leaderboard) -> None:
-    t = lb.table
-    models = t.drop(index=[k for k in (th.BUY_HOLD_KEY,) if k in t.index])
-    sharpe = models["sharpe_net"].dropna()
-    c = st.columns(3)
-    if not sharpe.empty:
-        best = sharpe.idxmax()
-        c[0].metric(f"Best net Sharpe · {bt.display_label(best)}", th.num(sharpe[best], 3), border=True,
-                    help="Highest Sharpe ratio after costs among the compared models and the naive "
-                         "baseline.")
-        d = th.pp_delta(models.loc[best, "total_return_net"],
-                        t.loc[th.BUY_HOLD_KEY, "total_return_net"] if th.BUY_HOLD_KEY in t.index else None,
-                        against="B&H")
-        c[1].metric("Its net total return", th.pct(models.loc[best, "total_return_net"], signed=True), d,
-                    delta_color=th.delta_color(d), delta_arrow=th.delta_arrow(d), border=True,
-                    help="Net total return of the best-Sharpe model; B&H = buy-and-hold.")
-    if th.BUY_HOLD_KEY in t.index:
-        c[2].metric("Buy-and-hold net Sharpe", th.num(t.loc[th.BUY_HOLD_KEY, "sharpe_net"], 3), border=True,
-                    help="The passive benchmark over the same days.")
+    kpis = views.compare_kpis(lb)
+    for col, k in zip(st.columns(3), kpis):
+        metric(col, k)
 
 
 def render_leaderboard(lb: bt.Leaderboard, run: bt.ComparisonRun, prices: pd.DataFrame) -> None:
-    r, d = lb.request, lb.description
-    start, end, n = lb.period
-    st.subheader(f"Leaderboard · {r.ticker} · {SHOWN_TARGETS[r.target]} · h = {r.horizon} · "
-                 f"{SCHEME_LABELS[r.scheme]}")
-    st.markdown(th.chips([f"evaluation: {d['evaluation']}", "out of sample, never the holdout",
-                          f"{start.date()} → {end.date()}", f"{n} days"]), unsafe_allow_html=True)
+    r = lb.request
+    head = views.leaderboard_header(lb)
+    st.subheader(head["title"])
+    st.markdown(th.chips(head["chips"]), unsafe_allow_html=True)
     compare_kpis(lb)
     how_to_read("compare")
     basis = st.segmented_control("Figures", ["net", "gross"], key="cmp_basis", default="net", required=True,
                                  format_func=lambda b: "Net of costs" if b == "net" else "Gross (before costs)")
-    st.caption(f"Showing {'net' if basis == 'net' else 'gross'} figures · sorted by net Sharpe "
-               "(click a column to sort) · cost "
-               f"{d['cost_per_side'] * 100:g}% per side · {d['signal_mode']} · fill {d['fill']}")
+    st.caption(views.leaderboard_caption(lb, basis))
     st.markdown(f"**Sharpe ranking** ({'net of costs' if basis == 'net' else 'before costs'})")
     chart(sharpe_chart(lb, basis), "cmp_sharpe")
     st.dataframe(leaderboard_table(lb, basis), key="cmp_table")
@@ -507,13 +478,11 @@ def render_compare(req: RunRequest, target: str, settings, knobs: bt.BacktestKno
     for issue in issues:
         st.error(issue.message)
     if not issues:
-        est = bt.estimate_comparison(creq, settings=settings, runs=state.results)
-        if est.n_fits is not None:
-            st.caption(f"About {est.n_fits} fits ({len(creq.models) - len(est.reused)} models × "
-                       f"{est.n_folds} folds + naive); {len(est.reused)} reused from finished runs.")
-        if est.slow and creq.scheme == "walk_forward":
-            st.warning(", ".join(registry.get(m).label for m in est.slow) + " refit once per fold: "
-                       "this comparison may take several minutes. You can stop it while it runs.")
+        est = views.compare_estimate_view(creq, settings, state.results)
+        if est["text"]:
+            st.caption(est["text"])
+        if est["slow_warning"]:
+            st.warning(est["slow_warning"])
     clicked = st.button("Compare models", key="cmp_run", type="primary",
                         disabled=bool(issues) or blocked or bool(state.running))
 

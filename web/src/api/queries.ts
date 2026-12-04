@@ -3,7 +3,7 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useDebounced } from '@/lib/useDebounced'
 import { api } from './client'
-import type { BacktestResponse, Knobs, Meta, Overview, RunRequest, RunResponse, Validation } from './types'
+import type { BacktestResponse, CompareEstimate, ComparisonBody, ComparisonResponse, Knobs, Meta, Overview, RunRequest, RunResponse, Validation } from './types'
 
 export const DEBOUNCE_MS = 250
 
@@ -54,6 +54,29 @@ export function useBacktest(runId: string | null, knobs: Knobs | null) {
     queryKey: ['backtest', runId, debounced],
     queryFn: ({ signal }) => api.get<BacktestResponse>(`/runs/${runId}/backtest`, { ...debounced }, signal),
     enabled: !!runId && debounced !== null,
+    placeholderData: keepPreviousData,
+    staleTime: Infinity,
+    retry: false,
+  })
+}
+
+export function useCompareEstimate(body: ComparisonBody | null, runsVersion: string | null) {
+  const debounced = useDebounced(body, DEBOUNCE_MS)
+  return useQuery({
+    queryKey: ['compare-estimate', debounced, runsVersion],
+    queryFn: ({ signal }) => api.post<CompareEstimate>('/comparisons/estimate', debounced, signal),
+    enabled: debounced !== null,
+    placeholderData: keepPreviousData,
+    staleTime: Infinity,
+  })
+}
+
+export function useLeaderboard(id: string | null, knobs: Knobs | null, basis: 'net' | 'gross') {
+  const debounced = useDebounced(knobs, DEBOUNCE_MS)
+  return useQuery({
+    queryKey: ['comparison', id, debounced, basis],
+    queryFn: ({ signal }) => api.get<ComparisonResponse>(`/comparisons/${id}/leaderboard`, { ...debounced, basis }, signal),
+    enabled: !!id && debounced !== null,
     placeholderData: keepPreviousData,
     staleTime: Infinity,
     retry: false,
