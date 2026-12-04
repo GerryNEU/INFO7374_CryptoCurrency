@@ -117,7 +117,7 @@ notebooks/                # 01_btc_eda, 02_model_comparison, 03_holdout_evaluati
 reports/                  # Tracked outputs: figures/, tables/, dev/ (saved grid), manifests/, holdout/ (runs.jsonl + results)
 tests/                    # pytest suite mirroring src/ (tests/data, tests/models, ...)
 web/                      # React + Vite + TypeScript web UI (013): src/{api,components,pages,state,theme}, e2e/ (Playwright)
-docs/                     # Course guideline, report template (docs/report/), rendered docs/final_report.md, ui/ (013 screenshots)
+docs/                     # Course guideline, report template (docs/report/), rendered docs/final_report.md, ui/ (UI design notes and real-data screenshots in ui/real/)
 ```
 
 ## Architecture Conventions
