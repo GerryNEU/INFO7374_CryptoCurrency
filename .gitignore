@@ -11,3 +11,6 @@ htmlcov/
 dist/
 *.egg-info/
 .streamlit/secrets.toml
+
+# Other team's reference material (local only)
+UI_example/

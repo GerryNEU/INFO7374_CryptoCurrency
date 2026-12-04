@@ -93,6 +93,7 @@ Each feature maps to one `/speckit-specify` → `/speckit-plan` → `/speckit-ta
 | 013 | react-frontend              | Primary UI: React (Vite + TS) SPA in `web/` over a FastAPI adapter in `src/api/`. Framework-free view layer (`src/app/views.py`, `formatting.py`, `copy.py`) shared with Streamlit so both show identical numbers. Background jobs (one worker, fold-boundary Stop, SSE progress, reattach after reload). Overview landing page. Streamlit stays as fallback. Constitution v2.2.0. | 006, 008, 010        | Must  | Merged    |
 | 014 | ui-models-findings          | Models page (guideline equations, implementation notes, live settings) and Findings page (holdout verdicts computed from the saved tables, provenance), real-data screenshots in `docs/ui/real/`, report section 8 "User interface", README. | 013, 009              | Bonus | In review |
 | 015 | forecast-significance       | Diebold–Mariano tests vs naive and a zero-return forecast, prediction-interval coverage with Kupiec's test (walk-forward and saved holdout forecasts, labelled post hoc), and dev-only cost sensitivity with break-even costs. `src/validation/significance.py`, `python -m src.analysis.significance`, `configs/significance.yaml`; report sections 5–6 and two Findings verdicts. | 009, 014              | Bonus | In review |
+| 016 | presentation                | Bilingual (EN/中文) static presentation site in `docs/presentation/`: Route A for the audience (overview + data, models, validation, trading, product), Route B system design for the team. Every number is generated from `reports/tables` by `python -m src.analysis.presentation` into `shared/results.js` (tested current). | 014, 015              | Bonus | In review |
 
 **Parallel work (git worktrees).** 003, 004 and 005 depend only on 001, so they can run alongside 002. Once 002 is merged, 006 and 007 can run in parallel. 008 and 010 can run in parallel after that. 009 comes last.
 - To avoid merge conflicts, each model keeps its own config file at `configs/models/<name>.yaml`. Model features do not touch shared files; the model registry is built in 006.
@@ -118,7 +119,7 @@ notebooks/                # 01_btc_eda, 02_model_comparison, 03_holdout_evaluati
 reports/                  # Tracked outputs: figures/, tables/, dev/ (saved grid), manifests/, holdout/ (runs.jsonl + results)
 tests/                    # pytest suite mirroring src/ (tests/data, tests/models, ...)
 web/                      # React + Vite + TypeScript web UI (013): src/{api,components,pages,state,theme}, e2e/ (Playwright)
-docs/                     # Course guideline, report template (docs/report/), rendered docs/final_report.md, ui/ (UI design notes and real-data screenshots in ui/real/)
+docs/                     # Course guideline, report template (docs/report/), rendered docs/final_report.md, ui/ (UI design notes and real-data screenshots in ui/real/), presentation/ (bilingual presentation site, 016)
 ```
 
 ## Architecture Conventions

@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>System design · Crypto Forecast Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../shared/site.css">
+<script defer src="../shared/results.js"></script>
+<script defer src="../shared/site.js"></script>
+</head>
+<body>
+<main class="wrap">
+<header class="page">
+  <div class="kicker"><span class="en">Route B · System design · for the team</span><span class="zh">路线 B · 系统设计 · 给组员</span></div>
+  <h1><span class="en">How the code is organised, what each layer promises, and how to extend it safely</span><span class="zh">代码如何组织、每一层承诺什么、如何安全地扩展</span></h1>
+  <p class="lead"><span class="en">The authority is <code>.specify/memory/constitution.md</code>; <code>CLAUDE.md</code> is its working summary; each feature has a spec, plan and tasks under <code>specs/</code>. This page is the map.</span><span class="zh">最高依据是 <code>.specify/memory/constitution.md</code>；<code>CLAUDE.md</code> 是它的工作摘要；每个功能在 <code>specs/</code> 下都有 spec、plan 和 tasks。这一页是地图。</span></p>
+  <nav class="chapters">
+    <a href="#map"><b>1</b><span class="en">Code map</span><span class="zh">代码地图</span></a><a href="#contracts"><b>2</b><span class="en">Contracts</span><span class="zh">契约</span></a><a href="#flow"><b>3</b><span class="en">A run, end to end</span><span class="zh">一次运行的全过程</span></a><a href="#api"><b>4</b>API</a><a href="#jobs"><b>5</b><span class="en">Jobs</span><span class="zh">任务</span></a><a href="#holdout"><b>6</b><span class="en">Holdout protocol</span><span class="zh">Holdout 协议</span></a><a href="#configs"><b>7</b><span class="en">Configs</span><span class="zh">配置</span></a><a href="#tests"><b>8</b><span class="en">Tests</span><span class="zh">测试</span></a><a href="#extend"><b>9</b><span class="en">Add a model</span><span class="zh">新增模型</span></a><a href="#commands"><b>10</b><span class="en">Commands</span><span class="zh">命令</span></a><a href="#history"><b>11</b><span class="en">History</span><span class="zh">演进</span></a>
+  </nav>
+</header>
+
+<section class="ch" id="map">
+  <div class="kicker">1 · <span class="en">Code map</span><span class="zh">代码地图</span></div>
+  <h2><span class="en">Dependencies point one way: UI → service → models, validation, strategy → data</span><span class="zh">依赖只朝一个方向：UI → 服务 → 模型、验证、策略 → 数据</span></h2>
+  <table>
+    <thead><tr><th><span class="en">Folder</span><span class="zh">目录</span></th><th><span class="en">Responsibility</span><span class="zh">职责</span></th><th><span class="en">Key entry points</span><span class="zh">主要入口</span></th></tr></thead>
+    <tbody>
+      <tr><td><code>src/data/</code></td><td><span class="en">download, cache, clean, log returns, panel with lagged factors; enforces the holdout lock</span><span class="zh">下载、缓存、清洗、对数收益、带滞后因子的面板；执行 holdout 锁</span></td><td><code>load_series()</code>, <code>build_panel()</code></td></tr>
+      <tr><td><code>src/models/</code></td><td><span class="en">GARCH, Kalman, RNN, LSTM, direction classifiers, naive; the registry is the only way in</span><span class="zh">GARCH、Kalman、RNN、LSTM、方向分类器、naive；registry 是唯一入口</span></td><td><code>BaseForecaster</code>, <code>registry.build()</code></td></tr>
+      <tr><td><code>src/validation/</code></td><td><span class="en">purged walk-forward folds, metrics, model comparison, final holdout, DM and Kupiec tests</span><span class="zh">带清洗间隔的 walk-forward、指标、模型比较、最终 holdout、DM 和 Kupiec 检验</span></td><td><code>walk_forward()</code>, <code>compare_models()</code>, <code>diebold_mariano()</code></td></tr>
+      <tr><td><code>src/strategy/</code></td><td><span class="en">signals, backtest engine (t → t+1, costs), statistics; never loads data</span><span class="zh">信号、回测引擎（t → t+1，成本）、统计；从不加载数据</span></td><td><code>backtest()</code>, <code>run_backtest()</code></td></tr>
+      <tr><td><code>src/app/</code></td><td><span class="en">UI service layer (no Streamlit import): requests, runs, backtests, comparisons, <b>views</b> (every displayed number), findings; plus the Streamlit fallback</span><span class="zh">UI 服务层（不引入 Streamlit）：请求、运行、回测、比较、<b>views</b>（所有显示的数字）、findings；以及 Streamlit 备用界面</span></td><td><code>service.run()</code>, <code>views.*</code></td></tr>
+      <tr><td><code>src/api/</code></td><td><span class="en">FastAPI adapter: routes, error envelope, holdout lock (423), job manager, SSE</span><span class="zh">FastAPI 适配层：路由、统一错误格式、holdout 锁（423）、任务管理器、SSE</span></td><td><code>create_app()</code>, <code>JobManager</code></td></tr>
+      <tr><td><code>src/analysis/</code></td><td><span class="en">EDA, comparison grid, manifest freeze, holdout run, significance, report rendering; used by notebooks and CLIs</span><span class="zh">EDA、比较网格、manifest 冻结、holdout 运行、显著性、报告渲染；供 notebook 和命令行使用</span></td><td><code>run_grid()</code>, <code>freeze()</code>, <code>run_holdout()</code></td></tr>
+      <tr><td><code>web/</code></td><td><span class="en">React app: pages, charts (Lightweight Charts), tests (Vitest, Playwright)</span><span class="zh">React 应用：页面、图表（Lightweight Charts）、测试（Vitest、Playwright）</span></td><td><code>web/src/pages/*</code></td></tr>
+      <tr><td><code>reports/</code> · <code>docs/</code></td><td><span class="en">saved tables, figures, manifests, holdout results; the rendered report; UI screenshots; this site</span><span class="zh">保存的表格、图、manifest、holdout 结果；渲染后的报告；UI 截图；这个网站</span></td><td><code>python -m src.analysis.report</code></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="ch" id="contracts">
+  <div class="kicker">2 · <span class="en">Contracts</span><span class="zh">契约</span></div>
+  <h2><span class="en">Three interfaces everything else relies on</span><span class="zh">其他所有部分都依赖的三个接口</span></h2>
+  <div class="grid3">
+    <div class="card"><div class="tag">A · <span class="en">Model</span><span class="zh">模型</span></div><h3>BaseForecaster</h3><p><code>fit(train_df) → self</code><br><code>predict(test_df) → DataFrame</code></p><p class="note"><span class="en">Indexed by <code>test_df.index</code>; required <code>y_pred</code>; optional <code>sigma</code>, <code>lower</code>, <code>upper</code>; <code>attrs = {model, target, horizon}</code>. Must pass <code>check_conformance</code> (perturbation leakage test). Classifiers return <code>p_down, p_flat, p_up, y_class</code>.</span><span class="zh">以 <code>test_df.index</code> 为索引；必须有 <code>y_pred</code>；可选 <code>sigma</code>、<code>lower</code>、<code>upper</code>；<code>attrs = {model, target, horizon}</code>。必须通过 <code>check_conformance</code>（扰动泄漏测试）。分类器返回 <code>p_down、p_flat、p_up、y_class</code>。</span></p></div>
+    <div class="card"><div class="tag">B · <span class="en">Run</span><span class="zh">运行</span></div><h3>RunRequest → RunResult</h3><p><code>{ticker, start, end, model, target, horizon, scheme}</code></p><p class="note"><span class="en">Frozen and hashable: an identical request is the same run (no refit). <code>validate_request()</code> checks it offline before any download. A result is stored only after the whole run finishes.</span><span class="zh">不可变且可哈希：相同的请求就是同一次运行（不重新拟合）。<code>validate_request()</code> 在下载前离线检查。只有整个运行结束后才保存结果。</span></p></div>
+    <div class="card"><div class="tag">C · <span class="en">Display</span><span class="zh">显示</span></div><h3>View models</h3><p><code>Cell {value, text, tone}</code> · <code>Table</code> · <code>Kpi</code> · <code>Series</code></p><p class="note"><span class="en">Built in <code>src/app/views.py</code> with the shared formatters. The API returns them unchanged; Streamlit reads the same functions. The browser never computes a figure.</span><span class="zh">在 <code>src/app/views.py</code> 中用共享的格式化函数生成。API 原样返回；Streamlit 调用同样的函数。浏览器从不计算任何数字。</span></p></div>
+  </div>
+</section>
+
+<section class="ch" id="flow">
+  <div class="kicker">3 · <span class="en">A run, end to end</span><span class="zh">一次运行的全过程</span></div>
+  <h2><span class="en">From the Run button to the chart</span><span class="zh">从点击 Run 到显示图表</span></h2>
+  <ol class="steps">
+    <li><span class="en">The form writes inputs to the URL; <code>POST /api/validate</code> (debounced) returns field errors and the fold estimate without downloading.</span><span class="zh">表单把输入写进 URL；<code>POST /api/validate</code>（防抖）返回字段错误和折数估计，不下载数据。</span></li>
+    <li><span class="en"><code>POST /api/runs</code>: 200 if this request already finished (reuse), 202 with a job otherwise, 409 if another job is active, 423 if the holdout is unlocked.</span><span class="zh"><code>POST /api/runs</code>：请求已完成则返回 200（复用），否则返回 202 和任务，有其他任务在运行返回 409，holdout 未锁定返回 423。</span></li>
+    <li><span class="en">The job manager runs <code>service.run()</code> on its single worker: load data (cached) → <code>compare_models()</code> walk-forward with the naive baseline → forward forecast. <code>on_fold</code> reports progress and raises <code>JobCancelled</code> after Stop.</span><span class="zh">任务管理器在唯一的工作线程上执行 <code>service.run()</code>：加载数据（有缓存）→ 用 <code>compare_models()</code> 做带 naive 基准的 walk-forward → 向前预测。<code>on_fold</code> 汇报进度，按下 Stop 后抛出 <code>JobCancelled</code>。</span></li>
+    <li><span class="en">The browser follows <code>GET /api/jobs/{id}/events</code> (server-sent events). On <code>finished</code> it fetches <code>GET /api/runs/{run_id}</code>, which returns <code>views.forecast_view(result)</code>.</span><span class="zh">浏览器订阅 <code>GET /api/jobs/{id}/events</code>（server-sent events）。状态变为 <code>finished</code> 后请求 <code>GET /api/runs/{run_id}</code>，返回 <code>views.forecast_view(result)</code>。</span></li>
+    <li><span class="en">Backtest settings call <code>GET /api/runs/{run_id}/backtest?…</code>, cached per (run, settings): the stored forecasts are re-traded, nothing is refit.</span><span class="zh">回测设置调用 <code>GET /api/runs/{run_id}/backtest?…</code>，按（运行，设置）缓存：重新交易已保存的预测，不重新拟合。</span></li>
+  </ol>
+</section>
+
+<section class="ch" id="api">
+  <div class="kicker">4 · HTTP API</div>
+  <h2><span class="en">Endpoints (full schema at <code>/docs</code> when the server runs)</span><span class="zh">接口（服务器运行时可在 <code>/docs</code> 查看完整 schema）</span></h2>
+  <table>
+    <thead><tr><th><span class="en">Route</span><span class="zh">路由</span></th><th><span class="en">Purpose</span><span class="zh">用途</span></th><th>Lock</th></tr></thead>
+    <tbody>
+      <tr><td><code>GET /api/meta</code> · <code>POST /api/validate</code></td><td><span class="en">inputs, defaults, bounds, texts · offline validation</span><span class="zh">输入项、默认值、范围、文案 · 离线校验</span></td><td>—</td></tr>
+      <tr><td><code>GET /api/overview</code></td><td><span class="en">coin cards</span><span class="zh">币种卡片</span></td><td>423</td></tr>
+      <tr><td><code>POST /api/runs</code> · <code>GET /api/runs/{id}</code></td><td><span class="en">start a run · forecast or classifier view</span><span class="zh">启动运行 · 预测或分类视图</span></td><td>423</td></tr>
+      <tr><td><code>GET /api/runs/{id}/backtest</code></td><td><span class="en">backtest view for a set of knobs; ledger and summary exports</span><span class="zh">某组回测设置下的视图；导出明细和汇总</span></td><td>423</td></tr>
+      <tr><td><code>POST /api/comparisons</code> · <code>…/leaderboard</code></td><td><span class="en">multi-model comparison on one plan; net or gross leaderboard</span><span class="zh">同一折方案上的多模型比较；扣成本前后的排行榜</span></td><td>423</td></tr>
+      <tr><td><code>GET /api/jobs/current</code> · <code>…/{id}/events</code> · <code>DELETE …/{id}</code></td><td><span class="en">reattach after reload · progress stream · Stop</span><span class="zh">刷新后重连 · 进度流 · 停止</span></td><td>—</td></tr>
+      <tr><td><code>GET /api/models</code> · <code>GET /api/findings</code></td><td><span class="en">model settings · frozen holdout results (reads <code>reports/</code> only)</span><span class="zh">模型设置 · 冻结的 holdout 结果（只读 <code>reports/</code>）</span></td><td>—</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="ch" id="jobs">
+  <div class="kicker">5 · <span class="en">Job lifecycle</span><span class="zh">任务生命周期</span></div>
+  <h2><span class="en">One worker, Stop at fold boundaries, results stored before "finished"</span><span class="zh">一个工作线程，在折边界停止，"finished"之前先保存结果</span></h2>
+  <svg viewBox="0 0 1000 190" role="img" aria-label="Job states: queued, running, stopping, finished, stopped, failed" style="width:100%;height:auto;background:#fff;border:1px solid var(--border)">
+    <defs><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#111"/></marker></defs>
+    <g font-size="13" text-anchor="middle">
+      <rect x="30" y="70" width="120" height="44" fill="#faf9f6" stroke="#111"/><text x="90" y="97">queued</text>
+      <rect x="250" y="70" width="120" height="44" fill="#dbe7f3" stroke="#0b5aa6"/><text x="310" y="97">running</text>
+      <rect x="490" y="12" width="140" height="44" fill="#e3f1e7" stroke="#0a7a3c"/><text x="560" y="39">finished</text>
+      <rect x="490" y="130" width="140" height="44" fill="#fbe3df" stroke="#b8332a"/><text x="560" y="157">failed</text>
+      <rect x="490" y="70" width="140" height="44" fill="#fbf3d9" stroke="#8a5a00"/><text x="560" y="97">stopping</text>
+      <rect x="760" y="70" width="140" height="44" fill="#f4f2ec" stroke="#57534c"/><text x="830" y="97">stopped</text>
+      <g stroke="#111" stroke-width="1.4" fill="none" marker-end="url(#a3)">
+        <line x1="152" y1="92" x2="248" y2="92"/><path d="M372,80 C430,40 450,34 488,34"/><line x1="372" y1="92" x2="488" y2="92"/><path d="M372,104 C430,145 450,152 488,152"/><line x1="632" y1="92" x2="758" y2="92"/><path d="M90,116 C90,186 760,186 830,116"/>
+      </g>
+      <text x="200" y="84" font-size="11" fill="#57534c">start</text><text x="430" y="30" font-size="11" fill="#57534c">result stored</text><text x="430" y="86" font-size="11" fill="#57534c">Stop</text><text x="695" y="86" font-size="11" fill="#57534c">next fold</text><text x="460" y="184" font-size="11" fill="#57534c">Stop while queued</text>
+    </g>
+  </svg>
+</section>
+
+<section class="ch" id="holdout">
+  <div class="kicker">6 · <span class="en">Holdout protocol</span><span class="zh">Holdout 协议</span></div>
+  <h2><span class="en">Freeze, flip the mode, run once, flip back</span><span class="zh">冻结、切换模式、只运行一次、切换回来</span></h2>
+  <ol class="steps">
+    <li><span class="en">Development in <code>holdout.mode: dev</code>; notebooks <code>01_btc_eda</code> and <code>02_model_comparison</code> (grid → <code>reports/dev</code>).</span><span class="zh">在 <code>holdout.mode: dev</code> 下开发；运行 notebook <code>01_btc_eda</code> 和 <code>02_model_comparison</code>（网格 → <code>reports/dev</code>）。</span></li>
+    <li><span class="en"><code>freeze()</code> writes <code>reports/manifests/manifest-&lt;fp12&gt;.json</code> (SHA-256 of the settings) and <code>ACTIVE</code>; it never overwrites.</span><span class="zh"><code>freeze()</code> 写入 <code>reports/manifests/manifest-&lt;fp12&gt;.json</code>（设置的 SHA-256）和 <code>ACTIVE</code>，从不覆盖。</span></li>
+    <li><span class="en">Set <code>holdout.mode: final_eval</code> (a config edit, logged), run <code>03_holdout_evaluation</code>: <code>run_holdout()</code> checks for drift, evaluates once, appends to <code>reports/holdout/runs.jsonl</code>.</span><span class="zh">设置 <code>holdout.mode: final_eval</code>（修改配置，会记录日志），运行 <code>03_holdout_evaluation</code>：<code>run_holdout()</code> 检查是否偏离，评估一次，追加写入 <code>reports/holdout/runs.jsonl</code>。</span></li>
+    <li><span class="en">Set <code>holdout.mode: dev</code> again. Anything added later (classifiers, significance) is evaluated on walk-forward data, or labelled as post hoc on the saved holdout forecasts.</span><span class="zh">把 <code>holdout.mode</code> 改回 <code>dev</code>。之后新增的内容（分类器、显著性检验）只在 walk-forward 数据上评估，或者在保存的 holdout 预测上计算并标注为事后检验。</span></li>
+  </ol>
+</section>
+
+<section class="ch" id="configs">
+  <div class="kicker">7 · <span class="en">Configs</span><span class="zh">配置</span></div>
+  <h2><span class="en">No magic numbers in code</span><span class="zh">代码里没有魔法数字</span></h2>
+  <table>
+    <thead><tr><th><span class="en">File</span><span class="zh">文件</span></th><th><span class="en">Holds</span><span class="zh">内容</span></th></tr></thead>
+    <tbody>
+      <tr><td><code>assets.yaml</code></td><td><span class="en">tickers, calendars, <code>in_scope</code>, factors</span><span class="zh">代码、交易日历、<code>in_scope</code>、因子</span></td></tr>
+      <tr><td><code>data.yaml</code></td><td><span class="en">cache, cleaning, <b>holdout cutoff and mode</b></span><span class="zh">缓存、清洗、<b>holdout 截止日与模式</b></span></td></tr>
+      <tr><td><code>experiment.yaml</code> · <code>validation.yaml</code></td><td><span class="en">seed, horizon · fold sizes, purge gap</span><span class="zh">随机种子、预测期 · 折大小、清洗间隔</span></td></tr>
+      <tr><td><code>models/*.yaml</code></td><td><span class="en">hyperparameters per model (shown live on the Models page)</span><span class="zh">各模型超参数（在 Models 页面实时显示）</span></td></tr>
+      <tr><td><code>backtest.yaml</code></td><td><span class="en">cost per side, signal, fill, annualization, sizing</span><span class="zh">每边成本、信号、成交方式、年化、仓位</span></td></tr>
+      <tr><td><code>app.yaml</code> · <code>analysis.yaml</code> · <code>significance.yaml</code> · <code>volatility.yaml</code></td><td><span class="en">UI and API bounds · report profiles and output paths · DM/Kupiec/cost grid · volatility baselines</span><span class="zh">UI 和 API 的范围 · 报告配置与输出路径 · DM/Kupiec/成本网格 · 波动率基准</span></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="ch" id="tests">
+  <div class="kicker">8 · <span class="en">Tests</span><span class="zh">测试</span></div>
+  <h2><span class="en">Leakage tests are first-class tests</span><span class="zh">泄漏测试是一等公民</span></h2>
+  <div class="kpis">
+    <div class="kpi"><div class="v">1,678</div><div class="l"><span class="en">Python tests, offline (as of 2026-12-04)</span><span class="zh">离线 Python 测试（截至 2026-12-04）</span></div></div>
+    <div class="kpi"><div class="v">52</div><div class="l"><span class="en">front-end tests incl. accessibility checks</span><span class="zh">前端测试，含无障碍检查</span></div></div>
+    <div class="kpi"><div class="v">7</div><div class="l"><span class="en">Playwright end-to-end tests with colour contrast</span><span class="zh">Playwright 端到端测试，含色彩对比度</span></div></div>
+  </div>
+  <ul>
+    <li><span class="en"><b>Leakage</b>: perturb future rows and assert past forecasts are unchanged; purge gap ≥ h; default loading cannot reach the holdout; signals at t use data up to t.</span><span class="zh"><b>泄漏</b>：扰动未来数据，断言过去的预测不变；清洗间隔 ≥ h；默认加载无法读到 holdout；第 t 天的信号只用到 t 为止的数据。</span></li>
+    <li><span class="en"><b>Known processes</b>: simulated GARCH recovers its parameters; the Kalman filter recovers Q and H on a random walk plus noise; the DM test has close to nominal size.</span><span class="zh"><b>已知过程</b>：模拟的 GARCH 能还原参数；Kalman 滤波在"随机游走 + 噪声"上能还原 Q 和 H；DM 检验的检验水平接近名义值。</span></li>
+    <li><span class="en"><b>Parity</b>: the Streamlit page's metrics equal the API's on three reference runs; the committed OpenAPI schema, web fixtures and <code>results.js</code> are checked to be current.</span><span class="zh"><b>一致性</b>：在三个参考运行上，Streamlit 页面的指标和 API 相同；提交的 OpenAPI schema、前端 fixtures 和 <code>results.js</code> 都有测试检查是否最新。</span></li>
+  </ul>
+</section>
+
+<section class="ch" id="extend">
+  <div class="kicker">9 · <span class="en">Add a model</span><span class="zh">新增模型</span></div>
+  <h2><span class="en">Checklist for a new model family</span><span class="zh">新增模型的检查清单</span></h2>
+  <ol class="steps">
+    <li><span class="en">Write a spec with <code>/speckit-specify</code> (one feature per model).</span><span class="zh">用 <code>/speckit-specify</code> 写 spec（每个模型一个功能）。</span></li>
+    <li><span class="en">Subclass <code>BaseForecaster</code> in <code>src/models/&lt;name&gt;.py</code>; settings in <code>configs/models/&lt;name&gt;.yaml</code>; fit transforms on the training window only.</span><span class="zh">在 <code>src/models/&lt;name&gt;.py</code> 继承 <code>BaseForecaster</code>；设置放在 <code>configs/models/&lt;name&gt;.yaml</code>；变换只在训练窗口上拟合。</span></li>
+    <li><span class="en">Pass <code>check_conformance</code> and a known-process test; support <code>horizon ∈ {1, 5, 10}</code>.</span><span class="zh">通过 <code>check_conformance</code> 和已知过程测试；支持 <code>horizon ∈ {1, 5, 10}</code>。</span></li>
+    <li><span class="en">Register it in <code>src/models/registry.py</code>; add a note in <code>src/app/copy.py</code>. It then appears in both UIs, the comparison and the Models page.</span><span class="zh">在 <code>src/models/registry.py</code> 注册；在 <code>src/app/copy.py</code> 加说明。之后它会自动出现在两个 UI、模型比较和 Models 页面中。</span></li>
+    <li><span class="en">The holdout was already read: evaluate it on walk-forward data only, and say so in the report.</span><span class="zh">holdout 已经读过了：只在 walk-forward 数据上评估，并在报告里写明。</span></li>
+  </ol>
+</section>
+
+<section class="ch" id="commands">
+  <div class="kicker">10 · <span class="en">Commands</span><span class="zh">命令</span></div>
+  <h2><span class="en">Daily commands</span><span class="zh">常用命令</span></h2>
+  <table>
+    <tbody>
+      <tr><td><code>pytest</code></td><td><span class="en">fast offline suite</span><span class="zh">快速离线测试</span></td></tr>
+      <tr><td><code>npm --prefix web run typecheck &amp;&amp; npm --prefix web test &amp;&amp; npm --prefix web run build</code></td><td><span class="en">web checks</span><span class="zh">前端检查</span></td></tr>
+      <tr><td><code>python -m src.api</code></td><td><span class="en">API + built app on 127.0.0.1:8000</span><span class="zh">在 127.0.0.1:8000 启动 API 和构建好的应用</span></td></tr>
+      <tr><td><code>python -m tests.api.e2e_server --port 8765</code></td><td><span class="en">the same app on synthetic data, no network</span><span class="zh">用合成数据运行同一个应用，不需要网络</span></td></tr>
+      <tr><td><code>python -m src.analysis.significance</code> · <code>python -m src.analysis.report</code> · <code>python -m src.analysis.presentation</code></td><td><span class="en">significance tables · re-render the report · refresh this site's numbers</span><span class="zh">显著性表格 · 重新渲染报告 · 刷新本网站的数字</span></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="ch" id="history">
+  <div class="kicker">11 · <span class="en">History</span><span class="zh">演进</span></div>
+  <h2><span class="en">Sixteen features, each a spec → plan → tasks → code cycle</span><span class="zh">十六个功能，每个都走 spec → plan → tasks → 代码的流程</span></h2>
+  <table>
+    <thead><tr><th>#</th><th><span class="en">Feature</span><span class="zh">功能</span></th></tr></thead>
+    <tbody>
+      <tr><td>001–002</td><td><span class="en">data layer, model interface, naive baseline · purged walk-forward, metrics, comparison, final holdout</span><span class="zh">数据层、模型接口、naive 基准 · 带清洗间隔的 walk-forward、指标、比较、最终 holdout</span></td></tr>
+      <tr><td>003–005</td><td><span class="en">GARCH · Kalman · RNN and LSTM</span><span class="zh">GARCH · Kalman · RNN 和 LSTM</span></td></tr>
+      <tr><td>006–008</td><td><span class="en">Streamlit UI · backtest engine · UI backtest and leaderboard</span><span class="zh">Streamlit UI · 回测引擎 · UI 回测与排行榜</span></td></tr>
+      <tr><td>009–012</td><td><span class="en">BTC analysis and frozen holdout run · direction classifiers · volatility evaluation · volatility-targeted sizing</span><span class="zh">BTC 分析与冻结的 holdout 运行 · 方向分类器 · 波动率评估 · 波动率目标仓位</span></td></tr>
+      <tr><td>013–014</td><td><span class="en">React + FastAPI web app · Models and Findings pages</span><span class="zh">React + FastAPI Web 应用 · Models 和 Findings 页面</span></td></tr>
+      <tr><td>015–016</td><td><span class="en">significance, interval calibration, cost sensitivity · this presentation</span><span class="zh">显著性、区间校准、成本敏感性 · 这份演示</span></td></tr>
+    </tbody>
+  </table>
+</section>
+</main>
+</body>
+</html>

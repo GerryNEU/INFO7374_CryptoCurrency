@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2 · Models · Crypto Forecast Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../shared/site.css">
+<script defer src="../shared/results.js"></script>
+<script defer src="../shared/site.js"></script>
+</head>
+<body>
+<main class="wrap">
+<header class="page">
+  <div class="kicker"><span class="en">Chapter 2 · Models</span><span class="zh">第 2 章 · 模型</span></div>
+  <h1><span class="en">Four model families behind one interface, each built from the guideline's equations</span><span class="zh">四类模型共用一个接口，每一个都从 guideline 的公式出发</span></h1>
+  <p class="lead"><span class="en">Every model implements <code>fit(train)</code> and <code>predict(test)</code>, returns the same columns, and passes the same leakage test, so the validation and trading code treats them identically. Where we deviate from the guideline, we say why.</span><span class="zh">每个模型都实现 <code>fit(train)</code> 和 <code>predict(test)</code>，返回相同的列，并通过同一个泄漏测试，所以验证和交易代码可以一视同仁。凡是和 guideline 不同的地方，我们都说明原因。</span></p>
+  <nav class="chapters"><a href="#garch"><b>1</b>GARCH</a><a href="#kalman"><b>2</b>Kalman</a><a href="#nn"><b>3</b>RNN · LSTM</a><a href="#cls"><b>4</b><span class="en">Classifiers</span><span class="zh">分类器</span></a><a href="#naive"><b>5</b><span class="en">Baseline</span><span class="zh">基准</span></a></nav>
+</header>
+
+<section class="ch" id="garch">
+  <div class="kicker"><span class="en">1 · Volatility model</span><span class="zh">1 · 波动率模型</span></div>
+  <h2>GARCH(1,1)</h2>
+  <div class="grid2">
+    <div>
+      <div class="tag note"><span class="en">Guideline</span><span class="zh">Guideline</span></div>
+      <div class="math">$$r_t = \mu + \sigma_t\varepsilon_t,\qquad \sigma_t^2 = \omega + \alpha\,(r_{t-1}-\mu)^2 + \beta\,\sigma_{t-1}^2,\qquad \sigma_1^2=\frac{\omega}{1-\alpha}$$</div>
+      <div class="tag note"><span class="en">This project, default</span><span class="zh">本项目默认</span></div>
+      <div class="math ours">$$\sigma_1^2 = \frac{\omega}{1-\alpha-\beta}$$</div>
+    </div>
+    <div class="vcard" style="margin:0">
+      <h3><span class="en">Why the initial variance differs</span><span class="zh">为什么初始方差不同</span></h3>
+      <p><span class="en">\(\omega/(1-\alpha)\) is the long-run variance of an ARCH(1). For GARCH(1,1) it is \(\omega/(1-\alpha-\beta)\). With the fitted \(\alpha=\)<span data-r="garch_alpha">0.110</span>, \(\beta=\)<span data-r="garch_beta">0.854</span> (persistence <span data-r="garch_persistence">0.964</span>), the two starting values are <b data-r="garch_init_unc">0.001457</b> and <b data-r="garch_init_guide">0.000133</b>, about <b data-r="garch_init_ratio">11</b>× apart. We default to the GARCH value; <code>init_variance: guideline</code> reproduces the guideline exactly.</span><span class="zh">\(\omega/(1-\alpha)\) 是 ARCH(1) 的长期方差；GARCH(1,1) 的长期方差是 \(\omega/(1-\alpha-\beta)\)。按拟合值 \(\alpha=\)<span data-r="garch_alpha">0.110</span>、\(\beta=\)<span data-r="garch_beta">0.854</span>（持续性 <span data-r="garch_persistence">0.964</span>），两种起始值分别是 <b data-r="garch_init_unc">0.001457</b> 和 <b data-r="garch_init_guide">0.000133</b>，相差约 <b data-r="garch_init_ratio">11</b> 倍。我们默认用 GARCH 的值；设置 <code>init_variance: guideline</code> 就能完全复现 guideline。</span></p>
+    </div>
+  </div>
+  <p class="note"><span class="en">The mean equation is a constant, so a GARCH price forecast is a drift line by design. Its value is in \(\sigma_t\) and the prediction intervals (chapter 3 tests them).</span><span class="zh">均值方程是常数，所以 GARCH 的价格预测本来就是一条漂移线。它的价值在于 \(\sigma_t\) 和预测区间（第 3 章会检验）。</span></p>
+</section>
+
+<section class="ch" id="kalman">
+  <div class="kicker"><span class="en">2 · State-space model</span><span class="zh">2 · 状态空间模型</span></div>
+  <h2><span class="en">Kalman filter</span><span class="zh">Kalman 滤波</span></h2>
+  <div class="grid2">
+    <div>
+      <div class="math">$$y_t = Z\alpha_t+\varepsilon_t,\ \varepsilon_t\sim N(0,H)\qquad \alpha_t=T\alpha_{t-1}+\eta_t,\ \eta_t\sim N(0,Q)$$</div>
+      <div class="math ours">$$\text{local level on log price: } Z=T=1$$</div>
+    </div>
+    <ul>
+      <li><span class="en"><b>Q and H by maximum likelihood</b> on each training window, never hard-coded.</span><span class="zh"><b>Q 和 H 用极大似然估计</b>，在每个训练窗口上重新估计，从不写死。</span></li>
+      <li><span class="en"><b>Filtered states only.</b> The smoother uses future rows, so it is never used; a test guards this.</span><span class="zh"><b>只用滤波状态。</b>平滑器会用到未来的数据，所以从不使用；有测试保证这一点。</span></li>
+      <li><span class="en">Standardized innovations \(v_t/\sqrt{F_t}\) are exposed for residual diagnostics.</span><span class="zh">公开标准化新息 \(v_t/\sqrt{F_t}\)，用于残差诊断。</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="ch" id="nn">
+  <div class="kicker"><span class="en">3 · Neural networks</span><span class="zh">3 · 神经网络</span></div>
+  <h2>RNN · LSTM</h2>
+  <div class="grid2">
+    <div>
+      <div class="math">$$a(t)=b+Wh(t-1)+Ux(t),\quad h(t)=f(a(t)),\quad o(t)=c+Vh(t)$$</div>
+      <div class="math">$$c(t)=f(t)\circ c(t-1)+i(t)\circ\tilde C(t),\qquad h(t)=o(t)\circ\tanh c(t)$$</div>
+      <div class="math ours">$$\text{regression: } \hat y(t)=o(t)\ \text{(linear, MSE)}\qquad \text{classification: } \hat y(t)=\operatorname{softmax}(o(t))$$</div>
+    </div>
+    <ul>
+      <li><span class="en">The guideline writes a softmax output, which is a classifier. For forecasting a number we use a linear output with MSE loss; the softmax form becomes the direction classifiers.</span><span class="zh">guideline 写的是 softmax 输出，那是分类器的形式。预测一个数值时我们用线性输出和 MSE 损失；softmax 的形式则用在方向分类器上。</span></li>
+      <li><span class="en">Input: the last 20 log returns; 2 layers of 16 units; early stopping on the <b>latest</b> part of the training window, never a random split.</span><span class="zh">输入：最近 20 个对数收益；2 层、每层 16 个单元；早停用训练窗口的<b>最后一段</b>，从不随机切分。</span></li>
+      <li><span class="en">A price target is forecast as returns and rebuilt, because a network trained on price learns "tomorrow ≈ today" and looks accurate while knowing nothing.</span><span class="zh">价格目标先预测收益率再还原价格，因为直接在价格上训练的网络会学成"明天 ≈ 今天"，看似准确，其实什么都不知道。</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="ch" id="cls">
+  <div class="kicker"><span class="en">4 · Direction classifiers</span><span class="zh">4 · 方向分类器</span></div>
+  <h2><span class="en">Down, flat or up: the guideline's softmax, used as intended</span><span class="zh">跌、平、涨：按 guideline 原意使用 softmax</span></h2>
+  <div class="math ours">$$\text{class}_t=\begin{cases}\text{up} & r_{t,h}> k\,\sigma_{\text{train}}\sqrt h\\ \text{down} & r_{t,h}<-k\,\sigma_{\text{train}}\sqrt h\\ \text{flat} & \text{otherwise}\end{cases}$$</div>
+  <p class="note"><span class="en">The band \(k\) and \(\sigma_{\text{train}}\) come from the training window only; training uses class-weighted cross-entropy. The classifiers were added after the holdout was read, so they are evaluated on walk-forward data only.</span><span class="zh">带宽 \(k\) 和 \(\sigma_{\text{train}}\) 只来自训练窗口；训练用类别加权的交叉熵。分类器是在 holdout 读取之后加入的，所以只在 walk-forward 数据上评估。</span></p>
+</section>
+
+<section class="ch" id="naive">
+  <div class="kicker"><span class="en">5 · The benchmark</span><span class="zh">5 · 基准</span></div>
+  <h2><span class="en">Every score sits next to "tomorrow = today"</span><span class="zh">每个分数都和"明天 = 今天"并排</span></h2>
+  <div class="math">$$\hat y_{t+h}=y_t$$</div>
+  <p><span class="en">For prices this is the random walk. For log returns it repeats the last return, which turns out to be a <em>weak</em> benchmark; chapter 3 adds the stricter zero-return forecast.</span><span class="zh">对价格来说这就是随机游走；对对数收益率来说它重复上一期收益，结果证明这是一个<em>弱</em>基准。第 3 章会加入更严格的"预测 0"基准。</span></p>
+</section>
+</main>
+</body>
+</html>
