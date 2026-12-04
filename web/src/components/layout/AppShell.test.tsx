@@ -37,12 +37,12 @@ describe('AppShell', () => {
     const user = userEvent.setup()
     useUi.getState().setTheme('dark')
     const { unmount } = renderShell()
-    await user.click(screen.getByRole('button', { name: 'Switch to light theme' }))
+    await user.click(screen.getByRole('button', { name: /Switch to light theme/ }))
     expect(document.documentElement.dataset.theme).toBe('light')
     expect(JSON.parse(localStorage.getItem('cfl-theme') ?? '{}').state.theme).toBe('light')
     unmount()
     renderShell()
-    expect(screen.getByRole('button', { name: 'Switch to dark theme' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Switch to dark theme/ })).toBeInTheDocument()
   })
 
   it('has a skip link to the main content', () => {

@@ -1,14 +1,23 @@
 @import '@fontsource-variable/inter';
-@import '@fontsource-variable/jetbrains-mono';
+@import '@fontsource-variable/source-serif-4';
 @import 'tailwindcss';
 @import './theme/tokens.css';
 
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+@custom-variant light (&:where([data-theme='light'], [data-theme='light'] *));
 
 /* Map the runtime tokens (theme/tokens.css) into Tailwind utilities: bg-surface, text-ink, ... */
 @theme inline {
   --font-sans: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-mono: 'JetBrains Mono Variable', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --font-serif: 'Source Serif 4 Variable', 'Georgia', 'Times New Roman', serif;
+  --font-mono: 'Inter Variable', system-ui, sans-serif;
+
+  /* square, printed corners */
+  --radius-sm: 1px;
+  --radius-md: 2px;
+  --radius-lg: 2px;
+  --radius-xl: 2px;
+  --radius-2xl: 3px;
 
   --color-bg: var(--bg);
   --color-surface: var(--surface);
@@ -20,6 +29,8 @@
   --color-muted: var(--ink-muted);
   --color-faint: var(--ink-faint);
   --color-accent: var(--accent);
+  --color-accent-contrast: var(--accent-contrast);
+  --color-rule: var(--rule);
   --color-accent-ink: var(--accent-ink);
   --color-accent-soft: var(--accent-soft);
   --color-pos: var(--pos);
@@ -44,7 +55,7 @@
   }
   body {
     @apply bg-bg font-sans text-ink antialiased;
-    font-feature-settings: 'cv11', 'ss01';
+    font-feature-settings: 'cv11';
     min-height: 100vh;
   }
   :focus-visible {
@@ -59,16 +70,23 @@
 
 @layer components {
   .num {
-    font-family: var(--font-mono);
-    font-variant-numeric: tabular-nums;
-    letter-spacing: -0.01em;
+    font-variant-numeric: tabular-nums lining-nums;
+    letter-spacing: -0.005em;
   }
+  .serif {
+    font-family: var(--font-serif);
+  }
+  /* section label: small caps sans, like a newspaper section slug */
   .eyebrow {
-    @apply text-[11px] font-semibold tracking-[0.12em] text-muted uppercase;
+    @apply text-[11px] font-bold tracking-[0.14em] text-ink uppercase;
   }
+  /* a "card" is a printed panel: hairline frame, a strong rule on top, no shadow */
   .card {
-    @apply min-w-0 rounded-xl border border-border bg-surface;
-    box-shadow: var(--shadow-card);
+    @apply min-w-0 border border-border bg-surface;
+    border-top: 2px solid var(--rule);
+  }
+  .rule-double {
+    border-bottom: 3px double var(--rule);
   }
   .skeleton {
     background: linear-gradient(90deg, var(--surface-raised) 0, var(--surface-sunken) 50%, var(--surface-raised) 100%);

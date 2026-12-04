@@ -77,9 +77,9 @@ function chartOptions(theme: Theme, format: ValueFormat) {
       fontSize: 11,
       attributionLogo: false,
     },
-    grid: { vertLines: { color: c.grid }, horzLines: { color: c.grid } },
-    rightPriceScale: { borderColor: c.axis, scaleMargins: { top: 0.08, bottom: 0.08 } },
-    timeScale: { borderColor: c.axis, rightOffset: 4, minBarSpacing: 0.2 },
+    grid: { vertLines: { visible: false }, horzLines: { color: c.grid } },
+    rightPriceScale: { borderColor: c.ink, scaleMargins: { top: 0.08, bottom: 0.08 } },
+    timeScale: { borderColor: c.ink, rightOffset: 4, minBarSpacing: 0.2 },
     crosshair: {
       mode: CrosshairMode.Normal,
       vertLine: { color: c.crosshair, width: 1 as const, style: LineStyle.Dashed, labelBackgroundColor: c.axis },

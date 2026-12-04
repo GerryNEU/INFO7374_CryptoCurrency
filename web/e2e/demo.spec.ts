@@ -17,7 +17,7 @@ async function a11y(page: Page, label: string) {
     const bad = res.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')
     expect(bad.map((v) => `${label}/${theme}: ${v.id} ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([])
   }
-  await page.evaluate(() => (document.documentElement.dataset.theme = 'dark'))
+  await page.evaluate(() => (document.documentElement.dataset.theme = 'light'))
 }
 
 async function runForecast(page: Page) {
@@ -111,8 +111,16 @@ test('768 px: drawer for inputs, no horizontal overflow with results (FR-025)', 
 
 test('theme choice persists across reloads (FR-023)', async ({ page }) => {
   await page.goto('/')
-  await page.getByRole('button', { name: 'Switch to light theme' }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')          // paper is the default
+  await page.getByRole('button', { name: 'Switch to dark theme' }).click()
   await page.reload()
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
-  await expect(page.getByRole('button', { name: 'Switch to dark theme' })).toBeVisible()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  await expect(page.getByRole('button', { name: 'Switch to light theme' })).toBeVisible()
+})
+
+test('navigating to another page starts at the top', async ({ page }) => {
+  await page.goto('/')
+  await page.evaluate(() => window.scrollTo(0, 900))
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Compare' }).click()
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0)
 })

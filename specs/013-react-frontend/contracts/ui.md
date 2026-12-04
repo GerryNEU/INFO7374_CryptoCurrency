@@ -60,13 +60,20 @@ The job pill (top bar) shows the active job's progress from any page and links t
 
 ## Visual system
 
-- Tokens (CSS variables) for `bg`, `surface`, `surface-raised`, `border`, `ink`, `ink-muted`,
-  `accent`, `pos`, `neg`, `warn`, and the model series palette keyed by registry key plus reference
-  keys; one set for dark (default) and one for light; charts read the same tokens.
-- Type: Inter for text, JetBrains Mono (tabular) for numbers; KPI values large mono, labels small
-  caps.
-- Motion: KPI count-up ≤ 600 ms, route fade/slide ≤ 200 ms, skeleton shimmer; all disabled under
-  `prefers-reduced-motion`.
+Financial-broadsheet style (changed on 2026-12-04 at the user's request; the original dark
+"trading terminal" design is in git history).
+
+- Tokens (CSS variables) in `web/src/theme/tokens.css`: `bg`, `surface`, `surface-raised`, `border`,
+  `rule`, `ink`, `ink-muted`, `accent` (ink, for primary actions), `accent-contrast`, `accent-ink`
+  (link blue), `pos`, `neg`, `warn`; paper (default, light) and night (dark) sets. Charts read the same
+  tokens; the model series palette is keyed by registry key plus reference keys.
+- Type: Source Serif 4 for the masthead, headlines, decks and section titles; Inter (tabular figures)
+  for UI and data; small-caps sans section labels.
+- Shape: printed panels (hairline frame, 2 px top rule, 2 px corners, no shadows); double rule above the
+  footer; masthead with date line and a sticky section nav between rules.
+- No third-party newspaper name, logo or licensed typeface is used.
+- Motion: KPI count-up ≤ 600 ms, page fade ≤ 200 ms, skeleton shimmer; all disabled under
+  `prefers-reduced-motion`; every navigation starts at the top of the page.
 - Accessibility: Radix primitives for every interactive control; visible focus ring; WCAG 2.1 AA
   contrast for text in both themes; charts have a text summary (`aria-label` with range and last
   values) and tables are real `<table>` elements.

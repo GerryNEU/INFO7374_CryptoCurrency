@@ -3,10 +3,10 @@
  *
  * Colour follows the entity, never its rank: each model keeps its slot (registry order, the same
  * order as src/app/theme.py ENTITY_ORDER) on every page. Reference series use neutral inks.
- * Validated with the data-viz palette validator (adjacent pairs):
- *   dark  on #10141b: band, chroma, CVD (worst ΔE 10.1), normal-vision (21.1) and 3:1 contrast PASS
- *   light on #ffffff: band, chroma, CVD (11.8), normal-vision (20.5) PASS; four slots < 3:1, so every
- *   chart has a legend and the same figures are always in a table (relief rule).
+ * Broadsheet print palette, validated with the data-viz palette validator (adjacent pairs):
+ *   paper on #ffffff: band, chroma, CVD (worst ΔE 9.8), normal-vision (21.4) PASS; the ochre slot is
+ *   2.8:1, so every chart has a legend and the same figures are always in a table (relief rule).
+ *   night on #121212: band, chroma, CVD (11.2), normal-vision (18.5) and 3:1 contrast PASS.
  */
 
 export type Theme = 'dark' | 'light'
@@ -16,8 +16,8 @@ export const NAIVE_KEY = 'naive (baseline)'
 export const BUY_HOLD_KEY = 'buy_and_hold'
 
 const SERIES: Record<Theme, string[]> = {
-  light: ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac', '#008a17'],
-  dark: ['#338ced', '#e76624', '#00a888', '#d28e05', '#e24d8b', '#0aac23'],
+  light: ['#0b62b0', '#d4572a', '#138a72', '#c49300', '#a3488f', '#3d8c2f'],
+  dark: ['#4b9be6', '#e0703f', '#1fae92', '#c39508', '#c46bb2', '#5bb24a'],
 }
 
 export interface ChartChrome {
@@ -34,12 +34,12 @@ export interface ChartChrome {
 
 const CHROME: Record<Theme, ChartChrome> = {
   dark: {
-    surface: '#10141b', ink: '#e6e9ef', muted: '#9aa3b2', grid: '#1c232e', axis: '#323c4b',
-    crosshair: '#5f6878', pos: '#4fc76a', neg: '#f27575', bandFill: 'rgba(51, 140, 237, 0.16)',
+    surface: '#141414', ink: '#ece9e2', muted: '#a8a49b', grid: '#232220', axis: '#6b675f',
+    crosshair: '#8a857b', pos: '#5fc07a', neg: '#f07a6c', bandFill: 'rgba(75, 155, 230, 0.16)',
   },
   light: {
-    surface: '#ffffff', ink: '#151a22', muted: '#596273', grid: '#e9ecf1', axis: '#c2c9d3',
-    crosshair: '#9aa2ae', pos: '#00701a', neg: '#b3261e', bandFill: 'rgba(37, 125, 224, 0.14)',
+    surface: '#ffffff', ink: '#111111', muted: '#57534c', grid: '#ece9e2', axis: '#8a857b',
+    crosshair: '#57534c', pos: '#0a7a3c', neg: '#b8332a', bandFill: 'rgba(11, 98, 176, 0.12)',
   },
 }
 
@@ -77,6 +77,6 @@ export function withAlpha(hex: string, alpha: number): string {
 
 /** One-hue sequential ramp (blue, light → dark) for the confusion matrix. */
 export const SEQUENTIAL: Record<Theme, string[]> = {
-  light: ['#f6f8fb', '#cce3fd', '#9dc8f7', '#6aabf1', '#338ced', '#2370cd'],
-  dark: ['#161b24', '#0f2a4d', '#14407a', '#1b5aa8', '#2a78dc', '#5aa2f2'],
+  light: ['#f4f2ec', '#d6e4f2', '#a9c7e6', '#6f9fd1', '#2f6fb0', '#0b4a86'],
+  dark: ['#1c1c1c', '#14304d', '#1c4673', '#285f9a', '#3a7cc0', '#73b0ec'],
 }

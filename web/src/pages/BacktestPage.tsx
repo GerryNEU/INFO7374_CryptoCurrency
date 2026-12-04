@@ -65,7 +65,7 @@ function BacktestWorkspace({ meta }: { meta: Meta }) {
     body = (
       <EmptyState icon={Wallet} title="Run a forecast first"
         body="The backtest trades the out-of-sample forecasts of the last run: no model is refit here."
-        action={<Link to={{ pathname: '/forecast', search }} className="inline-flex h-9 items-center rounded-lg bg-accent px-4 text-sm font-medium text-white">Go to Forecast</Link>} />
+        action={<Link to={{ pathname: '/forecast', search }} className="inline-flex h-9 items-center rounded-lg bg-accent px-4 text-sm font-medium text-accent-contrast">Go to Forecast</Link>} />
     )
   } else if (backtest.data) {
     body = <BacktestResult view={backtest.data.view} meta={meta} stale={stale} refreshing={backtest.isFetching} />

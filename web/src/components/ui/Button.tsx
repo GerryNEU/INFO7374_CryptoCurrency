@@ -7,8 +7,8 @@ const button = cva(
   {
     variants: {
       variant: {
-        primary: 'bg-accent text-white shadow-[0_6px_20px_-6px_var(--accent)] hover:brightness-110',
-        secondary: 'border border-border-strong bg-raised text-ink hover:bg-sunken',
+        primary: 'bg-accent text-accent-contrast tracking-wide hover:opacity-90',
+        secondary: 'border border-rule bg-surface text-ink hover:bg-raised',
         ghost: 'text-muted hover:bg-raised hover:text-ink',
         danger: 'border border-neg/40 bg-neg-soft text-neg hover:bg-neg/20',
       },

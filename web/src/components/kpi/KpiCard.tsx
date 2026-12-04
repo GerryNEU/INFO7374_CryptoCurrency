@@ -8,7 +8,7 @@ import { CountUp } from './CountUp'
  * One KPI (mirrors st.metric): the server's value text, its delta text, and the delta colour from
  * `good` (green when the change is good, red when bad, grey when "same as").
  */
-export function KpiCard({ kpi, accent }: { kpi: Kpi; accent?: boolean }) {
+export function KpiCard({ kpi }: { kpi: Kpi; accent?: boolean }) {
   const d = kpi.delta
   const tone = !d || d.good === null ? 'text-muted' : d.good ? 'text-pos' : 'text-neg'
   const Arrow = !d ? null : d.direction === 'up' ? ArrowUpRight : d.direction === 'down' ? ArrowDownRight : Minus
@@ -16,7 +16,6 @@ export function KpiCard({ kpi, accent }: { kpi: Kpi; accent?: boolean }) {
     <div
       className={cn(
         'card relative overflow-hidden px-4 py-3.5',
-        accent && 'before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-gradient-to-r before:from-transparent before:via-accent before:to-transparent',
       )}
     >
       <div className="flex items-center gap-1.5">
@@ -29,7 +28,7 @@ export function KpiCard({ kpi, accent }: { kpi: Kpi; accent?: boolean }) {
           </Tooltip>
         )}
       </div>
-      <div className="num mt-1.5 text-[26px] leading-none font-semibold tracking-tight text-ink">
+      <div className="num mt-2 text-[28px] leading-none font-semibold tracking-tight text-ink">
         <CountUp text={kpi.value.text} value={typeof kpi.value.value === 'number' ? kpi.value.value : null} />
       </div>
       {d && Arrow && (

@@ -5,8 +5,8 @@ export function Chip({ children, accent, className }: { children: ReactNode; acc
   return (
     <span
       className={cn(
-        'inline-flex h-6 items-center rounded-md border px-2 text-xs font-medium whitespace-nowrap',
-        accent ? 'border-accent/40 bg-accent-soft text-accent-ink' : 'border-border bg-raised text-muted',
+        'inline-flex h-6 items-center border px-2 text-xs font-medium whitespace-nowrap',
+        accent ? 'border-rule bg-ink text-surface' : 'border-border bg-surface text-muted',
         className,
       )}
     >

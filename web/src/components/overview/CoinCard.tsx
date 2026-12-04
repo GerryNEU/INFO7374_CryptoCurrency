@@ -21,14 +21,14 @@ export function CoinCard({ coin, featured }: { coin: CoinOverview; featured?: bo
       aria-labelledby={`coin-${coin.ticker}`}
     >
       <header className="flex items-start gap-3">
-        <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-xl border border-border bg-raised text-lg font-semibold text-ink">
+        <span aria-hidden className="serif grid size-10 shrink-0 place-items-center border border-rule text-lg font-bold text-ink">
           {GLYPH[coin.ticker] ?? coin.ticker[0]}
         </span>
         <div className="min-w-0">
-          <h2 id={`coin-${coin.ticker}`} className="text-sm font-semibold text-ink">{coin.name}</h2>
+          <h2 id={`coin-${coin.ticker}`} className="serif text-lg leading-tight font-bold text-ink">{coin.name}</h2>
           <p className="num text-xs text-muted">{coin.ticker}</p>
         </div>
-        {featured && <span className="ml-auto rounded-md border border-accent/40 bg-accent-soft px-2 py-0.5 text-[11px] font-medium text-accent-ink">Focus asset</span>}
+        {featured && <span className="eyebrow ml-auto text-accent-ink">Focus asset</span>}
       </header>
       {coin.error ? (
         <div role="alert" className="mt-4 flex flex-1 gap-2 rounded-lg border border-neg/30 bg-neg-soft p-3 text-xs text-muted">
@@ -65,7 +65,7 @@ export function CoinCard({ coin, featured }: { coin: CoinOverview; featured?: bo
       )}
       <Link
         to={`/forecast?ticker=${encodeURIComponent(coin.ticker)}`}
-        className="mt-3 inline-flex items-center gap-1.5 self-start rounded-lg px-2 py-1 -ml-2 text-xs font-medium text-accent-ink hover:bg-accent-soft"
+        className="mt-3 inline-flex items-center gap-1.5 self-start text-xs font-bold tracking-[0.1em] text-ink uppercase underline-offset-4 hover:underline"
         aria-label={`Quick start: forecast ${coin.name}`}
       >
         Quick start <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden />

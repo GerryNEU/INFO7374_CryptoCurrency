@@ -13,13 +13,13 @@ export function Workspace({ rail, children, railTitle = 'Inputs' }: { rail: Reac
   return (
     <div className="xl:grid xl:grid-cols-[320px_minmax(0,1fr)] xl:gap-6">
       <aside aria-label={railTitle} className="hidden xl:block">
-        <div className="sticky top-[76px] max-h-[calc(100vh-92px)] overflow-y-auto rounded-xl border border-border bg-surface p-4 shadow-[var(--shadow-card)]">
+        <div className="card sticky top-[60px] max-h-[calc(100vh-76px)] overflow-y-auto p-4">
           {rail}
         </div>
       </aside>
       <Dialog.Root open={open} onOpenChange={setOpen}>
         <div className="mb-4 xl:hidden">
-          <Dialog.Trigger className="inline-flex h-9 items-center gap-2 rounded-lg border border-border-strong bg-raised px-3.5 text-sm font-medium text-ink">
+          <Dialog.Trigger className="inline-flex h-9 items-center gap-2 border border-rule bg-surface px-3.5 text-xs font-bold tracking-[0.12em] text-ink uppercase">
             <SlidersHorizontal className="size-4" aria-hidden />
             {railTitle}
           </Dialog.Trigger>
