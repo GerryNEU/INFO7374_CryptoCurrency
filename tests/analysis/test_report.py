@@ -32,11 +32,14 @@ ALLOWED_TABLES = {
     "dev_volatility_btc", "dev_volatility_summary",
     # spec 012: position sizing (src/analysis/sizing.py)
     "dev_sizing_btc_h1",
+    # spec 015: significance, interval calibration and cost sensitivity (src/analysis/significance.py)
+    "dev_dm", "dev_coverage", "dev_break_even", "holdout_dm", "holdout_coverage",
 }
 UI_SCREENSHOTS = {"overview", "forecast", "forecast-night", "backtest", "classifier", "compare", "models", "findings"}
 ALLOWED_FIGURES = re.compile(
     r"^(eda_(price|returns|hist_qq|acf_returns|acf_sq_returns|rolling_vol)"
     r"|dev_volatility_btc_h1"
+    r"|dev_cost_sensitivity_h1"
     r"|dev_(forecast|equity)_[a-z]+_(price|log_return)_h1"
     r"|holdout_(forecast|equity)_[a-z]+_(price|log_return)_h(1|5|10)"
     r"|holdout_vs_wf_rmse)$")

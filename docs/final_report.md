@@ -435,6 +435,132 @@ Resizing every day raises turnover (the summed position changes) for slow signal
 4 to 35–39, but its total cost stays below 0.04. For the fast-flipping models costs fall, because the positions they flip
 are smaller.
 
+### Are the forecast gains statistically significant?
+
+A lower RMSE over 2,700 days can still be luck. The Diebold–Mariano test compares two forecasts'
+squared errors on the same days (Newey–West variance with `h − 1` lags for overlapping horizons,
+Harvey–Leybourne–Newbold small-sample correction, one-sided: *is the model's expected loss lower?*).
+Each model is tested against two benchmarks:
+
+- **naive**, the project's baseline (price: tomorrow = today; log return: repeat the last return);
+- **zero** (log-return target only): forecast a zero return, i.e. the random walk. It needs no
+  fitting, and it is the stricter benchmark for returns, because beating "repeat the last return"
+  can come from shrinking towards zero alone.
+
+BTC-USD · 2018-01-01..2026-05-31 · expanding scheme · walk-forward · no trading
+
+|    | model   | target     |   horizon | benchmark   |    n |   rmse_model |   rmse_benchmark |   rmse_ratio |   mean_loss_diff |   dm_stat |   p_value | significant   |
+|---:|:--------|:-----------|----------:|:------------|-----:|-------------:|-----------------:|-------------:|-----------------:|----------:|----------:|:--------------|
+|  0 | garch   | log_return |         1 | naive       | 2700 |      0.03254 |          0.04725 |       0.6887 |       -0.001174  |  -8.357   | 5.083e-17 | True          |
+|  1 | garch   | log_return |         1 | zero        | 2700 |      0.03254 |          0.03253 |       1      |        8.831e-07 |   0.5326  | 0.7028    | False         |
+|  2 | garch   | log_return |         5 | naive       | 2700 |      0.03254 |          0.04574 |       0.7114 |       -0.001033  |  -8.341   | 5.816e-17 | True          |
+|  3 | garch   | log_return |         5 | zero        | 2700 |      0.03254 |          0.03253 |       1      |        1.044e-06 |   0.6334  | 0.7367    | False         |
+|  4 | garch   | log_return |        10 | naive       | 2698 |      0.03249 |          0.04542 |       0.7153 |       -0.001008  | -10.14    | 4.774e-24 | True          |
+|  5 | garch   | log_return |        10 | zero        | 2698 |      0.03249 |          0.03247 |       1.001  |        1.301e-06 |   0.7704  | 0.7794    | False         |
+|  6 | garch   | price      |         1 | naive       | 2700 |   1422       |       1420       |       1.002  |     6250         |   1.06    | 0.8553    | False         |
+|  7 | garch   | price      |         5 | naive       | 2700 |   3082       |       3057       |       1.008  |        1.55e+05  |   1.331   | 0.9083    | False         |
+|  8 | garch   | price      |        10 | naive       | 2698 |   4404       |       4333       |       1.017  |        6.267e+05 |   1.365   | 0.9138    | False         |
+|  9 | kalman  | log_return |         1 | naive       | 2700 |      0.03259 |          0.04725 |       0.6897 |       -0.001171  |  -8.349   | 5.432e-17 | True          |
+| 10 | kalman  | log_return |         1 | zero        | 2700 |      0.03259 |          0.03253 |       1.002  |        4.051e-06 |   1.166   | 0.8782    | False         |
+| 11 | kalman  | log_return |         5 | naive       | 2700 |      0.03258 |          0.04574 |       0.7124 |       -0.00103   |  -8.343   | 5.689e-17 | True          |
+| 12 | kalman  | log_return |         5 | zero        | 2700 |      0.03258 |          0.03253 |       1.002  |        3.844e-06 |   1.155   | 0.8759    | False         |
+| 13 | kalman  | log_return |        10 | naive       | 2698 |      0.03252 |          0.04542 |       0.716  |       -0.001005  | -10.13    | 5.351e-24 | True          |
+| 14 | kalman  | log_return |        10 | zero        | 2698 |      0.03252 |          0.03247 |       1.002  |        3.567e-06 |   1.105   | 0.8653    | False         |
+| 15 | kalman  | price      |         1 | naive       | 2700 |   1419       |       1420       |       0.9991 |    -3653         |  -0.6632  | 0.2536    | False         |
+| 16 | kalman  | price      |         5 | naive       | 2700 |   3057       |       3057       |       1      |     1070         |   0.09903 | 0.5394    | False         |
+| 17 | kalman  | price      |        10 | naive       | 2698 |   4333       |       4333       |       1      |     4750         |   0.3256  | 0.6276    | False         |
+| 18 | lstm    | log_return |         1 | naive       | 2700 |      0.03262 |          0.04725 |       0.6904 |       -0.001169  |  -8.286   | 9.099e-17 | True          |
+| 19 | lstm    | log_return |         1 | zero        | 2700 |      0.03262 |          0.03253 |       1.003  |        6.129e-06 |   1.415   | 0.9214    | False         |
+| 20 | lstm    | price      |         1 | naive       | 2700 |   1422       |       1420       |       1.001  |     5469         |   0.799   | 0.7878    | False         |
+| 21 | rnn     | log_return |         1 | naive       | 2700 |      0.03262 |          0.04725 |       0.6904 |       -0.001169  |  -8.25    | 1.22e-16  | True          |
+| 22 | rnn     | log_return |         1 | zero        | 2700 |      0.03262 |          0.03253 |       1.003  |        6.273e-06 |   1.464   | 0.9284    | False         |
+| 23 | rnn     | price      |         1 | naive       | 2700 |   1424       |       1420       |       1.003  |        1.179e+04 |   1.271   | 0.8981    | False         |
+
+- **Against naive on log returns, every model is significantly better** at every horizon
+  (`significant` is true, with `p_value` far below 0.05).
+- **Against the zero forecast, no model is better.** Every `rmse_ratio` against `zero` is at or
+  slightly above 1 and none is significant. The log-return "edge" over naive is therefore the
+  shrinkage effect, not information about the next move: the models forecast returns close to zero,
+  and so does the random walk.
+- **On price, no model is significantly better than naive** at any horizon.
+
+### Are the prediction intervals calibrated?
+
+GARCH, the Kalman filter and the networks also give central 95% prediction intervals. If they are
+calibrated, about 95% of realised values fall inside. Kupiec's proportion-of-failures test checks
+the miss rate against the nominal 5% (`calibrated` is true when it is not rejected at 5%).
+
+BTC-USD · 2018-01-01..2026-05-31 · expanding scheme · walk-forward · no trading
+
+|    | model   | target     |   horizon |   level |    n |   coverage |   n_below |   n_above |   mean_width |   kupiec_lr |   p_value | calibrated   |
+|---:|:--------|:-----------|----------:|--------:|-----:|-----------:|----------:|----------:|-------------:|------------:|----------:|:-------------|
+|  0 | garch   | log_return |         1 |    0.95 | 2700 |     0.9589 |        54 |        57 |    0.1351    |      4.769  | 0.02898   | False        |
+|  1 | garch   | log_return |         5 |    0.95 | 2700 |     0.9633 |        47 |        52 |    0.1416    |     11.09   | 0.0008669 | False        |
+|  2 | garch   | log_return |        10 |    0.95 | 2698 |     0.9633 |        46 |        53 |    0.1474    |     11.04   | 0.0008933 | False        |
+|  3 | garch   | price      |         1 |    0.95 | 2700 |     0.9589 |        54 |        57 | 5466         |      4.769  | 0.02898   | False        |
+|  4 | garch   | price      |         5 |    0.95 | 2700 |     0.9581 |        58 |        55 |    1.268e+04 |      3.986  | 0.04589   | False        |
+|  5 | garch   | price      |        10 |    0.95 | 2698 |     0.9522 |        58 |        71 |    1.864e+04 |      0.2755 | 0.5997    | True         |
+|  6 | kalman  | log_return |         1 |    0.95 | 2700 |     0.9648 |        43 |        52 |    0.151     |     13.85   | 0.0001975 | False        |
+|  7 | kalman  | log_return |         5 |    0.95 | 2700 |     0.9641 |        44 |        53 |    0.151     |     12.43   | 0.0004223 | False        |
+|  8 | kalman  | log_return |        10 |    0.95 | 2698 |     0.9648 |        42 |        53 |    0.151     |     13.79   | 0.0002041 | False        |
+|  9 | kalman  | price      |         1 |    0.95 | 2700 |     0.9652 |        43 |        51 | 6290         |     14.6    | 0.0001329 | False        |
+| 10 | kalman  | price      |         5 |    0.95 | 2700 |     0.9663 |        41 |        50 |    1.361e+04 |     16.97   | 3.804e-05 | False        |
+| 11 | kalman  | price      |        10 |    0.95 | 2698 |     0.9622 |        41 |        61 |    1.922e+04 |      9.19   | 0.002433  | False        |
+| 12 | lstm    | log_return |         1 |    0.95 | 2700 |     0.9393 |        77 |        87 |    0.1266    |      6.155  | 0.0131    | False        |
+| 13 | lstm    | price      |         1 |    0.95 | 2700 |     0.9393 |        77 |        87 | 4962         |      6.155  | 0.0131    | False        |
+| 14 | rnn     | log_return |         1 |    0.95 | 2700 |     0.9385 |        79 |        87 |    0.1271    |      7.005  | 0.008129  | False        |
+| 15 | rnn     | price      |         1 |    0.95 | 2700 |     0.9385 |        79 |        87 | 4978         |      7.005  | 0.008129  | False        |
+
+GARCH and the Kalman filter cover slightly **more** than 95% of the walk-forward days (their
+intervals are a little too wide), the RNN and LSTM slightly **less** (a little too narrow). The
+deviations are at most about one and a half percentage points; with 2,700 days Kupiec's test detects
+even that, so most rows are formally rejected while the intervals remain usable risk bands. Misses
+fall on both sides of the interval (`n_below`, `n_above`), with slightly more above than below.
+
+### How much cost can the strategies bear?
+
+Every walk-forward strategy is re-traded on the saved forecasts at costs from 0% to 1% per side (no
+model is refitted). The break-even cost is where the net Sharpe reaches zero.
+
+BTC-USD · 2018-01-01..2026-05-31 · expanding scheme · walk-forward · costs 0%, 0.05%, 0.1%, 0.15%, 0.2%, 0.3%, 0.5%, 0.75%, 1% per side (default 0.1% per side, gross and net)
+
+|    | model   | target     |   horizon |   sharpe_no_cost |   sharpe_default_cost |   buy_hold_sharpe | beats_buy_hold   |   turnover |   break_even_cost | status                            |
+|---:|:--------|:-----------|----------:|-----------------:|----------------------:|------------------:|:-----------------|-----------:|------------------:|:----------------------------------|
+|  0 | garch   | log_return |         1 |           0.577  |              0.5761   |            0.9644 | False            |        4   |                   | profitable at every cost up to 1% |
+|  1 | garch   | log_return |         5 |           0.5808 |              0.58     |            0.9536 | False            |        4   |                   | profitable at every cost up to 1% |
+|  2 | garch   | log_return |        10 |           0.5643 |              0.5634   |            0.9532 | False            |        4   |                   | profitable at every cost up to 1% |
+|  3 | garch   | price      |         1 |           0.577  |              0.5761   |            0.9644 | False            |        4   |                   | profitable at every cost up to 1% |
+|  4 | garch   | price      |         5 |           0.5808 |              0.58     |            0.9536 | False            |        4   |                   | profitable at every cost up to 1% |
+|  5 | garch   | price      |        10 |           0.5643 |              0.5634   |            0.9532 | False            |        4   |                   | profitable at every cost up to 1% |
+|  6 | kalman  | log_return |         1 |           0.2282 |              0.2159   |            0.9644 | False            |       56   |                   | profitable at every cost up to 1% |
+|  7 | kalman  | log_return |         5 |           0.2277 |              0.2215   |            0.9536 | False            |       27.2 |                   | profitable at every cost up to 1% |
+|  8 | kalman  | log_return |        10 |           0.2209 |              0.2158   |            0.9532 | False            |       22.4 |                   | profitable at every cost up to 1% |
+|  9 | kalman  | price      |         1 |          -0.6563 |             -1.266    |            0.9644 | False            |     2776   |          0        | loses before costs                |
+| 10 | kalman  | price      |         5 |          -0.5309 |             -0.7797   |            0.9536 | False            |      555.2 |          0        | loses before costs                |
+| 11 | kalman  | price      |        10 |          -0.4525 |             -0.6338   |            0.9532 | False            |      266.2 |          0        | loses before costs                |
+| 12 | lstm    | log_return |         1 |          -0.2405 |             -0.3609   |            0.9644 | False            |      552   |          0        | loses before costs                |
+| 13 | lstm    | price      |         1 |          -0.2405 |             -0.3609   |            0.9644 | False            |      552   |          0        | loses before costs                |
+| 14 | naive   | log_return |         1 |           0.6337 |              0.009615 |            0.9644 | False            |     2836   |          0.001015 | break-even                        |
+| 15 | naive   | log_return |         5 |           0.5139 |              0.2626   |            0.9536 | False            |      558.4 |          0.002045 | break-even                        |
+| 16 | naive   | log_return |        10 |           0.4069 |              0.2217   |            0.9532 | False            |      269.8 |          0.002198 | break-even                        |
+| 17 | naive   | price      |         1 |                  |                       |            0.9644 | False            |        0   |                   | undefined                         |
+| 18 | naive   | price      |         5 |                  |                       |            0.9536 | False            |        0   |                   | undefined                         |
+| 19 | naive   | price      |        10 |                  |                       |            0.9532 | False            |        0   |                   | undefined                         |
+| 20 | rnn     | log_return |         1 |          -0.1985 |             -0.6606   |            0.9644 | False            |     2108   |          0        | loses before costs                |
+| 21 | rnn     | price      |         1 |          -0.1985 |             -0.6606   |            0.9644 | False            |     2108   |          0        | loses before costs                |
+
+![Net Sharpe against the cost per side](../reports/figures/dev_cost_sensitivity_h1.png)
+
+- **Trading less is what survives costs.** GARCH almost never changes position (`turnover`), so its
+  Sharpe barely moves with the cost; it is essentially a long position. The Kalman log-return
+  strategy trades moderately and stays positive up to 1% per side.
+- **The naive momentum signal is real before costs and gone after them.** At horizon 1 its Sharpe
+  before costs is the highest of the log-return strategies, but it trades almost every day and its
+  break-even cost is about the project's default of 0.1% per side; at horizons 5 and 10 it trades
+  less and breaks even at about twice that.
+- **The RNN, LSTM and the Kalman price strategy lose before any cost.**
+- **No strategy beats buy-and-hold** at the default cost (`beats_buy_hold` is false for every row).
+
 ### Residual diagnostics (in-sample)
 
 If GARCH captures the volatility clustering, its standardized residuals — and their squares —
@@ -559,6 +685,61 @@ BTC-USD · 2026-06-01..2026-11-30 · one fit on development data scheme · final
 
 ![GARCH holdout equity](../reports/figures/holdout_equity_garch_log_return_h1.png)
 
+### Significance and interval calibration on the holdout
+
+Computed **after** the holdout was read, on the saved holdout forecasts of the frozen models: these
+tests evaluate the frozen forecasts and informed no choice. Same methods as in section 5.
+
+BTC-USD · 2026-06-01..2026-11-30 · one fit on development data scheme · final holdout · no trading
+
+|    | model   | target     |   horizon | benchmark   |   n |   rmse_model |   rmse_benchmark |   rmse_ratio |   mean_loss_diff |   dm_stat |   p_value | significant   |
+|---:|:--------|:-----------|----------:|:------------|----:|-------------:|-----------------:|-------------:|-----------------:|----------:|----------:|:--------------|
+|  0 | garch   | log_return |         1 | naive       | 183 |      0.02117 |          0.02816 |       0.752  |       -0.0003445 |   -3.616  | 0.0001938 | True          |
+|  1 | garch   | log_return |         1 | zero        | 183 |      0.02117 |          0.02108 |       1.004  |        3.996e-06 |    1.111  | 0.866     | False         |
+|  2 | garch   | log_return |         5 | naive       | 183 |      0.02118 |          0.02992 |       0.7077 |       -0.000447  |   -4.578  | 4.344e-06 | True          |
+|  3 | garch   | log_return |         5 | zero        | 183 |      0.02118 |          0.02108 |       1.005  |        4.108e-06 |    0.9397 | 0.8257    | False         |
+|  4 | garch   | log_return |        10 | naive       | 183 |      0.02118 |          0.03065 |       0.6909 |       -0.000491  |   -5.049  | 5.375e-07 | True          |
+|  5 | garch   | log_return |        10 | zero        | 183 |      0.02118 |          0.02108 |       1.005  |        4.204e-06 |    0.8556 | 0.8033    | False         |
+|  6 | garch   | price      |         1 | naive       | 183 |   1516       |       1509       |       1.005  |        2.124e+04 |    1.127  | 0.8695    | False         |
+|  7 | garch   | price      |         5 | naive       | 183 |   3939       |       3867       |       1.019  |        5.675e+05 |    1.215  | 0.887     | False         |
+|  8 | garch   | price      |        10 | naive       | 183 |   6195       |       5989       |       1.035  |        2.52e+06  |    1.193  | 0.8827    | False         |
+|  9 | kalman  | log_return |         1 | naive       | 183 |      0.02112 |          0.02816 |       0.7499 |       -0.000347  |   -3.642  | 0.000176  | True          |
+| 10 | kalman  | log_return |         1 | zero        | 183 |      0.02112 |          0.02108 |       1.002  |        1.547e-06 |    0.9522 | 0.8289    | False         |
+| 11 | kalman  | log_return |         5 | naive       | 183 |      0.02112 |          0.02992 |       0.7057 |       -0.0004494 |   -4.62   | 3.628e-06 | True          |
+| 12 | kalman  | log_return |         5 | zero        | 183 |      0.02112 |          0.02108 |       1.002  |        1.654e-06 |    0.8621 | 0.8051    | False         |
+| 13 | kalman  | log_return |        10 | naive       | 183 |      0.02112 |          0.03065 |       0.689  |       -0.0004936 |   -5.059  | 5.124e-07 | True          |
+| 14 | kalman  | log_return |        10 | zero        | 183 |      0.02112 |          0.02108 |       1.002  |        1.678e-06 |    0.7757 | 0.7805    | False         |
+| 15 | kalman  | price      |         1 | naive       | 183 |   1516       |       1509       |       1.005  |        2.175e+04 |    1.03   | 0.8478    | False         |
+| 16 | kalman  | price      |         5 | naive       | 183 |   3876       |       3867       |       1.003  |        7.535e+04 |    1.43   | 0.9228    | False         |
+| 17 | kalman  | price      |        10 | naive       | 183 |   5995       |       5989       |       1.001  |        8.183e+04 |    1.168  | 0.8779    | False         |
+| 18 | lstm    | log_return |         1 | naive       | 183 |      0.02115 |          0.02816 |       0.7511 |       -0.0003455 |   -3.657  | 0.0001668 | True          |
+| 19 | lstm    | log_return |         1 | zero        | 183 |      0.02115 |          0.02108 |       1.003  |        2.978e-06 |    0.35   | 0.6366    | False         |
+| 20 | lstm    | price      |         1 | naive       | 183 |   1514       |       1509       |       1.003  |        1.491e+04 |    0.3838 | 0.6492    | False         |
+| 21 | rnn     | log_return |         1 | naive       | 183 |      0.02133 |          0.02816 |       0.7575 |       -0.0003379 |   -3.462  | 0.0003336 | True          |
+| 22 | rnn     | log_return |         1 | zero        | 183 |      0.02133 |          0.02108 |       1.012  |        1.062e-05 |    1.926  | 0.9722    | False         |
+| 23 | rnn     | price      |         1 | naive       | 183 |   1526       |       1509       |       1.011  |        5.031e+04 |    1.833  | 0.9658    | False         |
+
+BTC-USD · 2026-06-01..2026-11-30 · one fit on development data scheme · final holdout · no trading
+
+|    | model   | target     |   horizon |   level |   n |   coverage |   n_below |   n_above |   mean_width |   kupiec_lr |   p_value | calibrated   |
+|---:|:--------|:-----------|----------:|--------:|----:|-----------:|----------:|----------:|-------------:|------------:|----------:|:-------------|
+|  0 | garch   | log_return |         1 |    0.95 | 183 |     0.9563 |         4 |         4 |    0.1021    |     0.1586  |  0.6905   | True         |
+|  1 | garch   | log_return |         5 |    0.95 | 183 |     0.9563 |         3 |         5 |    0.11      |     0.1586  |  0.6905   | True         |
+|  2 | garch   | log_return |        10 |    0.95 | 183 |     0.9672 |         3 |         3 |    0.1174    |     1.293   |  0.2555   | True         |
+|  3 | garch   | price      |         1 |    0.95 | 183 |     0.9563 |         4 |         4 | 7276         |     0.1586  |  0.6905   | True         |
+|  4 | garch   | price      |         5 |    0.95 | 183 |     0.929  |         7 |         6 |    1.709e+04 |     1.517   |  0.2181   | True         |
+|  5 | garch   | price      |        10 |    0.95 | 183 |     0.8907 |        12 |         8 |    2.546e+04 |    10.27    |  0.001352 | False        |
+|  6 | kalman  | log_return |         1 |    0.95 | 183 |     0.9836 |         1 |         2 |    0.133     |     5.824   |  0.01581  | False        |
+|  7 | kalman  | log_return |         5 |    0.95 | 183 |     0.9836 |         1 |         2 |    0.133     |     5.824   |  0.01581  | False        |
+|  8 | kalman  | log_return |        10 |    0.95 | 183 |     0.9836 |         1 |         2 |    0.1331    |     5.824   |  0.01581  | False        |
+|  9 | kalman  | price      |         1 |    0.95 | 183 |     0.9836 |         1 |         2 | 9455         |     5.824   |  0.01581  | False        |
+| 10 | kalman  | price      |         5 |    0.95 | 183 |     0.9563 |         4 |         4 |    2.053e+04 |     0.1586  |  0.6905   | True         |
+| 11 | kalman  | price      |        10 |    0.95 | 183 |     0.9454 |         4 |         6 |    2.919e+04 |     0.08079 |  0.7762   | True         |
+| 12 | lstm    | log_return |         1 |    0.95 | 183 |     0.9399 |         4 |         7 |    0.09155   |     0.3709  |  0.5425   | True         |
+| 13 | lstm    | price      |         1 |    0.95 | 183 |     0.9399 |         4 |         7 | 6522         |     0.3709  |  0.5425   | True         |
+| 14 | rnn     | log_return |         1 |    0.95 | 183 |     0.9344 |         6 |         6 |    0.09193   |     0.8546  |  0.3552   | True         |
+| 15 | rnn     | price      |         1 |    0.95 | 183 |     0.9344 |         6 |         6 | 6553         |     0.8546  |  0.3552   | True         |
+
 ### Does anything beat the naive baseline and buy-and-hold after costs?
 
 Read with the three holdout tables above; no figure in this section is typed by hand.
@@ -568,10 +749,15 @@ Read with the three holdout tables above; no figure in this section is typed by 
   above it. This repeats
   the walk-forward result: with returns this close to unpredictable, "tomorrow = today" is very
   hard to beat on price error.
-- **Log-return target: yes on error, no on direction.** All four models have a clearly lower
-  `rmse` than the naive log-return baseline. That baseline repeats the last return, so the gain
-  mostly comes from shrinking forecasts towards a small mean rather than from reading the next
-  move: directional accuracy (`dir_acc`) is below one half for every model.
+- **Log-return target: yes on error against naive, no against the random walk, no on direction.**
+  All four models have a clearly lower `rmse` than the naive log-return baseline, and the
+  Diebold–Mariano test finds the difference significant (*Significance and interval calibration on
+  the holdout*). Against the zero-return forecast, though, no model is better and none is
+  significant, the same result as in walk-forward: the gain over naive comes from shrinking forecasts
+  towards zero, not from reading the next move. Directional accuracy (`dir_acc`) is below one half
+  for every model.
+- **Prediction intervals.** GARCH's 95% log-return intervals cover close to 95% of the holdout days
+  and pass Kupiec's test at every horizon; the Kalman filter's are too wide on the log-return target.
 - **Walk-forward vs holdout.** Return-forecast errors are lower on the holdout than in
   walk-forward for every model, including naive (*Holdout next to walk-forward*). The holdout was a
   calmer six months than the 2018–2026 average, so the lower error reflects the market, not better
@@ -585,9 +771,10 @@ Read with the three holdout tables above; no figure in this section is typed by 
   should be read as noise, not as an edge.
 
 **Conclusion.** Over the frozen holdout no model family beats the naive baseline on price error,
-and none beats buy-and-hold after costs in a way that is consistent with its walk-forward record.
-GARCH remains useful for what it is built for — volatility and prediction intervals (its
-standardized residuals show no remaining clustering in section 5) — not for direction.
+no model beats a zero-return (random-walk) forecast on log returns, and none beats buy-and-hold
+after costs in a way that is consistent with its walk-forward record. GARCH remains useful for what
+it is built for: volatility and calibrated prediction intervals (its standardized residuals show no
+remaining clustering in section 5, and its holdout intervals pass Kupiec's test), not direction.
 
 ## 7. Limitations and extensions
 
@@ -665,12 +852,15 @@ the app and the API on `http://127.0.0.1:8000`; the Streamlit fallback runs with
 4. Set `holdout.mode: final_eval` in `configs/data.yaml`, run
    `notebooks/03_holdout_evaluation.ipynb` (it re-renders this report), then set
    `holdout.mode: dev` again.
-5. Volatility forecasts (section 5, development data, `holdout.mode: dev`):
+5. Significance, interval calibration and cost sensitivity (sections 5 and 6, `holdout.mode: dev`):
+   `python -m src.analysis.significance` (settings in `configs/significance.yaml`; reads the saved
+   forecasts, refits nothing).
+6. Volatility forecasts (section 5, development data, `holdout.mode: dev`):
    `python -m src.analysis.volatility` (settings in `configs/volatility.yaml`) and position sizing:
    `python -m src.analysis.sizing` (uses the saved grid in `reports/dev`), then
    `python -m src.analysis.report` to re-render this report.
-6. Seed, horizons, fold settings, costs and model hyperparameters live in `configs/`
+7. Seed, horizons, fold settings, costs and model hyperparameters live in `configs/`
    (`experiment.yaml`, `validation.yaml`, `backtest.yaml`, `models/*.yaml`, `analysis.yaml`);
    the frozen manifest under `reports/manifests/` records the exact values used.
-7. Tests: `pytest` (fast, offline), `pytest -m slow` (full-training and notebook-execution tests);
+8. Tests: `pytest` (fast, offline), `pytest -m slow` (full-training and notebook-execution tests);
    web UI: `npm --prefix web run typecheck`, `lint`, `test`, `build` and `e2e`.

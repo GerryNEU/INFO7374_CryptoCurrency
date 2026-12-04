@@ -100,7 +100,7 @@ export default function FindingsPage() {
           <KpiStrip kpis={data.kpis} className="lg:grid-cols-3" />
           <section aria-labelledby="verdicts-title" className="space-y-3">
             <h2 id="verdicts-title" className="serif border-b-2 border-rule pb-2 text-2xl font-bold tracking-tight">The answers</h2>
-            <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
+            <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
               {data.verdicts.map((v) => <VerdictCard key={v.key} v={v} />)}
             </div>
           </section>

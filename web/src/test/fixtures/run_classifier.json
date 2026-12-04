@@ -208,7 +208,7 @@
     "test_size": 146,
     "train_size": 583
    },
-   "generated_at": "2026-12-04T14:21:03+00:00",
+   "generated_at": "2026-12-04T14:51:57+00:00",
    "horizon": 1,
    "model": "rnn_dir",
    "model_config": {
