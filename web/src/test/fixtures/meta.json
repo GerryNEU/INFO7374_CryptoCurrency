@@ -1,0 +1,197 @@
+{
+ "assets": [
+  {
+   "asset_class": "crypto",
+   "calendar": "7d",
+   "name": "Bitcoin",
+   "ticker": "BTC-USD"
+  },
+  {
+   "asset_class": "crypto",
+   "calendar": "7d",
+   "name": "Ethereum",
+   "ticker": "ETH-USD"
+  },
+  {
+   "asset_class": "crypto",
+   "calendar": "7d",
+   "name": "Solana",
+   "ticker": "SOL-USD"
+  },
+  {
+   "asset_class": "crypto",
+   "calendar": "7d",
+   "name": "BNB",
+   "ticker": "BNB-USD"
+  },
+  {
+   "asset_class": "crypto",
+   "calendar": "7d",
+   "name": "XRP",
+   "ticker": "XRP-USD"
+  }
+ ],
+ "backtest": {
+  "bounds": {
+   "cost_step": 0.0005,
+   "dead_band_step": 0.0005,
+   "max_cost_per_side": 0.01,
+   "max_dead_band": 0.05,
+   "max_min_confidence": 0.95,
+   "min_confidence_step": 0.05
+  },
+  "defaults": {
+   "cost_per_side": 0.001,
+   "dead_band": 0.0,
+   "fill": "close_next",
+   "min_confidence": 0.0,
+   "signal_mode": "long_short"
+  },
+  "fills": [
+   {
+    "key": "close_next",
+    "label": "Next close"
+   },
+   {
+    "key": "open_next",
+    "label": "Next open"
+   }
+  ],
+  "fixed_caption": "Fixed in configs/backtest.yaml: missing forecast = flat, risk-free rate = 0.",
+  "signal_modes": [
+   {
+    "key": "long_short",
+    "label": "Long / short"
+   },
+   {
+    "key": "long_only",
+    "label": "Long only"
+   }
+  ]
+ },
+ "defaults": {
+  "compare_models": [
+   "garch",
+   "kalman",
+   "rnn",
+   "lstm"
+  ],
+  "end": "2026-05-31",
+  "horizon": 1,
+  "model": "garch",
+  "scheme": "walk_forward",
+  "start": "2021-05-31",
+  "target": "log_return",
+  "ticker": "BTC-USD"
+ },
+ "holdout": {
+  "cutoff": "2026-06-01",
+  "locked": false,
+  "mode": "dev"
+ },
+ "horizons": [
+  1,
+  5,
+  10
+ ],
+ "models": [
+  {
+   "key": "garch",
+   "kind": "forecaster",
+   "label": "GARCH(1,1)",
+   "note": "Constant mean + GARCH(1,1) volatility. Its strength is the forecast interval, not the direction; on price it gives a drift line.",
+   "slow": false
+  },
+  {
+   "key": "kalman",
+   "kind": "forecaster",
+   "label": "Kalman Filter",
+   "note": "Local-level state-space model, variances fitted by maximum likelihood; uses filtered states only, so no look-ahead.",
+   "slow": false
+  },
+  {
+   "key": "rnn",
+   "kind": "forecaster",
+   "label": "RNN",
+   "note": "Recurrent network (2 layers, 16 units) on the last 20 log returns, early-stopped on the latest part of the training window.",
+   "slow": true
+  },
+  {
+   "key": "lstm",
+   "kind": "forecaster",
+   "label": "LSTM",
+   "note": "LSTM (input, forget and output gates), same 20-return window and early stopping as the RNN.",
+   "slow": true
+  },
+  {
+   "key": "rnn_dir",
+   "kind": "classifier",
+   "label": "RNN direction classifier",
+   "note": "RNN with a softmax output: predicts down / flat / up instead of a number.",
+   "slow": true
+  },
+  {
+   "key": "lstm_dir",
+   "kind": "classifier",
+   "label": "LSTM direction classifier",
+   "note": "LSTM with a softmax output: predicts down / flat / up instead of a number.",
+   "slow": true
+  }
+ ],
+ "schemes": [
+  {
+   "key": "walk_forward",
+   "label": "Walk-forward"
+  },
+  {
+   "key": "quick_split",
+   "label": "Quick (single split)"
+  }
+ ],
+ "targets": [
+  {
+   "key": "log_return",
+   "label": "Log return"
+  },
+  {
+   "key": "price",
+   "label": "Price"
+  }
+ ],
+ "texts": {
+  "holdout_locked": "The final holdout is unlocked (holdout.mode: final_eval in configs/data.yaml). The forecast UI only runs in development mode; run final evaluation outside the app.",
+  "how_to_read": {
+   "backtest": [
+    "The rule goes **long** when the forecast is up and **short** when it is down (flat in long-only mode), deciding today and trading at the next close.",
+    "**Net** figures pay the transaction cost on every trade; **B&H** is buy-and-hold over the same days, the benchmark to beat.",
+    "**Sharpe** is return per unit of risk (above 0 is better than cash); **max drawdown** is the worst fall from a peak."
+   ],
+   "compare": [
+    "Every model is refit on the **same folds** and traded with the **same rule and costs**, so the rows are directly comparable.",
+    "The bars rank models by Sharpe; grey bars are the naive baseline and buy-and-hold. The best row of the table is highlighted.",
+    "Each model keeps its colour in every chart; the dashed dark line is buy-and-hold."
+   ],
+   "forecast": [
+    "**RMSE / MAE** are the average size of the forecast error on days the model never saw. The green or red figure compares it with the naive \"tomorrow = today\" forecast: below 0% means a smaller error than naive.",
+    "**Directional accuracy** is the share of days on which the forecast got the sign of the move right; 50% is a coin flip.",
+    "On **log returns** models beat naive mostly by forecasting values near zero; on **price** they match naive, because daily crypto prices are close to a random walk."
+   ]
+  },
+  "landing_steps": [
+   {
+    "body": "Bitcoin (the focus asset), Ethereum, Solana, BNB or XRP; GARCH, Kalman filter, RNN, LSTM or a direction classifier; price or log-return target; horizon 1, 5 or 10 days.",
+    "title": "Choose a coin and a model"
+   },
+   {
+    "body": "Purged walk-forward folds refit the model on past data only, and every error is compared with the naive \"tomorrow = today\" baseline.",
+    "title": "Score it out of sample"
+   },
+   {
+    "body": "The Backtest tab turns forecasts into next-day positions after costs; Compare models ranks every model against buy-and-hold on the same days.",
+    "title": "Trade the forecasts"
+   }
+  ],
+  "stale": "Results are for the previous selections; press Run to update them."
+ },
+ "version": "1.0.0"
+}

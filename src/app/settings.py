@@ -18,10 +18,12 @@ from src.data.errors import ConfigError
 CONFIG_FILE = "app.yaml"
 SCHEMES: tuple[str, ...] = ("walk_forward", "quick_split")
 _KEYS = ("default_asset", "default_years", "allowed_horizons", "default_scheme", "quick_split",
-         "slow_models", "backtest_ui")
+         "slow_models", "backtest_ui", "api")
 _QUICK_KEYS = ("test_fraction", "min_test_rows", "min_train_rows")
 _BACKTEST_UI_KEYS = ("max_cost_per_side", "cost_step", "max_dead_band", "dead_band_step",
                      "max_min_confidence", "min_confidence_step")
+_API_KEYS = ("host", "port", "cors_origins", "job_history", "sse_heartbeat_s", "sparkline_points", "cache")
+_API_CACHE_KEYS = ("data_entries", "backtest_entries")
 
 
 @dataclass(frozen=True)
@@ -44,6 +46,25 @@ class BacktestUiSettings:
 
 
 @dataclass(frozen=True)
+class ApiCacheSettings:
+    data_entries: int
+    backtest_entries: int
+
+
+@dataclass(frozen=True)
+class ApiSettings:
+    """HTTP API server settings (spec 013, contracts/config_schema.md)."""
+
+    host: str
+    port: int
+    cors_origins: tuple[str, ...]
+    job_history: int
+    sse_heartbeat_s: float
+    sparkline_points: int
+    cache: ApiCacheSettings
+
+
+@dataclass(frozen=True)
 class AppSettings:
     """Validated ``app.yaml`` (data-model.md AppSettings)."""
 
@@ -54,6 +75,7 @@ class AppSettings:
     quick_split: QuickSplitSettings
     slow_models: tuple[str, ...]
     backtest_ui: BacktestUiSettings
+    api: ApiSettings
 
 
 def _fail(key: str, reason: str) -> ConfigError:
@@ -94,6 +116,27 @@ def _backtest_ui(content: Any, root: Path) -> BacktestUiSettings:
         raise _fail("backtest_ui.max_min_confidence", f"must be >= the backtest.yaml min_confidence "
                     f"default ({defaults.min_confidence:g})")
     return BacktestUiSettings(**vals)
+
+
+def _api(content: Any) -> ApiSettings:
+    a = _mapping(content, _API_KEYS, "api.")
+    host = a["host"]
+    if not isinstance(host, str) or not host.strip():
+        raise _fail("api.host", f"must be a non-empty string, got {host!r}")
+    port = _int("api.port", a["port"], 1)
+    if port > 65535:
+        raise _fail("api.port", f"must be <= 65535, got {port}")
+    origins = a["cors_origins"]
+    if not isinstance(origins, list) or not all(isinstance(o, str) and o for o in origins):
+        raise _fail("api.cors_origins", "must be a list of origin strings")
+    c = _mapping(a["cache"], _API_CACHE_KEYS, "api.cache.")
+    return ApiSettings(
+        host=host, port=port, cors_origins=tuple(origins),
+        job_history=_int("api.job_history", a["job_history"], 1),
+        sse_heartbeat_s=_positive("api.sse_heartbeat_s", a["sse_heartbeat_s"]),
+        sparkline_points=_int("api.sparkline_points", a["sparkline_points"], 2),
+        cache=ApiCacheSettings(data_entries=_int("api.cache.data_entries", c["data_entries"], 1),
+                               backtest_entries=_int("api.cache.backtest_entries", c["backtest_entries"], 1)))
 
 
 def _mapping(content: Any, keys: tuple[str, ...], prefix: str = "") -> dict[str, Any]:
@@ -164,7 +207,8 @@ def load_app_settings(config_dir: str | Path | None = None) -> AppSettings:
                        default_scheme=scheme,
                        quick_split=QuickSplitSettings(float(frac), min_test, min_train),
                        slow_models=tuple(slow),
-                       backtest_ui=_backtest_ui(raw["backtest_ui"], root))
+                       backtest_ui=_backtest_ui(raw["backtest_ui"], root),
+                       api=_api(raw["api"]))
 
 
 def _years_before(d: date, years: int) -> date:

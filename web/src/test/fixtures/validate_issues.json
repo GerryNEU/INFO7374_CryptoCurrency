@@ -1,0 +1,11 @@
+{
+ "folds": null,
+ "folds_text": null,
+ "issues": [
+  {
+   "field": "dates",
+   "message": "The start date must be before the end date."
+  }
+ ],
+ "slow_warning": null
+}

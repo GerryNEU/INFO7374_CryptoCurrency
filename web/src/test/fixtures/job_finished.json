@@ -1,0 +1,26 @@
+{
+ "created_at": "2026-12-01T12:00:00+00:00",
+ "error": null,
+ "finished_at": "2026-12-01T12:00:00+00:00",
+ "job_id": "00000000000000000000000000000000",
+ "kind": "run",
+ "progress": {
+  "done": 2,
+  "fold": 0,
+  "label": "naive (baseline)",
+  "total": 2
+ },
+ "request": {
+  "end": "2026-05-31",
+  "horizon": 1,
+  "model": "garch",
+  "scheme": "quick_split",
+  "start": "2024-06-01",
+  "target": "log_return",
+  "ticker": "BTC-USD"
+ },
+ "result_id": "484a996acf4400c2",
+ "stage": "forecast",
+ "started_at": "2026-12-01T12:00:00+00:00",
+ "status": "finished"
+}
