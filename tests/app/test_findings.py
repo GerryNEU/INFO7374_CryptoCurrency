@@ -150,4 +150,36 @@ def test_reads_the_committed_report_outputs():
     view = findings.findings_view(Out(root / "tables", root / "manifests", root / "holdout"))
     json.dumps(view, allow_nan=False)
     assert view["missing"] == [] and view["available"]
-    assert {v["key"] for v in view["verdicts"]} == {"price_error", "log_return_error", "direction", "trading"}
+    assert {v["key"] for v in view["verdicts"]} == {"price_error", "log_return_error", "direction", "trading",
+                                                     "random_walk", "intervals"}
+
+
+def write_significance(out: Out, *, zero_significant: bool = False, garch_calibrated: bool = True) -> None:
+    rows = [("garch", "log_return", 1, "naive", 183, 0.0212, 0.0282, 0.752, -3.6, 0.0002, True),
+            ("garch", "log_return", 1, "zero", 183, 0.0212, 0.0211, 1.004, 1.1, 0.87 if not zero_significant else 0.01,
+             zero_significant),
+            ("kalman", "log_return", 1, "zero", 183, 0.0211, 0.0211, 1.002, 0.9, 0.83, False)]
+    pd.DataFrame(rows, columns=["model", "target", "horizon", "benchmark", "n", "rmse_model", "rmse_benchmark",
+                                "rmse_ratio", "dm_stat", "p_value", "significant"]).to_csv(out.tables / "holdout_dm.csv")
+    pd.DataFrame([("garch", "log_return", 1, 0.95, 183, 0.956, 4, 4, 0.10, 0.16, 0.69 if garch_calibrated else 0.001,
+                   garch_calibrated)],
+                 columns=["model", "target", "horizon", "level", "n", "coverage", "n_below", "n_above", "mean_width",
+                          "kupiec_lr", "p_value", "calibrated"]).to_csv(out.tables / "holdout_coverage.csv")
+
+
+def test_significance_verdicts(out):
+    assert "random_walk" not in by_key(findings.findings_view(out))        # optional tables absent: no verdict
+    assert findings.findings_view(out)["missing"] == []
+    write_significance(out)
+    view = findings.findings_view(out)
+    v = by_key(view)
+    assert v["random_walk"]["answer"] == "No" and v["random_walk"]["text"].startswith("0 of 2 log-return models")
+    assert "Kalman Filter, h = 1, at 1.002" in v["random_walk"]["detail"]
+    assert v["intervals"]["answer"] == "Yes" and f.pct(0.956) in v["intervals"]["detail"]
+    t = {x["key"]: x["table"] for x in view["tables"]}
+    rows = {r["key"]: r for r in t["holdout_dm"]["rows"]}
+    assert rows["garch/log_return/1/zero"]["cells"]["Significant (5%)"]["text"] == "no"
+    assert any(c["label"] == "RMSE / benchmark" for c in t["holdout_dm"]["columns"])
+    write_significance(out, zero_significant=True, garch_calibrated=False)
+    v = by_key(findings.findings_view(out))
+    assert v["random_walk"]["answer"] == "Yes" and v["intervals"]["answer"] == "No"

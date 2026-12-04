@@ -1,0 +1,11 @@
+# Forecast significance, interval calibration and cost sensitivity (spec 015).
+# Read by src/analysis/significance.py. Everything is computed from saved forecasts: no model is
+# refitted. The holdout part uses the saved results of the one recorded holdout run and is labelled
+# as computed after the holdout was read (it informs no choice).
+alpha: 0.05                   # significance level for the DM and Kupiec tests
+dm:
+  loss: squared               # squared | absolute: the loss compared (squared matches RMSE)
+  alternative: less           # less: H1 = the model's expected loss is below the naive baseline's
+cost_sensitivity:             # development data only: re-trade the saved walk-forward forecasts
+  costs_per_side: [0.0, 0.0005, 0.001, 0.0015, 0.002, 0.003, 0.005, 0.0075, 0.01]
+  figure_horizon: 1           # horizon shown in the cost-sensitivity figure

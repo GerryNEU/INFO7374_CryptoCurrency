@@ -232,6 +232,61 @@ Resizing every day raises turnover (the summed position changes) for slow signal
 4 to 35–39, but its total cost stays below 0.04. For the fast-flipping models costs fall, because the positions they flip
 are smaller.
 
+### Are the forecast gains statistically significant?
+
+A lower RMSE over 2,700 days can still be luck. The Diebold–Mariano test compares two forecasts'
+squared errors on the same days (Newey–West variance with `h − 1` lags for overlapping horizons,
+Harvey–Leybourne–Newbold small-sample correction, one-sided: *is the model's expected loss lower?*).
+Each model is tested against two benchmarks:
+
+- **naive**, the project's baseline (price: tomorrow = today; log return: repeat the last return);
+- **zero** (log-return target only): forecast a zero return, i.e. the random walk. It needs no
+  fitting, and it is the stricter benchmark for returns, because beating "repeat the last return"
+  can come from shrinking towards zero alone.
+
+<!-- table:dev_dm -->
+
+- **Against naive on log returns, every model is significantly better** at every horizon
+  (`significant` is true, with `p_value` far below 0.05).
+- **Against the zero forecast, no model is better.** Every `rmse_ratio` against `zero` is at or
+  slightly above 1 and none is significant. The log-return "edge" over naive is therefore the
+  shrinkage effect, not information about the next move: the models forecast returns close to zero,
+  and so does the random walk.
+- **On price, no model is significantly better than naive** at any horizon.
+
+### Are the prediction intervals calibrated?
+
+GARCH, the Kalman filter and the networks also give central 95% prediction intervals. If they are
+calibrated, about 95% of realised values fall inside. Kupiec's proportion-of-failures test checks
+the miss rate against the nominal 5% (`calibrated` is true when it is not rejected at 5%).
+
+<!-- table:dev_coverage -->
+
+GARCH and the Kalman filter cover slightly **more** than 95% of the walk-forward days (their
+intervals are a little too wide), the RNN and LSTM slightly **less** (a little too narrow). The
+deviations are at most about one and a half percentage points; with 2,700 days Kupiec's test detects
+even that, so most rows are formally rejected while the intervals remain usable risk bands. Misses
+fall on both sides of the interval (`n_below`, `n_above`), with slightly more above than below.
+
+### How much cost can the strategies bear?
+
+Every walk-forward strategy is re-traded on the saved forecasts at costs from 0% to 1% per side (no
+model is refitted). The break-even cost is where the net Sharpe reaches zero.
+
+<!-- table:dev_break_even -->
+
+![Net Sharpe against the cost per side](../reports/figures/dev_cost_sensitivity_h1.png)
+
+- **Trading less is what survives costs.** GARCH almost never changes position (`turnover`), so its
+  Sharpe barely moves with the cost; it is essentially a long position. The Kalman log-return
+  strategy trades moderately and stays positive up to 1% per side.
+- **The naive momentum signal is real before costs and gone after them.** At horizon 1 its Sharpe
+  before costs is the highest of the log-return strategies, but it trades almost every day and its
+  break-even cost is about the project's default of 0.1% per side; at horizons 5 and 10 it trades
+  less and breaks even at about twice that.
+- **The RNN, LSTM and the Kalman price strategy lose before any cost.**
+- **No strategy beats buy-and-hold** at the default cost (`beats_buy_hold` is false for every row).
+
 ### Residual diagnostics (in-sample)
 
 If GARCH captures the volatility clustering, its standardized residuals — and their squares —
@@ -259,6 +314,15 @@ number of holdout runs are recorded below.
 
 ![GARCH holdout equity](../reports/figures/holdout_equity_garch_log_return_h1.png)
 
+### Significance and interval calibration on the holdout
+
+Computed **after** the holdout was read, on the saved holdout forecasts of the frozen models: these
+tests evaluate the frozen forecasts and informed no choice. Same methods as in section 5.
+
+<!-- table:holdout_dm -->
+
+<!-- table:holdout_coverage -->
+
 ### Does anything beat the naive baseline and buy-and-hold after costs?
 
 Read with the three holdout tables above; no figure in this section is typed by hand.
@@ -268,10 +332,15 @@ Read with the three holdout tables above; no figure in this section is typed by 
   above it. This repeats
   the walk-forward result: with returns this close to unpredictable, "tomorrow = today" is very
   hard to beat on price error.
-- **Log-return target: yes on error, no on direction.** All four models have a clearly lower
-  `rmse` than the naive log-return baseline. That baseline repeats the last return, so the gain
-  mostly comes from shrinking forecasts towards a small mean rather than from reading the next
-  move: directional accuracy (`dir_acc`) is below one half for every model.
+- **Log-return target: yes on error against naive, no against the random walk, no on direction.**
+  All four models have a clearly lower `rmse` than the naive log-return baseline, and the
+  Diebold–Mariano test finds the difference significant (*Significance and interval calibration on
+  the holdout*). Against the zero-return forecast, though, no model is better and none is
+  significant, the same result as in walk-forward: the gain over naive comes from shrinking forecasts
+  towards zero, not from reading the next move. Directional accuracy (`dir_acc`) is below one half
+  for every model.
+- **Prediction intervals.** GARCH's 95% log-return intervals cover close to 95% of the holdout days
+  and pass Kupiec's test at every horizon; the Kalman filter's are too wide on the log-return target.
 - **Walk-forward vs holdout.** Return-forecast errors are lower on the holdout than in
   walk-forward for every model, including naive (*Holdout next to walk-forward*). The holdout was a
   calmer six months than the 2018–2026 average, so the lower error reflects the market, not better
@@ -285,9 +354,10 @@ Read with the three holdout tables above; no figure in this section is typed by 
   should be read as noise, not as an edge.
 
 **Conclusion.** Over the frozen holdout no model family beats the naive baseline on price error,
-and none beats buy-and-hold after costs in a way that is consistent with its walk-forward record.
-GARCH remains useful for what it is built for — volatility and prediction intervals (its
-standardized residuals show no remaining clustering in section 5) — not for direction.
+no model beats a zero-return (random-walk) forecast on log returns, and none beats buy-and-hold
+after costs in a way that is consistent with its walk-forward record. GARCH remains useful for what
+it is built for: volatility and calibrated prediction intervals (its standardized residuals show no
+remaining clustering in section 5, and its holdout intervals pass Kupiec's test), not direction.
 
 ## 7. Limitations and extensions
 
@@ -365,12 +435,15 @@ the app and the API on `http://127.0.0.1:8000`; the Streamlit fallback runs with
 4. Set `holdout.mode: final_eval` in `configs/data.yaml`, run
    `notebooks/03_holdout_evaluation.ipynb` (it re-renders this report), then set
    `holdout.mode: dev` again.
-5. Volatility forecasts (section 5, development data, `holdout.mode: dev`):
+5. Significance, interval calibration and cost sensitivity (sections 5 and 6, `holdout.mode: dev`):
+   `python -m src.analysis.significance` (settings in `configs/significance.yaml`; reads the saved
+   forecasts, refits nothing).
+6. Volatility forecasts (section 5, development data, `holdout.mode: dev`):
    `python -m src.analysis.volatility` (settings in `configs/volatility.yaml`) and position sizing:
    `python -m src.analysis.sizing` (uses the saved grid in `reports/dev`), then
    `python -m src.analysis.report` to re-render this report.
-6. Seed, horizons, fold settings, costs and model hyperparameters live in `configs/`
+7. Seed, horizons, fold settings, costs and model hyperparameters live in `configs/`
    (`experiment.yaml`, `validation.yaml`, `backtest.yaml`, `models/*.yaml`, `analysis.yaml`);
    the frozen manifest under `reports/manifests/` records the exact values used.
-7. Tests: `pytest` (fast, offline), `pytest -m slow` (full-training and notebook-execution tests);
+8. Tests: `pytest` (fast, offline), `pytest -m slow` (full-training and notebook-execution tests);
    web UI: `npm --prefix web run typecheck`, `lint`, `test`, `build` and `e2e`.

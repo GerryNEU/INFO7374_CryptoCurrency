@@ -15032,6 +15032,6384 @@
     ]
    },
    "title": "Walk-forward backtest, net of costs (development data)"
+  },
+  {
+   "key": "holdout_dm",
+   "table": {
+    "columns": [
+     {
+      "align": "left",
+      "key": "Target",
+      "label": "Target"
+     },
+     {
+      "align": "right",
+      "key": "h",
+      "label": "h"
+     },
+     {
+      "align": "left",
+      "key": "Benchmark",
+      "label": "Benchmark"
+     },
+     {
+      "align": "right",
+      "key": "Days",
+      "label": "Days"
+     },
+     {
+      "align": "right",
+      "key": "RMSE model",
+      "label": "RMSE model"
+     },
+     {
+      "align": "right",
+      "key": "RMSE benchmark",
+      "label": "RMSE benchmark"
+     },
+     {
+      "align": "right",
+      "key": "RMSE / benchmark",
+      "label": "RMSE / benchmark"
+     },
+     {
+      "align": "right",
+      "key": "DM statistic",
+      "label": "DM statistic"
+     },
+     {
+      "align": "right",
+      "key": "p-value",
+      "label": "p-value"
+     },
+     {
+      "align": "right",
+      "key": "Significant (5%)",
+      "label": "Significant (5%)"
+     }
+    ],
+    "index_label": "Model",
+    "rows": [
+     {
+      "cells": {
+       "Benchmark": {
+        "text": "naive",
+        "tone": null,
+        "value": "naive"
+       },
+       "DM statistic": {
+        "text": "-3.62",
+        "tone": null,
+        "value": -3.615700198
+       },
+       "Days": {
+        "text": "183",
+        "tone": null,
+        "value": 183
+       },
+       "RMSE / benchmark": {
+        "text": "0.752",
+        "tone": null,
+        "value": 0.7519617505
+       },
+       "RMSE benchmark": {
+        "text": "0.02816",
+        "tone": null,
+        "value": 0.02815701274
+       },
+       "RMSE model": {
+        "text": "0.02117",
+        "tone": null,
+        "value": 0.02117299658
+       },
+       "Significant (5%)": {
+        "text": "yes",
+        "tone": null,
+        "value": true
+       },
+       "Target": {
+        "text": "Log return",
+        "tone": null,
+        "value": "Log return"
+       },
+       "h": {
+        "text": "1",
+        "tone": null,
+        "value": 1
+       },
+       "p-value": {
+        "text": "0.000194",
+        "tone": null,
+        "value": 0.0001938400493
+       }
+      },
+      "entity": "garch",
+      "highlight": false,
+      "key": "garch/log_return/1/naive",
+      "label": "GARCH(1,1)",
+      "muted": false
+     },
+     {
+      "cells": {
+       "Benchmark": {
+        "text": "zero",
+        "tone": null,
+        "value": "zero"
+       },
+       "DM statistic": {
+        "text": "1.11",
+        "tone": null,
+        "value": 1.11120727
+       },
+       "Days": {
+        "text": "183",
+        "tone": null,
+        "value": 183
+       },
+       "RMSE / benchmark": {
+        "text": "1.004",
+        "tone": null,
+        "value": 1.004486613
+       },
+       "RMSE benchmark": {
+        "text": "0.02108",
+        "tone": null,
+        "value": 0.02107842585
+       },
+       "RMSE model": {
+        "text": "0.02117",
+        "tone": null,
+        "value": 0.02117299658
+       },
+       "Significant (5%)": {
+        "text": "no",
+        "tone": null,
+        "value": false
+       },
+       "Target": {
+        "text": "Log return",
+        "tone": null,
+        "value": "Log return"
+       },
+       "h": {
+        "text": "1",
+        "tone": null,
+        "value": 1
+       },
+       "p-value": {
+        "text": "0.866",
+        "tone": null,
+        "value": 0.866027525
+       }
+      },
+      "entity": "garch",
+      "highlight": false,
+      "key": "garch/log_return/1/zero",
+      "label": "GARCH(1,1)",
+      "muted": false
+     },
+     {
+      "cells": {
+       "Benchmark": {
+        "text": "naive",
+        "tone": null,
+        "value": "naive"
+       },
+       "DM statistic": {
+        "text": "-3.64",
+        "tone": null,
+        "value": -3.642399892
+       },
+       "Days": {
+        "text": "183",
+        "tone": null,
+        "value": 183
+       },
+       "RMSE / benchmark": {
+        "text": "0.750",
+        "tone": null,
+        "value": 0.7499050999
+       },
+       "RMSE benchmark": {
+        "text": "0.02816",
+        "tone": null,
+        "value": 0.02815701274
+       },
+       "RMSE model": {
+        "text": "0.02112",
+        "tone": null,
+        "value": 0.02111508745
+       },
+       "Significant (5%)": {
+        "text": "yes",
+        "tone": null,
+        "value": true
+       },
+       "Target": {
+        "text": "Log return",
+        "tone": null,
+        "value": "Log return"
+       },
+       "h": {
+        "text": "1",
+        "tone": null,
+        "value": 1
+       },
+       "p-value": {
+        "text": "0.000176",
+        "tone": null,
+        "value": 0.0001760287898
+       }
+      },
+      "entity": "kalman",
+      "highlight": false,
+      "key": "kalman/log_return/1/naive",
+      "label": "Kalman Filter",
+      "muted": false
+     },
+     {
+      "cells": {
+       "Benchmark": {
+        "text": "zero",
+        "tone": null,
+        "value": "zero"
+       },
+       "DM statistic": {
+        "text": "0.95",
+        "tone": null,
+        "value": 0.952223911
+       },
+       "Days": {
+        "text": "183",
+        "tone": null,
+        "value": 183
+       },
+       "RMSE / benchmark": {
+        "text": "1.002",
+        "tone": null,
+        "value": 1.001739295
+       },
+       "RMSE benchmark": {
+        "text": "0.02108",
+        "tone": null,
+        "value": 0.02107842585
+       },
+       "RMSE model": {
+        "text": "0.02112",
+        "tone": null,
+        "value": 0.02111508745
+       },
+       "Significant (5%)": {
+        "text": "no",
+        "tone": null,
+        "value": false
+       },
+       "Target": {
+        "text": "Log return",
+        "tone": null,
+        "value": "Log return"
+       },
+       "h": {
+        "text": "1",
+        "tone": null,
+        "value": 1
+       },
+       "p-value": {
+        "text": "0.829",
+        "tone": null,
+        "value": 0.8288768363
+       }
+      },
+      "entity": "kalman",
+      "highlight": false,
+      "key": "kalman/log_return/1/zero",
+      "label": "Kalman Filter",
+      "muted": false
+     },
+     {
+      "cells": {
+       "Benchmark": {
+        "text": "naive",
+        "tone": null,
+        "value": "naive"
+       },
+       "DM statistic": {
+        "text": "-3.66",
+        "tone": null,
+        "value": -3.657209024
+       },
+       "Days": {
+        "text": "183",
+        "tone": null,
+        "value": 183
+       },
+       "RMSE / benchmark": {
+        "text": "0.751",
+        "tone": null,
+        "value": 0.7511074512
+       },
+       "RMSE benchmark": {
+        "text": "0.02816",
+        "tone": null,
+        "value": 0.02815701274
+       },
+       "RMSE model": {
+        "text": "0.02115",
+        "tone": null,
+        "value": 0.02114894207
+       },
+       "Significant (5%)": {
+        "text": "yes",
+        "tone": null,
+        "value": true
+       },
+       "Target": {
+        "text": "Log return",
+        "tone": null,
+        "value": "Log return"
+       },
+       "h": {
+        "text": "1",
+        "tone": null,
+        "value": 1
+       },
+       "p-value": {
+        "text": "0.000167",
+        "tone": null,
+        "value": 0.0001668269302
+       }
+      },
+      "entity": "lstm",
+      "highlight": false,
+      "key": "lstm/log_return/1/naive",
+      "label": "LSTM",
+      "muted": false
+     },
+     {
+      "cells": {
+       "Benchmark": {
+        "text": "zero",
+        "tone": null,
+        "value": "zero"
+       },
+       "DM statistic": {
+        "text": "0.35",
+        "tone": null,
+        "value": 0.3500230525
+       },
+       "Days": {
+        "text": "183",
+        "tone": null,
+        "value": 183
+       },
+       "RMSE / benchmark": {
+        "text": "1.003",
+        "tone": null,
+        "value": 1.003345422
+       },
+       "RMSE benchmark": {
+        "text": "0.02108",
+        "tone": null,
+        "value": 0.02107842585
+       },
+       "RMSE model": {
+        "text": "0.02115",
+        "tone": null,
+        "value": 0.02114894207
+       },
+       "Significant (5%)": {
+        "text": "no",
+        "tone": null,
+        "value": false
+       },
+       "Target": {
+        "text": "Log return",
+        "tone": null,
+        "value": "Log return"
+       },
+       "h": {
+        "text": "1",
+        "tone": null,
+        "value": 1
+       },
+       "p-value": {
+        "text": "0.637",
+        "tone": null,
+        "value": 0.6366369374
+       }
+      },
+      "entity": "lstm",
+      "highlight": false,
+      "key": "lstm/log_return/1/zero",
+      "label": "LSTM",
+      "muted": false
+     },
+     {
+      "cells": {
+       "Benchmark": {
+        "text": "naive",
+        "tone": null,
+        "value": "naive"
+       },
+       "DM statistic": {
+        "text": "-3.46",
+        "tone": null,
+        "value": -3.462470371
+       },
+       "Days": {
+        "text": "183",
+        "tone": null,
+        "value": 183
+       },
+       "RMSE / benchmark": {
+        "text": "0.757",
+        "tone": null,
+        "value": 0.7574946409
+       },
+       "RMSE benchmark": {
+        "text": "0.02816",
+        "tone": null,
+        "value": 0.02815701274
+       },
+       "RMSE model": {
+        "text": "0.02133",
+        "tone": null,
+        "value": 0.02132878625
+       },
+       "Significant (5%)": {
+        "text": "yes",
+        "tone": null,
+        "value": true
+       },
+       "Target": {
+        "text": "Log return",
+        "tone": null,
+        "value": "Log return"
+       },
+       "h": {
+        "text": "1",
+        "tone": null,
+        "value": 1
+       },
+       "p-value": {
+        "text": "0.000334",
+        "tone": null,
+        "value": 0.0003335606078
+       }
+      },
+      "entity": "rnn",
+      "highlight": false,
+      "key": "rnn/log_return/1/naive",
+      "label": "RNN",
+      "muted": false
+     },
+     {
+      "cells": {
+       "Benchmark": {
+        "text": "zero",
+        "tone": null,
+        "value": "zero"
+       },
+       "DM statistic": {
+        "text": "1.93",
+        "tone": null,
+        "value": 1.925952243
+       },
+       "Days": {
+        "text": "183",
+        "tone": null,
+        "value": 183
+       },
+       "RMSE / benchmark": {
+        "text": "1.012",
+        "tone": null,
+        "value": 1.011877566
+       },
+       "RMSE benchmark": {
+        "text": "0.02108",
+        "tone": null,
+        "value": 0.02107842585
+       },
+       "RMSE model": {
+        "text": "0.02133",
+        "tone": null,
+        "value": 0.02132878625
+       },
+       "Significant (5%)": {
+        "text": "no",
+        "tone": null,
+        "value": false
+       },
+       "Target": {
+        "text": "Log return",
+        "tone": null,
+        "value": "Log return"
+       },
+       "h": {
+        "text": "1",
+        "tone": null,
+        "value": 1
+       },
+       "p-value": {
+        "text": "0.972",
+        "tone": null,
+        "value": 0.9721656414
+       }
+      },
+      "entity": "rnn",
+      "highlight": false,
+      "key": "rnn/log_return/1/zero",
+      "label": "RNN",
+      "muted": false
+     },
+     {
+      "cells": {
+       "Benchmark": {
+        "text": "naive",
+        "tone": null,
+        "value": "naive"
+       },
+       "DM statistic": {
+        "text": "-4.58",
+        "tone": null,
+        "value": -4.577698405
+       },
+       "Days": {
+        "text": "183",
+        "tone": null,
+        "value": 183
+       },
+       "RMSE / benchmark": {
+        "text": "0.708",
+        "tone": null,
+        "value": 0.7076782525
+       },
+       "RMSE benchmark": {
+        "text": "0.02992",
+        "tone": null,
+        "value": 0.02992271941
+       },
+       "RMSE model": {
+        "text": "0.02118",
+        "tone": null,
+        "value": 0.02117565778
+       },
+       "Significant (5%)": {
+        "text": "yes",
+        "tone": null,
+        "value": true
+       },
+       "Target": {
+        "text": "Log return",
+        "tone": null,
+        "value": "Log return"
+       },
+       "h": {
+        "text": "5",
+        "tone": null,
+        "value": 5
+       },
+       "p-value": {
+        "text": "4.34e-06",
+        "tone": null,
+        "value": 4.34369296e-06
+       }
+      },
+      "entity": "garch",
+      "highlight": false,
+      "key": "garch/log_return/5/naive",
+      "label": "GARCH(1,1)",
+      "muted": false
+     },
+     {
+      "cells": {
+       "Benchmark": {
+        "text": "zero",
+        "tone": null,
+        "value": "zero"
+       },
+       "DM statistic": {
+        "text": "0.94",
+        "tone": null,
+        "value": 0.9397439494
+       },
+       "Days": {
+        "text": "183",
+        "tone": null,
+        "value": 183
+       },
+       "RMSE / benchmark": {
+        "text": "1.005",
+        "tone": null,
+        "value": 1.004612865
+       },
+       "RMSE benchmark": {
+        "text": "0.02108",
+        "tone": null,
+        "value": 0.02107842585
+       },
+       "RMSE model": {
+        "text": "0.02118",
+        "tone": null,
+        "value": 0.02117565778
+       },
+       "Significant (5%)": {
+        "text": "no",
+        "tone": null,
+        "value": false
+       },
+       "Target": {
+        "text": "Log return",
+        "tone": null,
+        "value": "Log return"
+       },
+       "h": {
+        "text": "5",
+        "tone": null,
+        "value": 5
+       },
+       "p-value": {
+        "text": "0.826",
+        "tone": null,
+        "value": 0.8257027725
+       }
+      },
+      "entity": "garch",
+      "highlight": false,
+      "key": "garch/log_return/5/zero",
+      "label": "GARCH(1,1)",
+      "muted": false
+     },
+     {
+      "cells": {
+       "Benchmark": {
+        "text": "naive",
+        "tone": null,
+        "value": "naive"
+       },
+       "DM statistic": {
+        "text": "-4.62",
+        "tone": null,
+        "value": -4.619608791
+       },
+       "Days": {
+        "text": "183",
+        "tone": null,
+        "value": 183
+       },
+       "RMSE / benchmark": {
+        "text": "0.706",
+        "tone": null,
+        "value": 0.7057390783
+       },
+       "RMSE benchmark": {
+        "text": "0.02992",
+        "tone": null,
+        "value": 0.02992271941
+       },
+       "RMSE model": {
+        "text": "0.02112",
+        "tone": null,
+        "value": 0.02111763241
+       },
+       "Significant (5%)": {
+        "text": "yes",
+        "tone": null,
+        "value": true
+       },
+       "Target": {
+        "text": "Log return",
+        "tone": null,
+        "value": "Log return"
+       },
+       "h": {
+        "text": "5",
+        "tone": null,
+        "value": 5
+       },
+       "p-value": {
+        "text": "3.63e-06",
+        "tone": null,
+        "value": 3.62768689e-06
+       }
+      },
+      "entity": "kalman",
+      "highlight": false,
+      "key": "kalman/log_return/5/naive",
+      "label": "Kalman Filter",
+      "muted": false
+     },
+     {
+      "cells": {
+       "Benchmark": {
+        "text": "zero",
+        "tone": null,
+        "value": "zero"
+       },
+       "DM statistic": {
+        "text": "0.86",
+        "tone": null,
+        "value": 0.862077048
+       },
+       "Days": {
+        "text": "183",
+        "tone": null,
+        "value": 183
+       },
+       "RMSE / benchmark": {
+        "text": "1.002",
+        "tone": null,
+        "value": 1.001860033
+       },
+       "RMSE benchmark": {
+        "text": "0.02108",
+        "tone": null,
+        "value": 0.02107842585
+       },
+       "RMSE model": {
+        "text": "0.02112",
+        "tone": null,
+        "value": 0.02111763241
+       },
+       "Significant (5%)": {
+        "text": "no",
+        "tone": null,
+        "value": false
+       },
+       "Target": {
+        "text": "Log return",
+        "tone": null,
+        "value": "Log return"
+       },
+       "h": {
+        "text": "5",
+        "tone": null,
+        "value": 5
+       },
+       "p-value": {
+        "text": "0.805",
+        "tone": null,
+        "value": 0.8051102179
+       }
+      },
+      "entity": "kalman",
+      "highlight": false,
+      "key": "kalman/log_return/5/zero",
+      "label": "Kalman Filter",
+      "muted": false
+     },
+     {
+      "cells": {
+       "Benchmark": {
+        "text": "naive",
+        "tone": null,
+        "value": "naive"
+       },
+       "DM statistic": {
+        "text": "-5.05",
+        "tone": null,
+        "value": -5.048510079
+       },
+       "Days": {
+        "text": "183",
+        "tone": null,
+        "value": 183
+       },
+       "RMSE / benchmark": {
+        "text": "0.691",
+        "tone": null,
+        "value": 0.6909190488
+       },
+       "RMSE benchmark": {
+        "text": "0.03065",
+        "tone": null,
+        "value": 0.03065178695
+       },
+       "RMSE model": {
+        "text": "0.02118",
+        "tone": null,
+        "value": 0.02117790348
+       },
+       "Significant (5%)": {
+        "text": "yes",
+        "tone": null,
+        "value": true
+       },
+       "Target": {
+        "text": "Log return",
+        "tone": null,
+        "value": "Log return"
+       },
+       "h": {
+        "text": "10",
+        "tone": null,
+        "value": 10
+       },
+       "p-value": {
+        "text": "5.37e-07",
+        "tone": null,
+        "value": 5.374874319e-07
+       }
+      },
+      "entity": "garch",
+      "highlight": false,
+      "key": "garch/log_return/10/naive",
+      "label": "GARCH(1,1)",
+      "muted": false
+     },
+     {
+      "cells": {
+       "Benchmark": {
+        "text": "zero",
+        "tone": null,
+        "value": "zero"
+       },
+       "DM statistic": {
+        "text": "0.86",
+        "tone": null,
+        "value": 0.8556175324
+       },
+       "Days": {
+        "text": "183",
+        "tone": null,
+        "value": 183
+       },
+       "RMSE / benchmark": {
+        "text": "1.005",
+        "tone": null,
+        "value": 1.004719405
+       },
+       "RMSE benchmark": {
+        "text": "0.02108",
+        "tone": null,
+        "value": 0.02107842585
+       },
+       "RMSE model": {
+        "text": "0.02118",
+        "tone": null,
+        "value": 0.02117790348
+       },
+       "Significant (5%)": {
+        "text": "no",
+        "tone": null,
+        "value": false
+       },
+       "Target": {
+        "text": "Log return",
+        "tone": null,
+        "value": "Log return"
+       },
+       "h": {
+        "text": "10",
+        "tone": null,
+        "value": 10
+       },
+       "p-value": {
+        "text": "0.803",
+        "tone": null,
+        "value": 0.8033328112
+       }
+      },
+      "entity": "garch",
+      "highlight": false,
+      "key": "garch/log_return/10/zero",
+      "label": "GARCH(1,1)",
+      "muted": false
+     },
+     {
+      "cells": {
+       "Benchmark": {
+        "text": "naive",
+        "tone": null,
+        "value": "naive"
+       },
+       "DM statistic": {
+        "text": "-5.06",
+        "tone": null,
+        "value": -5.05891447
+       },
+       "Days": {
+        "text": "183",
+        "tone": null,
+        "value": 183
+       },
+       "RMSE / benchmark": {
+        "text": "0.689",
+        "tone": null,
+        "value": 0.6889711124
+       },
+       "RMSE benchmark": {
+        "text": "0.03065",
+        "tone": null,
+        "value": 0.03065178695
+       },
+       "RMSE model": {
+        "text": "0.02112",
+        "tone": null,
+        "value": 0.02111819575
+       },
+       "Significant (5%)": {
+        "text": "yes",
+        "tone": null,
+        "value": true
+       },
+       "Target": {
+        "text": "Log return",
+        "tone": null,
+        "value": "Log return"
+       },
+       "h": {
+        "text": "10",
+        "tone": null,
+        "value": 10
+       },
+       "p-value": {
+        "text": "5.12e-07",
+        "tone": null,
+        "value": 5.124100361e-07
+       }
+      },
+      "entity": "kalman",
+      "highlight": false,
+      "key": "kalman/log_return/10/naive",
+      "label": "Kalman Filter",
+      "muted": false
+     },
+     {
+      "cells": {
+       "Benchmark": {
+        "text": "zero",
+        "tone": null,
+        "value": "zero"
+       },
+       "DM statistic": {
+        "text": "0.78",
+        "tone": null,
+        "value": 0.7757369935
+       },
+       "Days": {
+        "text": "183",
+        "tone": null,
+        "value": 183
+       },
+       "RMSE / benchmark": {
+        "text": "1.002",
+        "tone": null,
+        "value": 1.001886759
+       },
+       "RMSE benchmark": {
+        "text": "0.02108",
+        "tone": null,
+        "value": 0.02107842585
+       },
+       "RMSE model": {
+        "text": "0.02112",
+        "tone": null,
+        "value": 0.02111819575
+       },
+       "Significant (5%)": {
+        "text": "no",
+        "tone": null,
+        "value": false
+       },
+       "Target": {
+        "text": "Log return",
+        "tone": null,
+        "value": "Log return"
+       },
+       "h": {
+        "text": "10",
+        "tone": null,
+        "value": 10
+       },
+       "p-value": {
+        "text": "0.781",
+        "tone": null,
+        "value": 0.780544435
+       }
+      },
+      "entity": "kalman",
+      "highlight": false,
+      "key": "kalman/log_return/10/zero",
+      "label": "Kalman Filter",
+      "muted": false
+     },
+     {
+      "cells": {
+       "Benchmark": {
+        "text": "naive",
+        "tone": null,
+        "value": "naive"
+       },
+       "DM statistic": {
+        "text": "1.13",
+        "tone": null,
+        "value": 1.127420806
+       },
+       "Days": {
+        "text": "183",
+        "tone": null,
+        "value": 183
+       },
+       "RMSE / benchmark": {
+        "text": "1.005",
+        "tone": null,
+        "value": 1.004652152
+       },
+       "RMSE benchmark": {
+        "text": "1,509",
+        "tone": null,
+        "value": 1509.142037
+       },
+       "RMSE model": {
+        "text": "1,516",
+        "tone": null,
+        "value": 1516.162795
+       },
+       "Significant (5%)": {
+        "text": "no",
+        "tone": null,
+        "value": false
+       },
+       "Target": {
+        "text": "Price",
+        "tone": null,
+        "value": "Price"
+       },
+       "h": {
+        "text": "1",
+        "tone": null,
+        "value": 1
+       },
+       "p-value": {
+        "text": "0.869",
+        "tone": null,
+        "value": 0.8694756181
+       }
+      },
+      "entity": "garch",
+      "highlight": false,
+      "key": "garch/price/1/naive",
+      "label": "GARCH(1,1)",
+      "muted": false
+     },
+     {
+      "cells": {
+       "Benchmark": {
+        "text": "naive",
+        "tone": null,
+        "value": "naive"
+       },
+       "DM statistic": {
+        "text": "1.03",
+        "tone": null,
+        "value": 1.029740396
+       },
+       "Days": {
+        "text": "183",
+        "tone": null,
+        "value": 183
+       },
+       "RMSE / benchmark": {
+        "text": "1.005",
+        "tone": null,
+        "value": 1.004764218
+       },
+       "RMSE benchmark": {
+        "text": "1,509",
+        "tone": null,
+        "value": 1509.142037
+       },
+       "RMSE model": {
+        "text": "1,516",
+        "tone": null,
+        "value": 1516.331919
+       },
+       "Significant (5%)": {
+        "text": "no",
+        "tone": null,
+        "value": false
+       },
+       "Target": {
+        "text": "Price",
+        "tone": null,
+        "value": "Price"
+       },
+       "h": {
+        "text": "1",
+        "tone": null,
+        "value": 1
+       },
+       "p-value": {
+        "text": "0.848",
+        "tone": null,
+        "value": 0.8477507956
+       }
+      },
+      "entity": "kalman",
+      "highlight": false,
+      "key": "kalman/price/1/naive",
+      "label": "Kalman Filter",
+      "muted": false
+     },
+     {
+      "cells": {
+       "Benchmark": {
+        "text": "naive",
+        "tone": null,
+        "value": "naive"
+       },
+       "DM statistic": {
+        "text": "0.38",
+        "tone": null,
+        "value": 0.383752584
+       },
+       "Days": {
+        "text": "183",
+        "tone": null,
+        "value": 183
+       },
+       "RMSE / benchmark": {
+        "text": "1.003",
+        "tone": null,
+        "value": 1.003268928
+       },
+       "RMSE benchmark": {
+        "text": "1,509",
+        "tone": null,
+        "value": 1509.142037
+       },
+       "RMSE model": {
+        "text": "1,514",
+        "tone": null,
+        "value": 1514.075314
+       },
+       "Significant (5%)": {
+        "text": "no",
+        "tone": null,
+        "value": false
+       },
+       "Target": {
+        "text": "Price",
+        "tone": null,
+        "value": "Price"
+       },
+       "h": {
+        "text": "1",
+        "tone": null,
+        "value": 1
+       },
+       "p-value": {
+        "text": "0.649",
+        "tone": null,
+        "value": 0.649195119
+       }
+      },
+      "entity": "lstm",
+      "highlight": false,
+      "key": "lstm/price/1/naive",
+      "label": "LSTM",
+      "muted": false
+     },
+     {
+      "cells": {
+       "Benchmark": {
+        "text": "naive",
+        "tone": null,
+        "value": "naive"
+       },
+       "DM statistic": {
+        "text": "1.83",
+        "tone": null,
+        "value": 1.832728045
+       },
+       "Days": {
+        "text": "183",
+        "tone": null,
+        "value": 183
+       },
+       "RMSE / benchmark": {
+        "text": "1.011",
+        "tone": null,
+        "value": 1.010983549
+       },
+       "RMSE benchmark": {
+        "text": "1,509",
+        "tone": null,
+        "value": 1509.142037
+       },
+       "RMSE model": {
+        "text": "1,526",
+        "tone": null,
+        "value": 1525.717772
+       },
+       "Significant (5%)": {
+        "text": "no",
+        "tone": null,
+        "value": false
+       },
+       "Target": {
+        "text": "Price",
+        "tone": null,
+        "value": "Price"
+       },
+       "h": {
+        "text": "1",
+        "tone": null,
+        "value": 1
+       },
+       "p-value": {
+        "text": "0.966",
+        "tone": null,
+        "value": 0.9657615172
+       }
+      },
+      "entity": "rnn",
+      "highlight": false,
+      "key": "rnn/price/1/naive",
+      "label": "RNN",
+      "muted": false
+     },
+     {
+      "cells": {
+       "Benchmark": {
+        "text": "naive",
+        "tone": null,
+        "value": "naive"
+       },
+       "DM statistic": {
+        "text": "1.21",
+        "tone": null,
+        "value": 1.214818781
+       },
+       "Days": {
+        "text": "183",
+        "tone": null,
+        "value": 183
+       },
+       "RMSE / benchmark": {
+        "text": "1.019",
+        "tone": null,
+        "value": 1.018802408
+       },
+       "RMSE benchmark": {
+        "text": "3,867",
+        "tone": null,
+        "value": 3866.605034
+       },
+       "RMSE model": {
+        "text": "3,939",
+        "tone": null,
+        "value": 3939.306519
+       },
+       "Significant (5%)": {
+        "text": "no",
+        "tone": null,
+        "value": false
+       },
+       "Target": {
+        "text": "Price",
+        "tone": null,
+        "value": "Price"
+       },
+       "h": {
+        "text": "5",
+        "tone": null,
+        "value": 5
+       },
+       "p-value": {
+        "text": "0.887",
+        "tone": null,
+        "value": 0.8869955314
+       }
+      },
+      "entity": "garch",
+      "highlight": false,
+      "key": "garch/price/5/naive",
+      "label": "GARCH(1,1)",
+      "muted": false
+     },
+     {
+      "cells": {
+       "Benchmark": {
+        "text": "naive",
+        "tone": null,
+        "value": "naive"
+       },
+       "DM statistic": {
+        "text": "1.43",
+        "tone": null,
+        "value": 1.430226325
+       },
+       "Days": {
+        "text": "183",
+        "tone": null,
+        "value": 183
+       },
+       "RMSE / benchmark": {
+        "text": "1.003",
+        "tone": null,
+        "value": 1.002516908
+       },
+       "RMSE benchmark": {
+        "text": "3,867",
+        "tone": null,
+        "value": 3866.605034
+       },
+       "RMSE model": {
+        "text": "3,876",
+        "tone": null,
+        "value": 3876.336925
+       },
+       "Significant (5%)": {
+        "text": "no",
+        "tone": null,
+        "value": false
+       },
+       "Target": {
+        "text": "Price",
+        "tone": null,
+        "value": "Price"
+       },
+       "h": {
+        "text": "5",
+        "tone": null,
+        "value": 5
+       },
+       "p-value": {
+        "text": "0.923",
+        "tone": null,
+        "value": 0.9228167044
+       }
+      },
+      "entity": "kalman",
+      "highlight": false,
+      "key": "kalman/price/5/naive",
+      "label": "Kalman Filter",
+      "muted": false
+     },
+     {
+      "cells": {
+       "Benchmark": {
+        "text": "naive",
+        "tone": null,
+        "value": "naive"
+       },
+       "DM statistic": {
+        "text": "1.19",
+        "tone": null,
+        "value": 1.192800798
+       },
+       "Days": {
+        "text": "183",
+        "tone": null,
+        "value": 183
+       },
+       "RMSE / benchmark": {
+        "text": "1.035",
+        "tone": null,
+        "value": 1.034530973
+       },
+       "RMSE benchmark": {
+        "text": "5,989",
+        "tone": null,
+        "value": 5988.666728
+       },
+       "RMSE model": {
+        "text": "6,195",
+        "tone": null,
+        "value": 6195.461216
+       },
+       "Significant (5%)": {
+        "text": "no",
+        "tone": null,
+        "value": false
+       },
+       "Target": {
+        "text": "Price",
+        "tone": null,
+        "value": "Price"
+       },
+       "h": {
+        "text": "10",
+        "tone": null,
+        "value": 10
+       },
+       "p-value": {
+        "text": "0.883",
+        "tone": null,
+        "value": 0.8827499375
+       }
+      },
+      "entity": "garch",
+      "highlight": false,
+      "key": "garch/price/10/naive",
+      "label": "GARCH(1,1)",
+      "muted": false
+     },
+     {
+      "cells": {
+       "Benchmark": {
+        "text": "naive",
+        "tone": null,
+        "value": "naive"
+       },
+       "DM statistic": {
+        "text": "1.17",
+        "tone": null,
+        "value": 1.168304062
+       },
+       "Days": {
+        "text": "183",
+        "tone": null,
+        "value": 183
+       },
+       "RMSE / benchmark": {
+        "text": "1.001",
+        "tone": null,
+        "value": 1.001140222
+       },
+       "RMSE benchmark": {
+        "text": "5,989",
+        "tone": null,
+        "value": 5988.666728
+       },
+       "RMSE model": {
+        "text": "5,995",
+        "tone": null,
+        "value": 5995.495136
+       },
+       "Significant (5%)": {
+        "text": "no",
+        "tone": null,
+        "value": false
+       },
+       "Target": {
+        "text": "Price",
+        "tone": null,
+        "value": "Price"
+       },
+       "h": {
+        "text": "10",
+        "tone": null,
+        "value": 10
+       },
+       "p-value": {
+        "text": "0.878",
+        "tone": null,
+        "value": 0.8778938834
+       }
+      },
+      "entity": "kalman",
+      "highlight": false,
+      "key": "kalman/price/10/naive",
+      "label": "Kalman Filter",
+      "muted": false
+     }
+    ]
+   },
+   "title": "Holdout Diebold\u2013Mariano tests (computed after the holdout was read)"
+  },
+  {
+   "key": "holdout_coverage",
+   "table": {
+    "columns": [
+     {
+      "align": "left",
+      "key": "Target",
+      "label": "Target"
+     },
+     {
+      "align": "right",
+      "key": "h",
+      "label": "h"
+     },
+     {
+      "align": "right",
+      "key": "Nominal",
+      "label": "Nominal"
+     },
+     {
+      "align": "right",
+      "key": "Days",
+      "label": "Days"
+     },
+     {
+      "align": "right",
+      "key": "Coverage",
+      "label": "Coverage"
+     },
+     {
+      "align": "right",
+      "key": "Below",
+      "label": "Below"
+     },
+     {
+      "align": "right",
+      "key": "Above",
+      "label": "Above"
+     },
+     {
+      "align": "right",
+      "key": "Mean width",
+      "label": "Mean width"
+     },
+     {
+      "align": "right",
+      "key": "Kupiec LR",
+      "label": "Kupiec LR"
+     },
+     {
+      "align": "right",
+      "key": "p-value",
+      "label": "p-value"
+     },
+     {
+      "align": "right",
+      "key": "Calibrated (5%)",
+      "label": "Calibrated (5%)"
+     }
+    ],
+    "index_label": "Model",
+    "rows": [
+     {
+      "cells": {
+       "Above": {
+        "text": "4",
+        "tone": null,
+        "value": 4
+       },
+       "Below": {
+        "text": "4",
+        "tone": null,
+        "value": 4
+       },
+       "Calibrated (5%)": {
+        "text": "yes",
+        "tone": null,
+        "value": true
+       },
+       "Coverage": {
+        "text": "95.6%",
+        "tone": null,
+        "value": 0.956284153
+       },
+       "Days": {
+        "text": "183",
+        "tone": null,
+        "value": 183
+       },
+       "Kupiec LR": {
+        "text": "0.16",
+        "tone": null,
+        "value": 0.1585930127
+       },
+       "Mean width": {
+        "text": "0.1021",
+        "tone": null,
+        "value": 0.1021183465
+       },
+       "Nominal": {
+        "text": "95%",
+        "tone": null,
+        "value": 0.95
+       },
+       "Target": {
+        "text": "Log return",
+        "tone": null,
+        "value": "Log return"
+       },
+       "h": {
+        "text": "1",
+        "tone": null,
+        "value": 1
+       },
+       "p-value": {
+        "text": "0.69",
+        "tone": null,
+        "value": 0.6904552128
+       }
+      },
+      "entity": "garch",
+      "highlight": false,
+      "key": "garch/log_return/1",
+      "label": "GARCH(1,1)",
+      "muted": false
+     },
+     {
+      "cells": {
+       "Above": {
+        "text": "2",
+        "tone": null,
+        "value": 2
+       },
+       "Below": {
+        "text": "1",
+        "tone": null,
+        "value": 1
+       },
+       "Calibrated (5%)": {
+        "text": "no",
+        "tone": null,
+        "value": false
+       },
+       "Coverage": {
+        "text": "98.4%",
+        "tone": null,
+        "value": 0.9836065574
+       },
+       "Days": {
+        "text": "183",
+        "tone": null,
+        "value": 183
+       },
+       "Kupiec LR": {
+        "text": "5.82",
+        "tone": null,
+        "value": 5.824187733
+       },
+       "Mean width": {
+        "text": "0.133",
+        "tone": null,
+        "value": 0.1329591867
+       },
+       "Nominal": {
+        "text": "95%",
+        "tone": null,
+        "value": 0.95
+       },
+       "Target": {
+        "text": "Log return",
+        "tone": null,
+        "value": "Log return"
+       },
+       "h": {
+        "text": "1",
+        "tone": null,
+        "value": 1
+       },
+       "p-value": {
+        "text": "0.0158",
+        "tone": null,
+        "value": 0.01580726607
+       }
+      },
+      "entity": "kalman",
+      "highlight": false,
+      "key": "kalman/log_return/1",
+      "label": "Kalman Filter",
+      "muted": false
+     },
+     {
+      "cells": {
+       "Above": {
+        "text": "7",
+        "tone": null,
+        "value": 7
+       },
+       "Below": {
+        "text": "4",
+        "tone": null,
+        "value": 4
+       },
+       "Calibrated (5%)": {
+        "text": "yes",
+        "tone": null,
+        "value": true
+       },
+       "Coverage": {
+        "text": "94.0%",
+        "tone": null,
+        "value": 0.9398907104
+       },
+       "Days": {
+        "text": "183",
+        "tone": null,
+        "value": 183
+       },
+       "Kupiec LR": {
+        "text": "0.37",
+        "tone": null,
+        "value": 0.3708673729
+       },
+       "Mean width": {
+        "text": "0.09155",
+        "tone": null,
+        "value": 0.09155080429
+       },
+       "Nominal": {
+        "text": "95%",
+        "tone": null,
+        "value": 0.95
+       },
+       "Target": {
+        "text": "Log return",
+        "tone": null,
+        "value": "Log return"
+       },
+       "h": {
+        "text": "1",
+        "tone": null,
+        "value": 1
+       },
+       "p-value": {
+        "text": "0.543",
+        "tone": null,
+        "value": 0.5425318548
+       }
+      },
+      "entity": "lstm",
+      "highlight": false,
+      "key": "lstm/log_return/1",
+      "label": "LSTM",
+      "muted": false
+     },
+     {
+      "cells": {
+       "Above": {
+        "text": "6",
+        "tone": null,
+        "value": 6
+       },
+       "Below": {
+        "text": "6",
+        "tone": null,
+        "value": 6
+       },
+       "Calibrated (5%)": {
+        "text": "yes",
+        "tone": null,
+        "value": true
+       },
+       "Coverage": {
+        "text": "93.4%",
+        "tone": null,
+        "value": 0.9344262295
+       },
+       "Days": {
+        "text": "183",
+        "tone": null,
+        "value": 183
+       },
+       "Kupiec LR": {
+        "text": "0.85",
+        "tone": null,
+        "value": 0.8546452247
+       },
+       "Mean width": {
+        "text": "0.09193",
+        "tone": null,
+        "value": 0.09192731917
+       },
+       "Nominal": {
+        "text": "95%",
+        "tone": null,
+        "value": 0.95
+       },
+       "Target": {
+        "text": "Log return",
+        "tone": null,
+        "value": "Log return"
+       },
+       "h": {
+        "text": "1",
+        "tone": null,
+        "value": 1
+       },
+       "p-value": {
+        "text": "0.355",
+        "tone": null,
+        "value": 0.355241539
+       }
+      },
+      "entity": "rnn",
+      "highlight": false,
+      "key": "rnn/log_return/1",
+      "label": "RNN",
+      "muted": false
+     },
+     {
+      "cells": {
+       "Above": {
+        "text": "5",
+        "tone": null,
+        "value": 5
+       },
+       "Below": {
+        "text": "3",
+        "tone": null,
+        "value": 3
+       },
+       "Calibrated (5%)": {
+        "text": "yes",
+        "tone": null,
+        "value": true
+       },
+       "Coverage": {
+        "text": "95.6%",
+        "tone": null,
+        "value": 0.956284153
+       },
+       "Days": {
+        "text": "183",
+        "tone": null,
+        "value": 183
+       },
+       "Kupiec LR": {
+        "text": "0.16",
+        "tone": null,
+        "value": 0.1585930127
+       },
+       "Mean width": {
+        "text": "0.11",
+        "tone": null,
+        "value": 0.1099918979
+       },
+       "Nominal": {
+        "text": "95%",
+        "tone": null,
+        "value": 0.95
+       },
+       "Target": {
+        "text": "Log return",
+        "tone": null,
+        "value": "Log return"
+       },
+       "h": {
+        "text": "5",
+        "tone": null,
+        "value": 5
+       },
+       "p-value": {
+        "text": "0.69",
+        "tone": null,
+        "value": 0.6904552128
+       }
+      },
+      "entity": "garch",
+      "highlight": false,
+      "key": "garch/log_return/5",
+      "label": "GARCH(1,1)",
+      "muted": false
+     },
+     {
+      "cells": {
+       "Above": {
+        "text": "2",
+        "tone": null,
+        "value": 2
+       },
+       "Below": {
+        "text": "1",
+        "tone": null,
+        "value": 1
+       },
+       "Calibrated (5%)": {
+        "text": "no",
+        "tone": null,
+        "value": false
+       },
+       "Coverage": {
+        "text": "98.4%",
+        "tone": null,
+        "value": 0.9836065574
+       },
+       "Days": {
+        "text": "183",
+        "tone": null,
+        "value": 183
+       },
+       "Kupiec LR": {
+        "text": "5.82",
+        "tone": null,
+        "value": 5.824187733
+       },
+       "Mean width": {
+        "text": "0.133",
+        "tone": null,
+        "value": 0.1330353015
+       },
+       "Nominal": {
+        "text": "95%",
+        "tone": null,
+        "value": 0.95
+       },
+       "Target": {
+        "text": "Log return",
+        "tone": null,
+        "value": "Log return"
+       },
+       "h": {
+        "text": "5",
+        "tone": null,
+        "value": 5
+       },
+       "p-value": {
+        "text": "0.0158",
+        "tone": null,
+        "value": 0.01580726607
+       }
+      },
+      "entity": "kalman",
+      "highlight": false,
+      "key": "kalman/log_return/5",
+      "label": "Kalman Filter",
+      "muted": false
+     },
+     {
+      "cells": {
+       "Above": {
+        "text": "3",
+        "tone": null,
+        "value": 3
+       },
+       "Below": {
+        "text": "3",
+        "tone": null,
+        "value": 3
+       },
+       "Calibrated (5%)": {
+        "text": "yes",
+        "tone": null,
+        "value": true
+       },
+       "Coverage": {
+        "text": "96.7%",
+        "tone": null,
+        "value": 0.9672131148
+       },
+       "Days": {
+        "text": "183",
+        "tone": null,
+        "value": 183
+       },
+       "Kupiec LR": {
+        "text": "1.29",
+        "tone": null,
+        "value": 1.292800518
+       },
+       "Mean width": {
+        "text": "0.1174",
+        "tone": null,
+        "value": 0.1174106774
+       },
+       "Nominal": {
+        "text": "95%",
+        "tone": null,
+        "value": 0.95
+       },
+       "Target": {
+        "text": "Log return",
+        "tone": null,
+        "value": "Log return"
+       },
+       "h": {
+        "text": "10",
+        "tone": null,
+        "value": 10
+       },
+       "p-value": {
+        "text": "0.256",
+        "tone": null,
+        "value": 0.2555324917
+       }
+      },
+      "entity": "garch",
+      "highlight": false,
+      "key": "garch/log_return/10",
+      "label": "GARCH(1,1)",
+      "muted": false
+     },
+     {
+      "cells": {
+       "Above": {
+        "text": "2",
+        "tone": null,
+        "value": 2
+       },
+       "Below": {
+        "text": "1",
+        "tone": null,
+        "value": 1
+       },
+       "Calibrated (5%)": {
+        "text": "no",
+        "tone": null,
+        "value": false
+       },
+       "Coverage": {
+        "text": "98.4%",
+        "tone": null,
+        "value": 0.9836065574
+       },
+       "Days": {
+        "text": "183",
+        "tone": null,
+        "value": 183
+       },
+       "Kupiec LR": {
+        "text": "5.82",
+        "tone": null,
+        "value": 5.824187733
+       },
+       "Mean width": {
+        "text": "0.1331",
+        "tone": null,
+        "value": 0.133117802
+       },
+       "Nominal": {
+        "text": "95%",
+        "tone": null,
+        "value": 0.95
+       },
+       "Target": {
+        "text": "Log return",
+        "tone": null,
+        "value": "Log return"
+       },
+       "h": {
+        "text": "10",
+        "tone": null,
+        "value": 10
+       },
+       "p-value": {
+        "text": "0.0158",
+        "tone": null,
+        "value": 0.01580726607
+       }
+      },
+      "entity": "kalman",
+      "highlight": false,
+      "key": "kalman/log_return/10",
+      "label": "Kalman Filter",
+      "muted": false
+     },
+     {
+      "cells": {
+       "Above": {
+        "text": "4",
+        "tone": null,
+        "value": 4
+       },
+       "Below": {
+        "text": "4",
+        "tone": null,
+        "value": 4
+       },
+       "Calibrated (5%)": {
+        "text": "yes",
+        "tone": null,
+        "value": true
+       },
+       "Coverage": {
+        "text": "95.6%",
+        "tone": null,
+        "value": 0.956284153
+       },
+       "Days": {
+        "text": "183",
+        "tone": null,
+        "value": 183
+       },
+       "Kupiec LR": {
+        "text": "0.16",
+        "tone": null,
+        "value": 0.1585930127
+       },
+       "Mean width": {
+        "text": "7,276",
+        "tone": null,
+        "value": 7276.291258
+       },
+       "Nominal": {
+        "text": "95%",
+        "tone": null,
+        "value": 0.95
+       },
+       "Target": {
+        "text": "Price",
+        "tone": null,
+        "value": "Price"
+       },
+       "h": {
+        "text": "1",
+        "tone": null,
+        "value": 1
+       },
+       "p-value": {
+        "text": "0.69",
+        "tone": null,
+        "value": 0.6904552128
+       }
+      },
+      "entity": "garch",
+      "highlight": false,
+      "key": "garch/price/1",
+      "label": "GARCH(1,1)",
+      "muted": false
+     },
+     {
+      "cells": {
+       "Above": {
+        "text": "2",
+        "tone": null,
+        "value": 2
+       },
+       "Below": {
+        "text": "1",
+        "tone": null,
+        "value": 1
+       },
+       "Calibrated (5%)": {
+        "text": "no",
+        "tone": null,
+        "value": false
+       },
+       "Coverage": {
+        "text": "98.4%",
+        "tone": null,
+        "value": 0.9836065574
+       },
+       "Days": {
+        "text": "183",
+        "tone": null,
+        "value": 183
+       },
+       "Kupiec LR": {
+        "text": "5.82",
+        "tone": null,
+        "value": 5.824187733
+       },
+       "Mean width": {
+        "text": "9,455",
+        "tone": null,
+        "value": 9454.775516
+       },
+       "Nominal": {
+        "text": "95%",
+        "tone": null,
+        "value": 0.95
+       },
+       "Target": {
+        "text": "Price",
+        "tone": null,
+        "value": "Price"
+       },
+       "h": {
+        "text": "1",
+        "tone": null,
+        "value": 1
+       },
+       "p-value": {
+        "text": "0.0158",
+        "tone": null,
+        "value": 0.01580726607
+       }
+      },
+      "entity": "kalman",
+      "highlight": false,
+      "key": "kalman/price/1",
+      "label": "Kalman Filter",
+      "muted": false
+     },
+     {
+      "cells": {
+       "Above": {
+        "text": "7",
+        "tone": null,
+        "value": 7
+       },
+       "Below": {
+        "text": "4",
+        "tone": null,
+        "value": 4
+       },
+       "Calibrated (5%)": {
+        "text": "yes",
+        "tone": null,
+        "value": true
+       },
+       "Coverage": {
+        "text": "94.0%",
+        "tone": null,
+        "value": 0.9398907104
+       },
+       "Days": {
+        "text": "183",
+        "tone": null,
+        "value": 183
+       },
+       "Kupiec LR": {
+        "text": "0.37",
+        "tone": null,
+        "value": 0.3708673729
+       },
+       "Mean width": {
+        "text": "6,522",
+        "tone": null,
+        "value": 6521.627778
+       },
+       "Nominal": {
+        "text": "95%",
+        "tone": null,
+        "value": 0.95
+       },
+       "Target": {
+        "text": "Price",
+        "tone": null,
+        "value": "Price"
+       },
+       "h": {
+        "text": "1",
+        "tone": null,
+        "value": 1
+       },
+       "p-value": {
+        "text": "0.543",
+        "tone": null,
+        "value": 0.5425318548
+       }
+      },
+      "entity": "lstm",
+      "highlight": false,
+      "key": "lstm/price/1",
+      "label": "LSTM",
+      "muted": false
+     },
+     {
+      "cells": {
+       "Above": {
+        "text": "6",
+        "tone": null,
+        "value": 6
+       },
+       "Below": {
+        "text": "6",
+        "tone": null,
+        "value": 6
+       },
+       "Calibrated (5%)": {
+        "text": "yes",
+        "tone": null,
+        "value": true
+       },
+       "Coverage": {
+        "text": "93.4%",
+        "tone": null,
+        "value": 0.9344262295
+       },
+       "Days": {
+        "text": "183",
+        "tone": null,
+        "value": 183
+       },
+       "Kupiec LR": {
+        "text": "0.85",
+        "tone": null,
+        "value": 0.8546452247
+       },
+       "Mean width": {
+        "text": "6,553",
+        "tone": null,
+        "value": 6552.838899
+       },
+       "Nominal": {
+        "text": "95%",
+        "tone": null,
+        "value": 0.95
+       },
+       "Target": {
+        "text": "Price",
+        "tone": null,
+        "value": "Price"
+       },
+       "h": {
+        "text": "1",
+        "tone": null,
+        "value": 1
+       },
+       "p-value": {
+        "text": "0.355",
+        "tone": null,
+        "value": 0.355241539
+       }
+      },
+      "entity": "rnn",
+      "highlight": false,
+      "key": "rnn/price/1",
+      "label": "RNN",
+      "muted": false
+     },
+     {
+      "cells": {
+       "Above": {
+        "text": "6",
+        "tone": null,
+        "value": 6
+       },
+       "Below": {
+        "text": "7",
+        "tone": null,
+        "value": 7
+       },
+       "Calibrated (5%)": {
+        "text": "yes",
+        "tone": null,
+        "value": true
+       },
+       "Coverage": {
+        "text": "92.9%",
+        "tone": null,
+        "value": 0.9289617486
+       },
+       "Days": {
+        "text": "183",
+        "tone": null,
+        "value": 183
+       },
+       "Kupiec LR": {
+        "text": "1.52",
+        "tone": null,
+        "value": 1.516979155
+       },
+       "Mean width": {
+        "text": "1.709e+04",
+        "tone": null,
+        "value": 17094.47534
+       },
+       "Nominal": {
+        "text": "95%",
+        "tone": null,
+        "value": 0.95
+       },
+       "Target": {
+        "text": "Price",
+        "tone": null,
+        "value": "Price"
+       },
+       "h": {
+        "text": "5",
+        "tone": null,
+        "value": 5
+       },
+       "p-value": {
+        "text": "0.218",
+        "tone": null,
+        "value": 0.2180772101
+       }
+      },
+      "entity": "garch",
+      "highlight": false,
+      "key": "garch/price/5",
+      "label": "GARCH(1,1)",
+      "muted": false
+     },
+     {
+      "cells": {
+       "Above": {
+        "text": "4",
+        "tone": null,
+        "value": 4
+       },
+       "Below": {
+        "text": "4",
+        "tone": null,
+        "value": 4
+       },
+       "Calibrated (5%)": {
+        "text": "yes",
+        "tone": null,
+        "value": true
+       },
+       "Coverage": {
+        "text": "95.6%",
+        "tone": null,
+        "value": 0.956284153
+       },
+       "Days": {
+        "text": "183",
+        "tone": null,
+        "value": 183
+       },
+       "Kupiec LR": {
+        "text": "0.16",
+        "tone": null,
+        "value": 0.1585930127
+       },
+       "Mean width": {
+        "text": "2.053e+04",
+        "tone": null,
+        "value": 20528.63477
+       },
+       "Nominal": {
+        "text": "95%",
+        "tone": null,
+        "value": 0.95
+       },
+       "Target": {
+        "text": "Price",
+        "tone": null,
+        "value": "Price"
+       },
+       "h": {
+        "text": "5",
+        "tone": null,
+        "value": 5
+       },
+       "p-value": {
+        "text": "0.69",
+        "tone": null,
+        "value": 0.6904552128
+       }
+      },
+      "entity": "kalman",
+      "highlight": false,
+      "key": "kalman/price/5",
+      "label": "Kalman Filter",
+      "muted": false
+     },
+     {
+      "cells": {
+       "Above": {
+        "text": "8",
+        "tone": null,
+        "value": 8
+       },
+       "Below": {
+        "text": "12",
+        "tone": null,
+        "value": 12
+       },
+       "Calibrated (5%)": {
+        "text": "no",
+        "tone": null,
+        "value": false
+       },
+       "Coverage": {
+        "text": "89.1%",
+        "tone": null,
+        "value": 0.8907103825
+       },
+       "Days": {
+        "text": "183",
+        "tone": null,
+        "value": 183
+       },
+       "Kupiec LR": {
+        "text": "10.27",
+        "tone": null,
+        "value": 10.27082938
+       },
+       "Mean width": {
+        "text": "2.546e+04",
+        "tone": null,
+        "value": 25456.53748
+       },
+       "Nominal": {
+        "text": "95%",
+        "tone": null,
+        "value": 0.95
+       },
+       "Target": {
+        "text": "Price",
+        "tone": null,
+        "value": "Price"
+       },
+       "h": {
+        "text": "10",
+        "tone": null,
+        "value": 10
+       },
+       "p-value": {
+        "text": "0.00135",
+        "tone": null,
+        "value": 0.001351500347
+       }
+      },
+      "entity": "garch",
+      "highlight": false,
+      "key": "garch/price/10",
+      "label": "GARCH(1,1)",
+      "muted": false
+     },
+     {
+      "cells": {
+       "Above": {
+        "text": "6",
+        "tone": null,
+        "value": 6
+       },
+       "Below": {
+        "text": "4",
+        "tone": null,
+        "value": 4
+       },
+       "Calibrated (5%)": {
+        "text": "yes",
+        "tone": null,
+        "value": true
+       },
+       "Coverage": {
+        "text": "94.5%",
+        "tone": null,
+        "value": 0.9453551913
+       },
+       "Days": {
+        "text": "183",
+        "tone": null,
+        "value": 183
+       },
+       "Kupiec LR": {
+        "text": "0.08",
+        "tone": null,
+        "value": 0.08078694532
+       },
+       "Mean width": {
+        "text": "2.919e+04",
+        "tone": null,
+        "value": 29187.90416
+       },
+       "Nominal": {
+        "text": "95%",
+        "tone": null,
+        "value": 0.95
+       },
+       "Target": {
+        "text": "Price",
+        "tone": null,
+        "value": "Price"
+       },
+       "h": {
+        "text": "10",
+        "tone": null,
+        "value": 10
+       },
+       "p-value": {
+        "text": "0.776",
+        "tone": null,
+        "value": 0.7762337862
+       }
+      },
+      "entity": "kalman",
+      "highlight": false,
+      "key": "kalman/price/10",
+      "label": "Kalman Filter",
+      "muted": false
+     }
+    ]
+   },
+   "title": "Holdout 95% interval coverage (computed after the holdout was read)"
+  },
+  {
+   "key": "dev_dm",
+   "table": {
+    "columns": [
+     {
+      "align": "left",
+      "key": "Target",
+      "label": "Target"
+     },
+     {
+      "align": "right",
+      "key": "h",
+      "label": "h"
+     },
+     {
+      "align": "left",
+      "key": "Benchmark",
+      "label": "Benchmark"
+     },
+     {
+      "align": "right",
+      "key": "Days",
+      "label": "Days"
+     },
+     {
+      "align": "right",
+      "key": "RMSE model",
+      "label": "RMSE model"
+     },
+     {
+      "align": "right",
+      "key": "RMSE benchmark",
+      "label": "RMSE benchmark"
+     },
+     {
+      "align": "right",
+      "key": "RMSE / benchmark",
+      "label": "RMSE / benchmark"
+     },
+     {
+      "align": "right",
+      "key": "DM statistic",
+      "label": "DM statistic"
+     },
+     {
+      "align": "right",
+      "key": "p-value",
+      "label": "p-value"
+     },
+     {
+      "align": "right",
+      "key": "Significant (5%)",
+      "label": "Significant (5%)"
+     }
+    ],
+    "index_label": "Model",
+    "rows": [
+     {
+      "cells": {
+       "Benchmark": {
+        "text": "naive",
+        "tone": null,
+        "value": "naive"
+       },
+       "DM statistic": {
+        "text": "-8.36",
+        "tone": null,
+        "value": -8.356909036
+       },
+       "Days": {
+        "text": "2,700",
+        "tone": null,
+        "value": 2700
+       },
+       "RMSE / benchmark": {
+        "text": "0.689",
+        "tone": null,
+        "value": 0.6886623511
+       },
+       "RMSE benchmark": {
+        "text": "0.04725",
+        "tone": null,
+        "value": 0.04725405826
+       },
+       "RMSE model": {
+        "text": "0.03254",
+        "tone": null,
+        "value": 0.03254209086
+       },
+       "Significant (5%)": {
+        "text": "yes",
+        "tone": null,
+        "value": true
+       },
+       "Target": {
+        "text": "Log return",
+        "tone": null,
+        "value": "Log return"
+       },
+       "h": {
+        "text": "1",
+        "tone": null,
+        "value": 1
+       },
+       "p-value": {
+        "text": "5.08e-17",
+        "tone": null,
+        "value": 5.083161826e-17
+       }
+      },
+      "entity": "garch",
+      "highlight": false,
+      "key": "garch/log_return/1/naive",
+      "label": "GARCH(1,1)",
+      "muted": false
+     },
+     {
+      "cells": {
+       "Benchmark": {
+        "text": "zero",
+        "tone": null,
+        "value": "zero"
+       },
+       "DM statistic": {
+        "text": "0.53",
+        "tone": null,
+        "value": 0.532554354
+       },
+       "Days": {
+        "text": "2,700",
+        "tone": null,
+        "value": 2700
+       },
+       "RMSE / benchmark": {
+        "text": "1.000",
+        "tone": null,
+        "value": 1.000417235
+       },
+       "RMSE benchmark": {
+        "text": "0.03253",
+        "tone": null,
+        "value": 0.03252851881
+       },
+       "RMSE model": {
+        "text": "0.03254",
+        "tone": null,
+        "value": 0.03254209086
+       },
+       "Significant (5%)": {
+        "text": "no",
+        "tone": null,
+        "value": false
+       },
+       "Target": {
+        "text": "Log return",
+        "tone": null,
+        "value": "Log return"
+       },
+       "h": {
+        "text": "1",
+        "tone": null,
+        "value": 1
+       },
+       "p-value": {
+        "text": "0.703",
+        "tone": null,
+        "value": 0.7028070269
+       }
+      },
+      "entity": "garch",
+      "highlight": false,
+      "key": "garch/log_return/1/zero",
+      "label": "GARCH(1,1)",
+      "muted": false
+     },
+     {
+      "cells": {
+       "Benchmark": {
+        "text": "naive",
+        "tone": null,
+        "value": "naive"
+       },
+       "DM statistic": {
+        "text": "-8.35",
+        "tone": null,
+        "value": -8.348862807
+       },
+       "Days": {
+        "text": "2,700",
+        "tone": null,
+        "value": 2700
+       },
+       "RMSE / benchmark": {
+        "text": "0.690",
+        "tone": null,
+        "value": 0.6896914772
+       },
+       "RMSE benchmark": {
+        "text": "0.04725",
+        "tone": null,
+        "value": 0.04725405826
+       },
+       "RMSE model": {
+        "text": "0.03259",
+        "tone": null,
+        "value": 0.03259072124
+       },
+       "Significant (5%)": {
+        "text": "yes",
+        "tone": null,
+        "value": true
+       },
+       "Target": {
+        "text": "Log return",
+        "tone": null,
+        "value": "Log return"
+       },
+       "h": {
+        "text": "1",
+        "tone": null,
+        "value": 1
+       },
+       "p-value": {
+        "text": "5.43e-17",
+        "tone": null,
+        "value": 5.432298272e-17
+       }
+      },
+      "entity": "kalman",
+      "highlight": false,
+      "key": "kalman/log_return/1/naive",
+      "label": "Kalman Filter",
+      "muted": false
+     },
+     {
+      "cells": {
+       "Benchmark": {
+        "text": "zero",
+        "tone": null,
+        "value": "zero"
+       },
+       "DM statistic": {
+        "text": "1.17",
+        "tone": null,
+        "value": 1.166428498
+       },
+       "Days": {
+        "text": "2,700",
+        "tone": null,
+        "value": 2700
+       },
+       "RMSE / benchmark": {
+        "text": "1.002",
+        "tone": null,
+        "value": 1.001912243
+       },
+       "RMSE benchmark": {
+        "text": "0.03253",
+        "tone": null,
+        "value": 0.03252851881
+       },
+       "RMSE model": {
+        "text": "0.03259",
+        "tone": null,
+        "value": 0.03259072124
+       },
+       "Significant (5%)": {
+        "text": "no",
+        "tone": null,
+        "value": false
+       },
+       "Target": {
+        "text": "Log return",
+        "tone": null,
+        "value": "Log return"
+       },
+       "h": {
+        "text": "1",
+        "tone": null,
+        "value": 1
+       },
+       "p-value": {
+        "text": "0.878",
+        "tone": null,
+        "value": 0.878227852
+       }
+      },
+      "entity": "kalman",
+      "highlight": false,
+      "key": "kalman/log_return/1/zero",
+      "label": "Kalman Filter",
+      "muted": false
+     },
+     {
+      "cells": {
+       "Benchmark": {
+        "text": "naive",
+        "tone": null,
+        "value": "naive"
+       },
+       "DM statistic": {
+        "text": "-8.29",
+        "tone": null,
+        "value": -8.286144798
+       },
+       "Days": {
+        "text": "2,700",
+        "tone": null,
+        "value": 2700
+       },
+       "RMSE / benchmark": {
+        "text": "0.690",
+        "tone": null,
+        "value": 0.6903660851
+       },
+       "RMSE benchmark": {
+        "text": "0.04725",
+        "tone": null,
+        "value": 0.04725405826
+       },
+       "RMSE model": {
+        "text": "0.03262",
+        "tone": null,
+        "value": 0.0326225992
+       },
+       "Significant (5%)": {
+        "text": "yes",
+        "tone": null,
+        "value": true
+       },
+       "Target": {
+        "text": "Log return",
+        "tone": null,
+        "value": "Log return"
+       },
+       "h": {
+        "text": "1",
+        "tone": null,
+        "value": 1
+       },
+       "p-value": {
+        "text": "9.1e-17",
+        "tone": null,
+        "value": 9.098694146e-17
+       }
+      },
+      "entity": "lstm",
+      "highlight": false,
+      "key": "lstm/log_return/1/naive",
+      "label": "LSTM",
+      "muted": false
+     },
+     {
+      "cells": {
+       "Benchmark": {
+        "text": "zero",
+        "tone": null,
+        "value": "zero"
+       },
+       "DM statistic": {
+        "text": "1.42",
+        "tone": null,
+        "value": 1.415014322
+       },
+       "Days": {
+        "text": "2,700",
+        "tone": null,
+        "value": 2700
+       },
+       "RMSE / benchmark": {
+        "text": "1.003",
+        "tone": null,
+        "value": 1.002892243
+       },
+       "RMSE benchmark": {
+        "text": "0.03253",
+        "tone": null,
+        "value": 0.03252851881
+       },
+       "RMSE model": {
+        "text": "0.03262",
+        "tone": null,
+        "value": 0.0326225992
+       },
+       "Significant (5%)": {
+        "text": "no",
+        "tone": null,
+        "value": false
+       },
+       "Target": {
+        "text": "Log return",
+        "tone": null,
+        "value": "Log return"
+       },
+       "h": {
+        "text": "1",
+        "tone": null,
+        "value": 1
+       },
+       "p-value": {
+        "text": "0.921",
+        "tone": null,
+        "value": 0.9214101706
+       }
+      },
+      "entity": "lstm",
+      "highlight": false,
+      "key": "lstm/log_return/1/zero",
+      "label": "LSTM",
+      "muted": false
+     },
+     {
+      "cells": {
+       "Benchmark": {
+        "text": "naive",
+        "tone": null,
+        "value": "naive"
+       },
+       "DM statistic": {
+        "text": "-8.25",
+        "tone": null,
+        "value": -8.250259975
+       },
+       "Days": {
+        "text": "2,700",
+        "tone": null,
+        "value": 2700
+       },
+       "RMSE / benchmark": {
+        "text": "0.690",
+        "tone": null,
+        "value": 0.6904124881
+       },
+       "RMSE benchmark": {
+        "text": "0.04725",
+        "tone": null,
+        "value": 0.04725405826
+       },
+       "RMSE model": {
+        "text": "0.03262",
+        "tone": null,
+        "value": 0.03262479193
+       },
+       "Significant (5%)": {
+        "text": "yes",
+        "tone": null,
+        "value": true
+       },
+       "Target": {
+        "text": "Log return",
+        "tone": null,
+        "value": "Log return"
+       },
+       "h": {
+        "text": "1",
+        "tone": null,
+        "value": 1
+       },
+       "p-value": {
+        "text": "1.22e-16",
+        "tone": null,
+        "value": 1.220222954e-16
+       }
+      },
+      "entity": "rnn",
+      "highlight": false,
+      "key": "rnn/log_return/1/naive",
+      "label": "RNN",
+      "muted": false
+     },
+     {
+      "cells": {
+       "Benchmark": {
+        "text": "zero",
+        "tone": null,
+        "value": "zero"
+       },
+       "DM statistic": {
+        "text": "1.46",
+        "tone": null,
+        "value": 1.464162231
+       },
+       "Days": {
+        "text": "2,700",
+        "tone": null,
+        "value": 2700
+       },
+       "RMSE / benchmark": {
+        "text": "1.003",
+        "tone": null,
+        "value": 1.002959653
+       },
+       "RMSE benchmark": {
+        "text": "0.03253",
+        "tone": null,
+        "value": 0.03252851881
+       },
+       "RMSE model": {
+        "text": "0.03262",
+        "tone": null,
+        "value": 0.03262479193
+       },
+       "Significant (5%)": {
+        "text": "no",
+        "tone": null,
+        "value": false
+       },
+       "Target": {
+        "text": "Log return",
+        "tone": null,
+        "value": "Log return"
+       },
+       "h": {
+        "text": "1",
+        "tone": null,
+        "value": 1
+       },
+       "p-value": {
+        "text": "0.928",
+        "tone": null,
+        "value": 0.9283669575
+       }
+      },
+      "entity": "rnn",
+      "highlight": false,
+      "key": "rnn/log_return/1/zero",
+      "label": "RNN",
+      "muted": false
+     },
+     {
+      "cells": {
+       "Benchmark": {
+        "text": "naive",
+        "tone": null,
+        "value": "naive"
+       },
+       "DM statistic": {
+        "text": "-8.34",
+        "tone": null,
+        "value": -8.34058594
+       },
+       "Days": {
+        "text": "2,700",
+        "tone": null,
+        "value": 2700
+       },
+       "RMSE / benchmark": {
+        "text": "0.711",
+        "tone": null,
+        "value": 0.7114344821
+       },
+       "RMSE benchmark": {
+        "text": "0.04574",
+        "tone": null,
+        "value": 0.04574045393
+       },
+       "RMSE model": {
+        "text": "0.03254",
+        "tone": null,
+        "value": 0.03254133615
+       },
+       "Significant (5%)": {
+        "text": "yes",
+        "tone": null,
+        "value": true
+       },
+       "Target": {
+        "text": "Log return",
+        "tone": null,
+        "value": "Log return"
+       },
+       "h": {
+        "text": "5",
+        "tone": null,
+        "value": 5
+       },
+       "p-value": {
+        "text": "5.82e-17",
+        "tone": null,
+        "value": 5.816121519e-17
+       }
+      },
+      "entity": "garch",
+      "highlight": false,
+      "key": "garch/log_return/5/naive",
+      "label": "GARCH(1,1)",
+      "muted": false
+     },
+     {
+      "cells": {
+       "Benchmark": {
+        "text": "zero",
+        "tone": null,
+        "value": "zero"
+       },
+       "DM statistic": {
+        "text": "0.63",
+        "tone": null,
+        "value": 0.6334210649
+       },
+       "Days": {
+        "text": "2,700",
+        "tone": null,
+        "value": 2700
+       },
+       "RMSE / benchmark": {
+        "text": "1.000",
+        "tone": null,
+        "value": 1.000493172
+       },
+       "RMSE benchmark": {
+        "text": "0.03253",
+        "tone": null,
+        "value": 0.03252529559
+       },
+       "RMSE model": {
+        "text": "0.03254",
+        "tone": null,
+        "value": 0.03254133615
+       },
+       "Significant (5%)": {
+        "text": "no",
+        "tone": null,
+        "value": false
+       },
+       "Target": {
+        "text": "Log return",
+        "tone": null,
+        "value": "Log return"
+       },
+       "h": {
+        "text": "5",
+        "tone": null,
+        "value": 5
+       },
+       "p-value": {
+        "text": "0.737",
+        "tone": null,
+        "value": 0.7367438092
+       }
+      },
+      "entity": "garch",
+      "highlight": false,
+      "key": "garch/log_return/5/zero",
+      "label": "GARCH(1,1)",
+      "muted": false
+     },
+     {
+      "cells": {
+       "Benchmark": {
+        "text": "naive",
+        "tone": null,
+        "value": "naive"
+       },
+       "DM statistic": {
+        "text": "-8.34",
+        "tone": null,
+        "value": -8.343261422
+       },
+       "Days": {
+        "text": "2,700",
+        "tone": null,
+        "value": 2700
+       },
+       "RMSE / benchmark": {
+        "text": "0.712",
+        "tone": null,
+        "value": 0.7123746788
+       },
+       "RMSE benchmark": {
+        "text": "0.04574",
+        "tone": null,
+        "value": 0.04574045393
+       },
+       "RMSE model": {
+        "text": "0.03258",
+        "tone": null,
+        "value": 0.03258434118
+       },
+       "Significant (5%)": {
+        "text": "yes",
+        "tone": null,
+        "value": true
+       },
+       "Target": {
+        "text": "Log return",
+        "tone": null,
+        "value": "Log return"
+       },
+       "h": {
+        "text": "5",
+        "tone": null,
+        "value": 5
+       },
+       "p-value": {
+        "text": "5.69e-17",
+        "tone": null,
+        "value": 5.689212771e-17
+       }
+      },
+      "entity": "kalman",
+      "highlight": false,
+      "key": "kalman/log_return/5/naive",
+      "label": "Kalman Filter",
+      "muted": false
+     },
+     {
+      "cells": {
+       "Benchmark": {
+        "text": "zero",
+        "tone": null,
+        "value": "zero"
+       },
+       "DM statistic": {
+        "text": "1.16",
+        "tone": null,
+        "value": 1.155064976
+       },
+       "Days": {
+        "text": "2,700",
+        "tone": null,
+        "value": 2700
+       },
+       "RMSE / benchmark": {
+        "text": "1.002",
+        "tone": null,
+        "value": 1.001815374
+       },
+       "RMSE benchmark": {
+        "text": "0.03253",
+        "tone": null,
+        "value": 0.03252529559
+       },
+       "RMSE model": {
+        "text": "0.03258",
+        "tone": null,
+        "value": 0.03258434118
+       },
+       "Significant (5%)": {
+        "text": "no",
+        "tone": null,
+        "value": false
+       },
+       "Target": {
+        "text": "Log return",
+        "tone": null,
+        "value": "Log return"
+       },
+       "h": {
+        "text": "5",
+        "tone": null,
+        "value": 5
+       },
+       "p-value": {
+        "text": "0.876",
+        "tone": null,
+        "value": 0.8759169655
+       }
+      },
+      "entity": "kalman",
+      "highlight": false,
+      "key": "kalman/log_return/5/zero",
+      "label": "Kalman Filter",
+      "muted": false
+     },
+     {
+      "cells": {
+       "Benchmark": {
+        "text": "naive",
+        "tone": null,
+        "value": "naive"
+       },
+       "DM statistic": {
+        "text": "-10.14",
+        "tone": null,
+        "value": -10.1418783
+       },
+       "Days": {
+        "text": "2,698",
+        "tone": null,
+        "value": 2698
+       },
+       "RMSE / benchmark": {
+        "text": "0.715",
+        "tone": null,
+        "value": 0.7152553354
+       },
+       "RMSE benchmark": {
+        "text": "0.04542",
+        "tone": null,
+        "value": 0.0454221622
+       },
+       "RMSE model": {
+        "text": "0.03249",
+        "tone": null,
+        "value": 0.03248844386
+       },
+       "Significant (5%)": {
+        "text": "yes",
+        "tone": null,
+        "value": true
+       },
+       "Target": {
+        "text": "Log return",
+        "tone": null,
+        "value": "Log return"
+       },
+       "h": {
+        "text": "10",
+        "tone": null,
+        "value": 10
+       },
+       "p-value": {
+        "text": "4.77e-24",
+        "tone": null,
+        "value": 4.773903615e-24
+       }
+      },
+      "entity": "garch",
+      "highlight": false,
+      "key": "garch/log_return/10/naive",
+      "label": "GARCH(1,1)",
+      "muted": false
+     },
+     {
+      "cells": {
+       "Benchmark": {
+        "text": "zero",
+        "tone": null,
+        "value": "zero"
+       },
+       "DM statistic": {
+        "text": "0.77",
+        "tone": null,
+        "value": 0.7703906609
+       },
+       "Days": {
+        "text": "2,698",
+        "tone": null,
+        "value": 2698
+       },
+       "RMSE / benchmark": {
+        "text": "1.001",
+        "tone": null,
+        "value": 1.000617085
+       },
+       "RMSE benchmark": {
+        "text": "0.03247",
+        "tone": null,
+        "value": 0.03246840809
+       },
+       "RMSE model": {
+        "text": "0.03249",
+        "tone": null,
+        "value": 0.03248844386
+       },
+       "Significant (5%)": {
+        "text": "no",
+        "tone": null,
+        "value": false
+       },
+       "Target": {
+        "text": "Log return",
+        "tone": null,
+        "value": "Log return"
+       },
+       "h": {
+        "text": "10",
+        "tone": null,
+        "value": 10
+       },
+       "p-value": {
+        "text": "0.779",
+        "tone": null,
+        "value": 0.7794321659
+       }
+      },
+      "entity": "garch",
+      "highlight": false,
+      "key": "garch/log_return/10/zero",
+      "label": "GARCH(1,1)",
+      "muted": false
+     },
+     {
+      "cells": {
+       "Benchmark": {
+        "text": "naive",
+        "tone": null,
+        "value": "naive"
+       },
+       "DM statistic": {
+        "text": "-10.13",
+        "tone": null,
+        "value": -10.13030038
+       },
+       "Days": {
+        "text": "2,698",
+        "tone": null,
+        "value": 2698
+       },
+       "RMSE / benchmark": {
+        "text": "0.716",
+        "tone": null,
+        "value": 0.7160226684
+       },
+       "RMSE benchmark": {
+        "text": "0.04542",
+        "tone": null,
+        "value": 0.0454221622
+       },
+       "RMSE model": {
+        "text": "0.03252",
+        "tone": null,
+        "value": 0.03252329778
+       },
+       "Significant (5%)": {
+        "text": "yes",
+        "tone": null,
+        "value": true
+       },
+       "Target": {
+        "text": "Log return",
+        "tone": null,
+        "value": "Log return"
+       },
+       "h": {
+        "text": "10",
+        "tone": null,
+        "value": 10
+       },
+       "p-value": {
+        "text": "5.35e-24",
+        "tone": null,
+        "value": 5.351044751e-24
+       }
+      },
+      "entity": "kalman",
+      "highlight": false,
+      "key": "kalman/log_return/10/naive",
+      "label": "Kalman Filter",
+      "muted": false
+     },
+     {
+      "cells": {
+       "Benchmark": {
+        "text": "zero",
+        "tone": null,
+        "value": "zero"
+       },
+       "DM statistic": {
+        "text": "1.10",
+        "tone": null,
+        "value": 1.104551771
+       },
+       "Days": {
+        "text": "2,698",
+        "tone": null,
+        "value": 2698
+       },
+       "RMSE / benchmark": {
+        "text": "1.002",
+        "tone": null,
+        "value": 1.001690557
+       },
+       "RMSE benchmark": {
+        "text": "0.03247",
+        "tone": null,
+        "value": 0.03246840809
+       },
+       "RMSE model": {
+        "text": "0.03252",
+        "tone": null,
+        "value": 0.03252329778
+       },
+       "Significant (5%)": {
+        "text": "no",
+        "tone": null,
+        "value": false
+       },
+       "Target": {
+        "text": "Log return",
+        "tone": null,
+        "value": "Log return"
+       },
+       "h": {
+        "text": "10",
+        "tone": null,
+        "value": 10
+       },
+       "p-value": {
+        "text": "0.865",
+        "tone": null,
+        "value": 0.8652738048
+       }
+      },
+      "entity": "kalman",
+      "highlight": false,
+      "key": "kalman/log_return/10/zero",
+      "label": "Kalman Filter",
+      "muted": false
+     },
+     {
+      "cells": {
+       "Benchmark": {
+        "text": "naive",
+        "tone": null,
+        "value": "naive"
+       },
+       "DM statistic": {
+        "text": "1.06",
+        "tone": null,
+        "value": 1.059711589
+       },
+       "Days": {
+        "text": "2,700",
+        "tone": null,
+        "value": 2700
+       },
+       "RMSE / benchmark": {
+        "text": "1.002",
+        "tone": null,
+        "value": 1.001548841
+       },
+       "RMSE benchmark": {
+        "text": "1,420",
+        "tone": null,
+        "value": 1419.928606
+       },
+       "RMSE model": {
+        "text": "1,422",
+        "tone": null,
+        "value": 1422.12785
+       },
+       "Significant (5%)": {
+        "text": "no",
+        "tone": null,
+        "value": false
+       },
+       "Target": {
+        "text": "Price",
+        "tone": null,
+        "value": "Price"
+       },
+       "h": {
+        "text": "1",
+        "tone": null,
+        "value": 1
+       },
+       "p-value": {
+        "text": "0.855",
+        "tone": null,
+        "value": 0.8553146737
+       }
+      },
+      "entity": "garch",
+      "highlight": false,
+      "key": "garch/price/1/naive",
+      "label": "GARCH(1,1)",
+      "muted": false
+     },
+     {
+      "cells": {
+       "Benchmark": {
+        "text": "naive",
+        "tone": null,
+        "value": "naive"
+       },
+       "DM statistic": {
+        "text": "-0.66",
+        "tone": null,
+        "value": -0.6631889808
+       },
+       "Days": {
+        "text": "2,700",
+        "tone": null,
+        "value": 2700
+       },
+       "RMSE / benchmark": {
+        "text": "0.999",
+        "tone": null,
+        "value": 0.9990936328
+       },
+       "RMSE benchmark": {
+        "text": "1,420",
+        "tone": null,
+        "value": 1419.928606
+       },
+       "RMSE model": {
+        "text": "1,419",
+        "tone": null,
+        "value": 1418.641629
+       },
+       "Significant (5%)": {
+        "text": "no",
+        "tone": null,
+        "value": false
+       },
+       "Target": {
+        "text": "Price",
+        "tone": null,
+        "value": "Price"
+       },
+       "h": {
+        "text": "1",
+        "tone": null,
+        "value": 1
+       },
+       "p-value": {
+        "text": "0.254",
+        "tone": null,
+        "value": 0.2536330816
+       }
+      },
+      "entity": "kalman",
+      "highlight": false,
+      "key": "kalman/price/1/naive",
+      "label": "Kalman Filter",
+      "muted": false
+     },
+     {
+      "cells": {
+       "Benchmark": {
+        "text": "naive",
+        "tone": null,
+        "value": "naive"
+       },
+       "DM statistic": {
+        "text": "0.80",
+        "tone": null,
+        "value": 0.7989562092
+       },
+       "Days": {
+        "text": "2,700",
+        "tone": null,
+        "value": 2700
+       },
+       "RMSE / benchmark": {
+        "text": "1.001",
+        "tone": null,
+        "value": 1.001355368
+       },
+       "RMSE benchmark": {
+        "text": "1,420",
+        "tone": null,
+        "value": 1419.928606
+       },
+       "RMSE model": {
+        "text": "1,422",
+        "tone": null,
+        "value": 1421.853132
+       },
+       "Significant (5%)": {
+        "text": "no",
+        "tone": null,
+        "value": false
+       },
+       "Target": {
+        "text": "Price",
+        "tone": null,
+        "value": "Price"
+       },
+       "h": {
+        "text": "1",
+        "tone": null,
+        "value": 1
+       },
+       "p-value": {
+        "text": "0.788",
+        "tone": null,
+        "value": 0.7878069477
+       }
+      },
+      "entity": "lstm",
+      "highlight": false,
+      "key": "lstm/price/1/naive",
+      "label": "LSTM",
+      "muted": false
+     },
+     {
+      "cells": {
+       "Benchmark": {
+        "text": "naive",
+        "tone": null,
+        "value": "naive"
+       },
+       "DM statistic": {
+        "text": "1.27",
+        "tone": null,
+        "value": 1.270929879
+       },
+       "Days": {
+        "text": "2,700",
+        "tone": null,
+        "value": 2700
+       },
+       "RMSE / benchmark": {
+        "text": "1.003",
+        "tone": null,
+        "value": 1.002918842
+       },
+       "RMSE benchmark": {
+        "text": "1,420",
+        "tone": null,
+        "value": 1419.928606
+       },
+       "RMSE model": {
+        "text": "1,424",
+        "tone": null,
+        "value": 1424.073154
+       },
+       "Significant (5%)": {
+        "text": "no",
+        "tone": null,
+        "value": false
+       },
+       "Target": {
+        "text": "Price",
+        "tone": null,
+        "value": "Price"
+       },
+       "h": {
+        "text": "1",
+        "tone": null,
+        "value": 1
+       },
+       "p-value": {
+        "text": "0.898",
+        "tone": null,
+        "value": 0.8980684386
+       }
+      },
+      "entity": "rnn",
+      "highlight": false,
+      "key": "rnn/price/1/naive",
+      "label": "RNN",
+      "muted": false
+     },
+     {
+      "cells": {
+       "Benchmark": {
+        "text": "naive",
+        "tone": null,
+        "value": "naive"
+       },
+       "DM statistic": {
+        "text": "1.33",
+        "tone": null,
+        "value": 1.330773857
+       },
+       "Days": {
+        "text": "2,700",
+        "tone": null,
+        "value": 2700
+       },
+       "RMSE / benchmark": {
+        "text": "1.008",
+        "tone": null,
+        "value": 1.008260918
+       },
+       "RMSE benchmark": {
+        "text": "3,057",
+        "tone": null,
+        "value": 3057.034937
+       },
+       "RMSE model": {
+        "text": "3,082",
+        "tone": null,
+        "value": 3082.288853
+       },
+       "Significant (5%)": {
+        "text": "no",
+        "tone": null,
+        "value": false
+       },
+       "Target": {
+        "text": "Price",
+        "tone": null,
+        "value": "Price"
+       },
+       "h": {
+        "text": "5",
+        "tone": null,
+        "value": 5
+       },
+       "p-value": {
+        "text": "0.908",
+        "tone": null,
+        "value": 0.908312078
+       }
+      },
+      "entity": "garch",
+      "highlight": false,
+      "key": "garch/price/5/naive",
+      "label": "GARCH(1,1)",
+      "muted": false
+     },
+     {
+      "cells": {
+       "Benchmark": {
+        "text": "naive",
+        "tone": null,
+        "value": "naive"
+       },
+       "DM statistic": {
+        "text": "0.10",
+        "tone": null,
+        "value": 0.09903261638
+       },
+       "Days": {
+        "text": "2,700",
+        "tone": null,
+        "value": 2700
+       },
+       "RMSE / benchmark": {
+        "text": "1.000",
+        "tone": null,
+        "value": 1.000057225
+       },
+       "RMSE benchmark": {
+        "text": "3,057",
+        "tone": null,
+        "value": 3057.034937
+       },
+       "RMSE model": {
+        "text": "3,057",
+        "tone": null,
+        "value": 3057.209875
+       },
+       "Significant (5%)": {
+        "text": "no",
+        "tone": null,
+        "value": false
+       },
+       "Target": {
+        "text": "Price",
+        "tone": null,
+        "value": "Price"
+       },
+       "h": {
+        "text": "5",
+        "tone": null,
+        "value": 5
+       },
+       "p-value": {
+        "text": "0.539",
+        "tone": null,
+        "value": 0.5394401362
+       }
+      },
+      "entity": "kalman",
+      "highlight": false,
+      "key": "kalman/price/5/naive",
+      "label": "Kalman Filter",
+      "muted": false
+     },
+     {
+      "cells": {
+       "Benchmark": {
+        "text": "naive",
+        "tone": null,
+        "value": "naive"
+       },
+       "DM statistic": {
+        "text": "1.36",
+        "tone": null,
+        "value": 1.364737782
+       },
+       "Days": {
+        "text": "2,698",
+        "tone": null,
+        "value": 2698
+       },
+       "RMSE / benchmark": {
+        "text": "1.017",
+        "tone": null,
+        "value": 1.016556051
+       },
+       "RMSE benchmark": {
+        "text": "4,333",
+        "tone": null,
+        "value": 4332.743813
+       },
+       "RMSE model": {
+        "text": "4,404",
+        "tone": null,
+        "value": 4404.47694
+       },
+       "Significant (5%)": {
+        "text": "no",
+        "tone": null,
+        "value": false
+       },
+       "Target": {
+        "text": "Price",
+        "tone": null,
+        "value": "Price"
+       },
+       "h": {
+        "text": "10",
+        "tone": null,
+        "value": 10
+       },
+       "p-value": {
+        "text": "0.914",
+        "tone": null,
+        "value": 0.9137753371
+       }
+      },
+      "entity": "garch",
+      "highlight": false,
+      "key": "garch/price/10/naive",
+      "label": "GARCH(1,1)",
+      "muted": false
+     },
+     {
+      "cells": {
+       "Benchmark": {
+        "text": "naive",
+        "tone": null,
+        "value": "naive"
+       },
+       "DM statistic": {
+        "text": "0.33",
+        "tone": null,
+        "value": 0.3256362484
+       },
+       "Days": {
+        "text": "2,698",
+        "tone": null,
+        "value": 2698
+       },
+       "RMSE / benchmark": {
+        "text": "1.000",
+        "tone": null,
+        "value": 1.000126512
+       },
+       "RMSE benchmark": {
+        "text": "4,333",
+        "tone": null,
+        "value": 4332.743813
+       },
+       "RMSE model": {
+        "text": "4,333",
+        "tone": null,
+        "value": 4333.291958
+       },
+       "Significant (5%)": {
+        "text": "no",
+        "tone": null,
+        "value": false
+       },
+       "Target": {
+        "text": "Price",
+        "tone": null,
+        "value": "Price"
+       },
+       "h": {
+        "text": "10",
+        "tone": null,
+        "value": 10
+       },
+       "p-value": {
+        "text": "0.628",
+        "tone": null,
+        "value": 0.6276375776
+       }
+      },
+      "entity": "kalman",
+      "highlight": false,
+      "key": "kalman/price/10/naive",
+      "label": "Kalman Filter",
+      "muted": false
+     }
+    ]
+   },
+   "title": "Walk-forward Diebold\u2013Mariano tests"
+  },
+  {
+   "key": "dev_coverage",
+   "table": {
+    "columns": [
+     {
+      "align": "left",
+      "key": "Target",
+      "label": "Target"
+     },
+     {
+      "align": "right",
+      "key": "h",
+      "label": "h"
+     },
+     {
+      "align": "right",
+      "key": "Nominal",
+      "label": "Nominal"
+     },
+     {
+      "align": "right",
+      "key": "Days",
+      "label": "Days"
+     },
+     {
+      "align": "right",
+      "key": "Coverage",
+      "label": "Coverage"
+     },
+     {
+      "align": "right",
+      "key": "Below",
+      "label": "Below"
+     },
+     {
+      "align": "right",
+      "key": "Above",
+      "label": "Above"
+     },
+     {
+      "align": "right",
+      "key": "Mean width",
+      "label": "Mean width"
+     },
+     {
+      "align": "right",
+      "key": "Kupiec LR",
+      "label": "Kupiec LR"
+     },
+     {
+      "align": "right",
+      "key": "p-value",
+      "label": "p-value"
+     },
+     {
+      "align": "right",
+      "key": "Calibrated (5%)",
+      "label": "Calibrated (5%)"
+     }
+    ],
+    "index_label": "Model",
+    "rows": [
+     {
+      "cells": {
+       "Above": {
+        "text": "57",
+        "tone": null,
+        "value": 57
+       },
+       "Below": {
+        "text": "54",
+        "tone": null,
+        "value": 54
+       },
+       "Calibrated (5%)": {
+        "text": "no",
+        "tone": null,
+        "value": false
+       },
+       "Coverage": {
+        "text": "95.9%",
+        "tone": null,
+        "value": 0.9588888889
+       },
+       "Days": {
+        "text": "2,700",
+        "tone": null,
+        "value": 2700
+       },
+       "Kupiec LR": {
+        "text": "4.77",
+        "tone": null,
+        "value": 4.768568153
+       },
+       "Mean width": {
+        "text": "0.1351",
+        "tone": null,
+        "value": 0.1350831162
+       },
+       "Nominal": {
+        "text": "95%",
+        "tone": null,
+        "value": 0.95
+       },
+       "Target": {
+        "text": "Log return",
+        "tone": null,
+        "value": "Log return"
+       },
+       "h": {
+        "text": "1",
+        "tone": null,
+        "value": 1
+       },
+       "p-value": {
+        "text": "0.029",
+        "tone": null,
+        "value": 0.02898392159
+       }
+      },
+      "entity": "garch",
+      "highlight": false,
+      "key": "garch/log_return/1",
+      "label": "GARCH(1,1)",
+      "muted": false
+     },
+     {
+      "cells": {
+       "Above": {
+        "text": "52",
+        "tone": null,
+        "value": 52
+       },
+       "Below": {
+        "text": "43",
+        "tone": null,
+        "value": 43
+       },
+       "Calibrated (5%)": {
+        "text": "no",
+        "tone": null,
+        "value": false
+       },
+       "Coverage": {
+        "text": "96.5%",
+        "tone": null,
+        "value": 0.9648148148
+       },
+       "Days": {
+        "text": "2,700",
+        "tone": null,
+        "value": 2700
+       },
+       "Kupiec LR": {
+        "text": "13.85",
+        "tone": null,
+        "value": 13.8549657
+       },
+       "Mean width": {
+        "text": "0.151",
+        "tone": null,
+        "value": 0.1509576835
+       },
+       "Nominal": {
+        "text": "95%",
+        "tone": null,
+        "value": 0.95
+       },
+       "Target": {
+        "text": "Log return",
+        "tone": null,
+        "value": "Log return"
+       },
+       "h": {
+        "text": "1",
+        "tone": null,
+        "value": 1
+       },
+       "p-value": {
+        "text": "0.000197",
+        "tone": null,
+        "value": 0.0001974742228
+       }
+      },
+      "entity": "kalman",
+      "highlight": false,
+      "key": "kalman/log_return/1",
+      "label": "Kalman Filter",
+      "muted": false
+     },
+     {
+      "cells": {
+       "Above": {
+        "text": "87",
+        "tone": null,
+        "value": 87
+       },
+       "Below": {
+        "text": "77",
+        "tone": null,
+        "value": 77
+       },
+       "Calibrated (5%)": {
+        "text": "no",
+        "tone": null,
+        "value": false
+       },
+       "Coverage": {
+        "text": "93.9%",
+        "tone": null,
+        "value": 0.9392592593
+       },
+       "Days": {
+        "text": "2,700",
+        "tone": null,
+        "value": 2700
+       },
+       "Kupiec LR": {
+        "text": "6.16",
+        "tone": null,
+        "value": 6.155178932
+       },
+       "Mean width": {
+        "text": "0.1266",
+        "tone": null,
+        "value": 0.1265934369
+       },
+       "Nominal": {
+        "text": "95%",
+        "tone": null,
+        "value": 0.95
+       },
+       "Target": {
+        "text": "Log return",
+        "tone": null,
+        "value": "Log return"
+       },
+       "h": {
+        "text": "1",
+        "tone": null,
+        "value": 1
+       },
+       "p-value": {
+        "text": "0.0131",
+        "tone": null,
+        "value": 0.01310278602
+       }
+      },
+      "entity": "lstm",
+      "highlight": false,
+      "key": "lstm/log_return/1",
+      "label": "LSTM",
+      "muted": false
+     },
+     {
+      "cells": {
+       "Above": {
+        "text": "87",
+        "tone": null,
+        "value": 87
+       },
+       "Below": {
+        "text": "79",
+        "tone": null,
+        "value": 79
+       },
+       "Calibrated (5%)": {
+        "text": "no",
+        "tone": null,
+        "value": false
+       },
+       "Coverage": {
+        "text": "93.9%",
+        "tone": null,
+        "value": 0.9385185185
+       },
+       "Days": {
+        "text": "2,700",
+        "tone": null,
+        "value": 2700
+       },
+       "Kupiec LR": {
+        "text": "7.00",
+        "tone": null,
+        "value": 7.004896697
+       },
+       "Mean width": {
+        "text": "0.1271",
+        "tone": null,
+        "value": 0.1271231846
+       },
+       "Nominal": {
+        "text": "95%",
+        "tone": null,
+        "value": 0.95
+       },
+       "Target": {
+        "text": "Log return",
+        "tone": null,
+        "value": "Log return"
+       },
+       "h": {
+        "text": "1",
+        "tone": null,
+        "value": 1
+       },
+       "p-value": {
+        "text": "0.00813",
+        "tone": null,
+        "value": 0.008128706418
+       }
+      },
+      "entity": "rnn",
+      "highlight": false,
+      "key": "rnn/log_return/1",
+      "label": "RNN",
+      "muted": false
+     },
+     {
+      "cells": {
+       "Above": {
+        "text": "52",
+        "tone": null,
+        "value": 52
+       },
+       "Below": {
+        "text": "47",
+        "tone": null,
+        "value": 47
+       },
+       "Calibrated (5%)": {
+        "text": "no",
+        "tone": null,
+        "value": false
+       },
+       "Coverage": {
+        "text": "96.3%",
+        "tone": null,
+        "value": 0.9633333333
+       },
+       "Days": {
+        "text": "2,700",
+        "tone": null,
+        "value": 2700
+       },
+       "Kupiec LR": {
+        "text": "11.09",
+        "tone": null,
+        "value": 11.09224
+       },
+       "Mean width": {
+        "text": "0.1416",
+        "tone": null,
+        "value": 0.141559032
+       },
+       "Nominal": {
+        "text": "95%",
+        "tone": null,
+        "value": 0.95
+       },
+       "Target": {
+        "text": "Log return",
+        "tone": null,
+        "value": "Log return"
+       },
+       "h": {
+        "text": "5",
+        "tone": null,
+        "value": 5
+       },
+       "p-value": {
+        "text": "0.000867",
+        "tone": null,
+        "value": 0.0008668970786
+       }
+      },
+      "entity": "garch",
+      "highlight": false,
+      "key": "garch/log_return/5",
+      "label": "GARCH(1,1)",
+      "muted": false
+     },
+     {
+      "cells": {
+       "Above": {
+        "text": "53",
+        "tone": null,
+        "value": 53
+       },
+       "Below": {
+        "text": "44",
+        "tone": null,
+        "value": 44
+       },
+       "Calibrated (5%)": {
+        "text": "no",
+        "tone": null,
+        "value": false
+       },
+       "Coverage": {
+        "text": "96.4%",
+        "tone": null,
+        "value": 0.9640740741
+       },
+       "Days": {
+        "text": "2,700",
+        "tone": null,
+        "value": 2700
+       },
+       "Kupiec LR": {
+        "text": "12.43",
+        "tone": null,
+        "value": 12.43082612
+       },
+       "Mean width": {
+        "text": "0.151",
+        "tone": null,
+        "value": 0.1509623425
+       },
+       "Nominal": {
+        "text": "95%",
+        "tone": null,
+        "value": 0.95
+       },
+       "Target": {
+        "text": "Log return",
+        "tone": null,
+        "value": "Log return"
+       },
+       "h": {
+        "text": "5",
+        "tone": null,
+        "value": 5
+       },
+       "p-value": {
+        "text": "0.000422",
+        "tone": null,
+        "value": 0.0004223050556
+       }
+      },
+      "entity": "kalman",
+      "highlight": false,
+      "key": "kalman/log_return/5",
+      "label": "Kalman Filter",
+      "muted": false
+     },
+     {
+      "cells": {
+       "Above": {
+        "text": "53",
+        "tone": null,
+        "value": 53
+       },
+       "Below": {
+        "text": "46",
+        "tone": null,
+        "value": 46
+       },
+       "Calibrated (5%)": {
+        "text": "no",
+        "tone": null,
+        "value": false
+       },
+       "Coverage": {
+        "text": "96.3%",
+        "tone": null,
+        "value": 0.9633061527
+       },
+       "Days": {
+        "text": "2,698",
+        "tone": null,
+        "value": 2698
+       },
+       "Kupiec LR": {
+        "text": "11.04",
+        "tone": null,
+        "value": 11.03654638
+       },
+       "Mean width": {
+        "text": "0.1474",
+        "tone": null,
+        "value": 0.1474126346
+       },
+       "Nominal": {
+        "text": "95%",
+        "tone": null,
+        "value": 0.95
+       },
+       "Target": {
+        "text": "Log return",
+        "tone": null,
+        "value": "Log return"
+       },
+       "h": {
+        "text": "10",
+        "tone": null,
+        "value": 10
+       },
+       "p-value": {
+        "text": "0.000893",
+        "tone": null,
+        "value": 0.0008933312759
+       }
+      },
+      "entity": "garch",
+      "highlight": false,
+      "key": "garch/log_return/10",
+      "label": "GARCH(1,1)",
+      "muted": false
+     },
+     {
+      "cells": {
+       "Above": {
+        "text": "53",
+        "tone": null,
+        "value": 53
+       },
+       "Below": {
+        "text": "42",
+        "tone": null,
+        "value": 42
+       },
+       "Calibrated (5%)": {
+        "text": "no",
+        "tone": null,
+        "value": false
+       },
+       "Coverage": {
+        "text": "96.5%",
+        "tone": null,
+        "value": 0.9647887324
+       },
+       "Days": {
+        "text": "2,698",
+        "tone": null,
+        "value": 2698
+       },
+       "Kupiec LR": {
+        "text": "13.79",
+        "tone": null,
+        "value": 13.79312296
+       },
+       "Mean width": {
+        "text": "0.151",
+        "tone": null,
+        "value": 0.1509810079
+       },
+       "Nominal": {
+        "text": "95%",
+        "tone": null,
+        "value": 0.95
+       },
+       "Target": {
+        "text": "Log return",
+        "tone": null,
+        "value": "Log return"
+       },
+       "h": {
+        "text": "10",
+        "tone": null,
+        "value": 10
+       },
+       "p-value": {
+        "text": "0.000204",
+        "tone": null,
+        "value": 0.00020408189
+       }
+      },
+      "entity": "kalman",
+      "highlight": false,
+      "key": "kalman/log_return/10",
+      "label": "Kalman Filter",
+      "muted": false
+     },
+     {
+      "cells": {
+       "Above": {
+        "text": "57",
+        "tone": null,
+        "value": 57
+       },
+       "Below": {
+        "text": "54",
+        "tone": null,
+        "value": 54
+       },
+       "Calibrated (5%)": {
+        "text": "no",
+        "tone": null,
+        "value": false
+       },
+       "Coverage": {
+        "text": "95.9%",
+        "tone": null,
+        "value": 0.9588888889
+       },
+       "Days": {
+        "text": "2,700",
+        "tone": null,
+        "value": 2700
+       },
+       "Kupiec LR": {
+        "text": "4.77",
+        "tone": null,
+        "value": 4.768568153
+       },
+       "Mean width": {
+        "text": "5,466",
+        "tone": null,
+        "value": 5466.327174
+       },
+       "Nominal": {
+        "text": "95%",
+        "tone": null,
+        "value": 0.95
+       },
+       "Target": {
+        "text": "Price",
+        "tone": null,
+        "value": "Price"
+       },
+       "h": {
+        "text": "1",
+        "tone": null,
+        "value": 1
+       },
+       "p-value": {
+        "text": "0.029",
+        "tone": null,
+        "value": 0.02898392159
+       }
+      },
+      "entity": "garch",
+      "highlight": false,
+      "key": "garch/price/1",
+      "label": "GARCH(1,1)",
+      "muted": false
+     },
+     {
+      "cells": {
+       "Above": {
+        "text": "51",
+        "tone": null,
+        "value": 51
+       },
+       "Below": {
+        "text": "43",
+        "tone": null,
+        "value": 43
+       },
+       "Calibrated (5%)": {
+        "text": "no",
+        "tone": null,
+        "value": false
+       },
+       "Coverage": {
+        "text": "96.5%",
+        "tone": null,
+        "value": 0.9651851852
+       },
+       "Days": {
+        "text": "2,700",
+        "tone": null,
+        "value": 2700
+       },
+       "Kupiec LR": {
+        "text": "14.60",
+        "tone": null,
+        "value": 14.59965714
+       },
+       "Mean width": {
+        "text": "6,290",
+        "tone": null,
+        "value": 6290.413162
+       },
+       "Nominal": {
+        "text": "95%",
+        "tone": null,
+        "value": 0.95
+       },
+       "Target": {
+        "text": "Price",
+        "tone": null,
+        "value": "Price"
+       },
+       "h": {
+        "text": "1",
+        "tone": null,
+        "value": 1
+       },
+       "p-value": {
+        "text": "0.000133",
+        "tone": null,
+        "value": 0.0001329387289
+       }
+      },
+      "entity": "kalman",
+      "highlight": false,
+      "key": "kalman/price/1",
+      "label": "Kalman Filter",
+      "muted": false
+     },
+     {
+      "cells": {
+       "Above": {
+        "text": "87",
+        "tone": null,
+        "value": 87
+       },
+       "Below": {
+        "text": "77",
+        "tone": null,
+        "value": 77
+       },
+       "Calibrated (5%)": {
+        "text": "no",
+        "tone": null,
+        "value": false
+       },
+       "Coverage": {
+        "text": "93.9%",
+        "tone": null,
+        "value": 0.9392592593
+       },
+       "Days": {
+        "text": "2,700",
+        "tone": null,
+        "value": 2700
+       },
+       "Kupiec LR": {
+        "text": "6.16",
+        "tone": null,
+        "value": 6.155178932
+       },
+       "Mean width": {
+        "text": "4,962",
+        "tone": null,
+        "value": 4962.442723
+       },
+       "Nominal": {
+        "text": "95%",
+        "tone": null,
+        "value": 0.95
+       },
+       "Target": {
+        "text": "Price",
+        "tone": null,
+        "value": "Price"
+       },
+       "h": {
+        "text": "1",
+        "tone": null,
+        "value": 1
+       },
+       "p-value": {
+        "text": "0.0131",
+        "tone": null,
+        "value": 0.01310278602
+       }
+      },
+      "entity": "lstm",
+      "highlight": false,
+      "key": "lstm/price/1",
+      "label": "LSTM",
+      "muted": false
+     },
+     {
+      "cells": {
+       "Above": {
+        "text": "87",
+        "tone": null,
+        "value": 87
+       },
+       "Below": {
+        "text": "79",
+        "tone": null,
+        "value": 79
+       },
+       "Calibrated (5%)": {
+        "text": "no",
+        "tone": null,
+        "value": false
+       },
+       "Coverage": {
+        "text": "93.9%",
+        "tone": null,
+        "value": 0.9385185185
+       },
+       "Days": {
+        "text": "2,700",
+        "tone": null,
+        "value": 2700
+       },
+       "Kupiec LR": {
+        "text": "7.00",
+        "tone": null,
+        "value": 7.004896697
+       },
+       "Mean width": {
+        "text": "4,978",
+        "tone": null,
+        "value": 4977.627657
+       },
+       "Nominal": {
+        "text": "95%",
+        "tone": null,
+        "value": 0.95
+       },
+       "Target": {
+        "text": "Price",
+        "tone": null,
+        "value": "Price"
+       },
+       "h": {
+        "text": "1",
+        "tone": null,
+        "value": 1
+       },
+       "p-value": {
+        "text": "0.00813",
+        "tone": null,
+        "value": 0.008128706418
+       }
+      },
+      "entity": "rnn",
+      "highlight": false,
+      "key": "rnn/price/1",
+      "label": "RNN",
+      "muted": false
+     },
+     {
+      "cells": {
+       "Above": {
+        "text": "55",
+        "tone": null,
+        "value": 55
+       },
+       "Below": {
+        "text": "58",
+        "tone": null,
+        "value": 58
+       },
+       "Calibrated (5%)": {
+        "text": "no",
+        "tone": null,
+        "value": false
+       },
+       "Coverage": {
+        "text": "95.8%",
+        "tone": null,
+        "value": 0.9581481481
+       },
+       "Days": {
+        "text": "2,700",
+        "tone": null,
+        "value": 2700
+       },
+       "Kupiec LR": {
+        "text": "3.99",
+        "tone": null,
+        "value": 3.985703885
+       },
+       "Mean width": {
+        "text": "1.268e+04",
+        "tone": null,
+        "value": 12679.44335
+       },
+       "Nominal": {
+        "text": "95%",
+        "tone": null,
+        "value": 0.95
+       },
+       "Target": {
+        "text": "Price",
+        "tone": null,
+        "value": "Price"
+       },
+       "h": {
+        "text": "5",
+        "tone": null,
+        "value": 5
+       },
+       "p-value": {
+        "text": "0.0459",
+        "tone": null,
+        "value": 0.04588792415
+       }
+      },
+      "entity": "garch",
+      "highlight": false,
+      "key": "garch/price/5",
+      "label": "GARCH(1,1)",
+      "muted": false
+     },
+     {
+      "cells": {
+       "Above": {
+        "text": "50",
+        "tone": null,
+        "value": 50
+       },
+       "Below": {
+        "text": "41",
+        "tone": null,
+        "value": 41
+       },
+       "Calibrated (5%)": {
+        "text": "no",
+        "tone": null,
+        "value": false
+       },
+       "Coverage": {
+        "text": "96.6%",
+        "tone": null,
+        "value": 0.9662962963
+       },
+       "Days": {
+        "text": "2,700",
+        "tone": null,
+        "value": 2700
+       },
+       "Kupiec LR": {
+        "text": "16.97",
+        "tone": null,
+        "value": 16.96691717
+       },
+       "Mean width": {
+        "text": "1.361e+04",
+        "tone": null,
+        "value": 13606.34378
+       },
+       "Nominal": {
+        "text": "95%",
+        "tone": null,
+        "value": 0.95
+       },
+       "Target": {
+        "text": "Price",
+        "tone": null,
+        "value": "Price"
+       },
+       "h": {
+        "text": "5",
+        "tone": null,
+        "value": 5
+       },
+       "p-value": {
+        "text": "3.8e-05",
+        "tone": null,
+        "value": 3.803686178e-05
+       }
+      },
+      "entity": "kalman",
+      "highlight": false,
+      "key": "kalman/price/5",
+      "label": "Kalman Filter",
+      "muted": false
+     },
+     {
+      "cells": {
+       "Above": {
+        "text": "71",
+        "tone": null,
+        "value": 71
+       },
+       "Below": {
+        "text": "58",
+        "tone": null,
+        "value": 58
+       },
+       "Calibrated (5%)": {
+        "text": "yes",
+        "tone": null,
+        "value": true
+       },
+       "Coverage": {
+        "text": "95.2%",
+        "tone": null,
+        "value": 0.952186805
+       },
+       "Days": {
+        "text": "2,698",
+        "tone": null,
+        "value": 2698
+       },
+       "Kupiec LR": {
+        "text": "0.28",
+        "tone": null,
+        "value": 0.2754602175
+       },
+       "Mean width": {
+        "text": "1.864e+04",
+        "tone": null,
+        "value": 18641.4449
+       },
+       "Nominal": {
+        "text": "95%",
+        "tone": null,
+        "value": 0.95
+       },
+       "Target": {
+        "text": "Price",
+        "tone": null,
+        "value": "Price"
+       },
+       "h": {
+        "text": "10",
+        "tone": null,
+        "value": 10
+       },
+       "p-value": {
+        "text": "0.6",
+        "tone": null,
+        "value": 0.5996923082
+       }
+      },
+      "entity": "garch",
+      "highlight": false,
+      "key": "garch/price/10",
+      "label": "GARCH(1,1)",
+      "muted": false
+     },
+     {
+      "cells": {
+       "Above": {
+        "text": "61",
+        "tone": null,
+        "value": 61
+       },
+       "Below": {
+        "text": "41",
+        "tone": null,
+        "value": 41
+       },
+       "Calibrated (5%)": {
+        "text": "no",
+        "tone": null,
+        "value": false
+       },
+       "Coverage": {
+        "text": "96.2%",
+        "tone": null,
+        "value": 0.9621942179
+       },
+       "Days": {
+        "text": "2,698",
+        "tone": null,
+        "value": 2698
+       },
+       "Kupiec LR": {
+        "text": "9.19",
+        "tone": null,
+        "value": 9.190075839
+       },
+       "Mean width": {
+        "text": "1.922e+04",
+        "tone": null,
+        "value": 19219.68551
+       },
+       "Nominal": {
+        "text": "95%",
+        "tone": null,
+        "value": 0.95
+       },
+       "Target": {
+        "text": "Price",
+        "tone": null,
+        "value": "Price"
+       },
+       "h": {
+        "text": "10",
+        "tone": null,
+        "value": 10
+       },
+       "p-value": {
+        "text": "0.00243",
+        "tone": null,
+        "value": 0.00243330808
+       }
+      },
+      "entity": "kalman",
+      "highlight": false,
+      "key": "kalman/price/10",
+      "label": "Kalman Filter",
+      "muted": false
+     }
+    ]
+   },
+   "title": "Walk-forward 95% interval coverage"
+  },
+  {
+   "key": "dev_break_even",
+   "table": {
+    "columns": [
+     {
+      "align": "left",
+      "key": "Target",
+      "label": "Target"
+     },
+     {
+      "align": "right",
+      "key": "h",
+      "label": "h"
+     },
+     {
+      "align": "right",
+      "key": "Sharpe, no cost",
+      "label": "Sharpe, no cost"
+     },
+     {
+      "align": "right",
+      "key": "Sharpe at 0.1%",
+      "label": "Sharpe at 0.1%"
+     },
+     {
+      "align": "right",
+      "key": "B&H Sharpe",
+      "label": "B&H Sharpe"
+     },
+     {
+      "align": "right",
+      "key": "Beats B&H",
+      "label": "Beats B&H"
+     },
+     {
+      "align": "right",
+      "key": "Turnover",
+      "label": "Turnover"
+     },
+     {
+      "align": "right",
+      "key": "Break-even cost",
+      "label": "Break-even cost"
+     },
+     {
+      "align": "left",
+      "key": "Status",
+      "label": "Status"
+     }
+    ],
+    "index_label": "Model",
+    "rows": [
+     {
+      "cells": {
+       "B&H Sharpe": {
+        "text": "0.96",
+        "tone": null,
+        "value": 0.9644122569
+       },
+       "Beats B&H": {
+        "text": "no",
+        "tone": null,
+        "value": false
+       },
+       "Break-even cost": {
+        "text": "n/a",
+        "tone": null,
+        "value": null
+       },
+       "Sharpe at 0.1%": {
+        "text": "0.58",
+        "tone": "pos",
+        "value": 0.5761021396
+       },
+       "Sharpe, no cost": {
+        "text": "0.58",
+        "tone": "pos",
+        "value": 0.5769830431
+       },
+       "Status": {
+        "text": "profitable at every cost up to 1%",
+        "tone": null,
+        "value": "profitable at every cost up to 1%"
+       },
+       "Target": {
+        "text": "Log return",
+        "tone": null,
+        "value": "Log return"
+       },
+       "Turnover": {
+        "text": "4.0",
+        "tone": null,
+        "value": 4.0
+       },
+       "h": {
+        "text": "1",
+        "tone": null,
+        "value": 1
+       }
+      },
+      "entity": "garch",
+      "highlight": false,
+      "key": "garch/log_return/1",
+      "label": "GARCH(1,1)",
+      "muted": false
+     },
+     {
+      "cells": {
+       "B&H Sharpe": {
+        "text": "0.96",
+        "tone": null,
+        "value": 0.9644122569
+       },
+       "Beats B&H": {
+        "text": "no",
+        "tone": null,
+        "value": false
+       },
+       "Break-even cost": {
+        "text": "n/a",
+        "tone": null,
+        "value": null
+       },
+       "Sharpe at 0.1%": {
+        "text": "0.22",
+        "tone": "pos",
+        "value": 0.2159467906
+       },
+       "Sharpe, no cost": {
+        "text": "0.23",
+        "tone": "pos",
+        "value": 0.2281962365
+       },
+       "Status": {
+        "text": "profitable at every cost up to 1%",
+        "tone": null,
+        "value": "profitable at every cost up to 1%"
+       },
+       "Target": {
+        "text": "Log return",
+        "tone": null,
+        "value": "Log return"
+       },
+       "Turnover": {
+        "text": "56.0",
+        "tone": null,
+        "value": 56.0
+       },
+       "h": {
+        "text": "1",
+        "tone": null,
+        "value": 1
+       }
+      },
+      "entity": "kalman",
+      "highlight": false,
+      "key": "kalman/log_return/1",
+      "label": "Kalman Filter",
+      "muted": false
+     },
+     {
+      "cells": {
+       "B&H Sharpe": {
+        "text": "0.96",
+        "tone": null,
+        "value": 0.9644122569
+       },
+       "Beats B&H": {
+        "text": "no",
+        "tone": null,
+        "value": false
+       },
+       "Break-even cost": {
+        "text": "0.00%",
+        "tone": null,
+        "value": 0.0
+       },
+       "Sharpe at 0.1%": {
+        "text": "-0.36",
+        "tone": "neg",
+        "value": -0.3608878164
+       },
+       "Sharpe, no cost": {
+        "text": "-0.24",
+        "tone": "neg",
+        "value": -0.2405413544
+       },
+       "Status": {
+        "text": "loses before costs",
+        "tone": null,
+        "value": "loses before costs"
+       },
+       "Target": {
+        "text": "Log return",
+        "tone": null,
+        "value": "Log return"
+       },
+       "Turnover": {
+        "text": "552.0",
+        "tone": null,
+        "value": 552.0
+       },
+       "h": {
+        "text": "1",
+        "tone": null,
+        "value": 1
+       }
+      },
+      "entity": "lstm",
+      "highlight": false,
+      "key": "lstm/log_return/1",
+      "label": "LSTM",
+      "muted": false
+     },
+     {
+      "cells": {
+       "B&H Sharpe": {
+        "text": "0.96",
+        "tone": "muted",
+        "value": 0.9644122569
+       },
+       "Beats B&H": {
+        "text": "no",
+        "tone": "muted",
+        "value": false
+       },
+       "Break-even cost": {
+        "text": "0.10%",
+        "tone": "muted",
+        "value": 0.001015394225
+       },
+       "Sharpe at 0.1%": {
+        "text": "0.01",
+        "tone": "muted",
+        "value": 0.009615298882
+       },
+       "Sharpe, no cost": {
+        "text": "0.63",
+        "tone": "muted",
+        "value": 0.6336696812
+       },
+       "Status": {
+        "text": "break-even",
+        "tone": "muted",
+        "value": "break-even"
+       },
+       "Target": {
+        "text": "Log return",
+        "tone": "muted",
+        "value": "Log return"
+       },
+       "Turnover": {
+        "text": "2,836.0",
+        "tone": "muted",
+        "value": 2836.0
+       },
+       "h": {
+        "text": "1",
+        "tone": "muted",
+        "value": 1
+       }
+      },
+      "entity": "naive (baseline)",
+      "highlight": false,
+      "key": "naive/log_return/1",
+      "label": "Naive (baseline)",
+      "muted": true
+     },
+     {
+      "cells": {
+       "B&H Sharpe": {
+        "text": "0.96",
+        "tone": null,
+        "value": 0.9644122569
+       },
+       "Beats B&H": {
+        "text": "no",
+        "tone": null,
+        "value": false
+       },
+       "Break-even cost": {
+        "text": "0.00%",
+        "tone": null,
+        "value": 0.0
+       },
+       "Sharpe at 0.1%": {
+        "text": "-0.66",
+        "tone": "neg",
+        "value": -0.6606446002
+       },
+       "Sharpe, no cost": {
+        "text": "-0.20",
+        "tone": "neg",
+        "value": -0.1985449201
+       },
+       "Status": {
+        "text": "loses before costs",
+        "tone": null,
+        "value": "loses before costs"
+       },
+       "Target": {
+        "text": "Log return",
+        "tone": null,
+        "value": "Log return"
+       },
+       "Turnover": {
+        "text": "2,108.0",
+        "tone": null,
+        "value": 2108.0
+       },
+       "h": {
+        "text": "1",
+        "tone": null,
+        "value": 1
+       }
+      },
+      "entity": "rnn",
+      "highlight": false,
+      "key": "rnn/log_return/1",
+      "label": "RNN",
+      "muted": false
+     },
+     {
+      "cells": {
+       "B&H Sharpe": {
+        "text": "0.95",
+        "tone": null,
+        "value": 0.9535592732
+       },
+       "Beats B&H": {
+        "text": "no",
+        "tone": null,
+        "value": false
+       },
+       "Break-even cost": {
+        "text": "n/a",
+        "tone": null,
+        "value": null
+       },
+       "Sharpe at 0.1%": {
+        "text": "0.58",
+        "tone": "pos",
+        "value": 0.5799621086
+       },
+       "Sharpe, no cost": {
+        "text": "0.58",
+        "tone": "pos",
+        "value": 0.5808431608
+       },
+       "Status": {
+        "text": "profitable at every cost up to 1%",
+        "tone": null,
+        "value": "profitable at every cost up to 1%"
+       },
+       "Target": {
+        "text": "Log return",
+        "tone": null,
+        "value": "Log return"
+       },
+       "Turnover": {
+        "text": "4.0",
+        "tone": null,
+        "value": 4.0
+       },
+       "h": {
+        "text": "5",
+        "tone": null,
+        "value": 5
+       }
+      },
+      "entity": "garch",
+      "highlight": false,
+      "key": "garch/log_return/5",
+      "label": "GARCH(1,1)",
+      "muted": false
+     },
+     {
+      "cells": {
+       "B&H Sharpe": {
+        "text": "0.95",
+        "tone": null,
+        "value": 0.9535592732
+       },
+       "Beats B&H": {
+        "text": "no",
+        "tone": null,
+        "value": false
+       },
+       "Break-even cost": {
+        "text": "n/a",
+        "tone": null,
+        "value": null
+       },
+       "Sharpe at 0.1%": {
+        "text": "0.22",
+        "tone": "pos",
+        "value": 0.221532555
+       },
+       "Sharpe, no cost": {
+        "text": "0.23",
+        "tone": "pos",
+        "value": 0.2277371855
+       },
+       "Status": {
+        "text": "profitable at every cost up to 1%",
+        "tone": null,
+        "value": "profitable at every cost up to 1%"
+       },
+       "Target": {
+        "text": "Log return",
+        "tone": null,
+        "value": "Log return"
+       },
+       "Turnover": {
+        "text": "27.2",
+        "tone": null,
+        "value": 27.2
+       },
+       "h": {
+        "text": "5",
+        "tone": null,
+        "value": 5
+       }
+      },
+      "entity": "kalman",
+      "highlight": false,
+      "key": "kalman/log_return/5",
+      "label": "Kalman Filter",
+      "muted": false
+     },
+     {
+      "cells": {
+       "B&H Sharpe": {
+        "text": "0.95",
+        "tone": "muted",
+        "value": 0.9535592732
+       },
+       "Beats B&H": {
+        "text": "no",
+        "tone": "muted",
+        "value": false
+       },
+       "Break-even cost": {
+        "text": "0.20%",
+        "tone": "muted",
+        "value": 0.002044609049
+       },
+       "Sharpe at 0.1%": {
+        "text": "0.26",
+        "tone": "muted",
+        "value": 0.2625821286
+       },
+       "Sharpe, no cost": {
+        "text": "0.51",
+        "tone": "muted",
+        "value": 0.5139178032
+       },
+       "Status": {
+        "text": "break-even",
+        "tone": "muted",
+        "value": "break-even"
+       },
+       "Target": {
+        "text": "Log return",
+        "tone": "muted",
+        "value": "Log return"
+       },
+       "Turnover": {
+        "text": "558.4",
+        "tone": "muted",
+        "value": 558.4
+       },
+       "h": {
+        "text": "5",
+        "tone": "muted",
+        "value": 5
+       }
+      },
+      "entity": "naive (baseline)",
+      "highlight": false,
+      "key": "naive/log_return/5",
+      "label": "Naive (baseline)",
+      "muted": true
+     },
+     {
+      "cells": {
+       "B&H Sharpe": {
+        "text": "0.95",
+        "tone": null,
+        "value": 0.9531573954
+       },
+       "Beats B&H": {
+        "text": "no",
+        "tone": null,
+        "value": false
+       },
+       "Break-even cost": {
+        "text": "n/a",
+        "tone": null,
+        "value": null
+       },
+       "Sharpe at 0.1%": {
+        "text": "0.56",
+        "tone": "pos",
+        "value": 0.5634320758
+       },
+       "Sharpe, no cost": {
+        "text": "0.56",
+        "tone": "pos",
+        "value": 0.5643132734
+       },
+       "Status": {
+        "text": "profitable at every cost up to 1%",
+        "tone": null,
+        "value": "profitable at every cost up to 1%"
+       },
+       "Target": {
+        "text": "Log return",
+        "tone": null,
+        "value": "Log return"
+       },
+       "Turnover": {
+        "text": "4.0",
+        "tone": null,
+        "value": 4.0
+       },
+       "h": {
+        "text": "10",
+        "tone": null,
+        "value": 10
+       }
+      },
+      "entity": "garch",
+      "highlight": false,
+      "key": "garch/log_return/10",
+      "label": "GARCH(1,1)",
+      "muted": false
+     },
+     {
+      "cells": {
+       "B&H Sharpe": {
+        "text": "0.95",
+        "tone": null,
+        "value": 0.9531573954
+       },
+       "Beats B&H": {
+        "text": "no",
+        "tone": null,
+        "value": false
+       },
+       "Break-even cost": {
+        "text": "n/a",
+        "tone": null,
+        "value": null
+       },
+       "Sharpe at 0.1%": {
+        "text": "0.22",
+        "tone": "pos",
+        "value": 0.2157677865
+       },
+       "Sharpe, no cost": {
+        "text": "0.22",
+        "tone": "pos",
+        "value": 0.2208649607
+       },
+       "Status": {
+        "text": "profitable at every cost up to 1%",
+        "tone": null,
+        "value": "profitable at every cost up to 1%"
+       },
+       "Target": {
+        "text": "Log return",
+        "tone": null,
+        "value": "Log return"
+       },
+       "Turnover": {
+        "text": "22.4",
+        "tone": null,
+        "value": 22.4
+       },
+       "h": {
+        "text": "10",
+        "tone": null,
+        "value": 10
+       }
+      },
+      "entity": "kalman",
+      "highlight": false,
+      "key": "kalman/log_return/10",
+      "label": "Kalman Filter",
+      "muted": false
+     },
+     {
+      "cells": {
+       "B&H Sharpe": {
+        "text": "0.95",
+        "tone": "muted",
+        "value": 0.9531573954
+       },
+       "Beats B&H": {
+        "text": "no",
+        "tone": "muted",
+        "value": false
+       },
+       "Break-even cost": {
+        "text": "0.22%",
+        "tone": "muted",
+        "value": 0.002197658177
+       },
+       "Sharpe at 0.1%": {
+        "text": "0.22",
+        "tone": "muted",
+        "value": 0.2217357172
+       },
+       "Sharpe, no cost": {
+        "text": "0.41",
+        "tone": "muted",
+        "value": 0.4069201292
+       },
+       "Status": {
+        "text": "break-even",
+        "tone": "muted",
+        "value": "break-even"
+       },
+       "Target": {
+        "text": "Log return",
+        "tone": "muted",
+        "value": "Log return"
+       },
+       "Turnover": {
+        "text": "269.8",
+        "tone": "muted",
+        "value": 269.8
+       },
+       "h": {
+        "text": "10",
+        "tone": "muted",
+        "value": 10
+       }
+      },
+      "entity": "naive (baseline)",
+      "highlight": false,
+      "key": "naive/log_return/10",
+      "label": "Naive (baseline)",
+      "muted": true
+     },
+     {
+      "cells": {
+       "B&H Sharpe": {
+        "text": "0.96",
+        "tone": null,
+        "value": 0.9644122569
+       },
+       "Beats B&H": {
+        "text": "no",
+        "tone": null,
+        "value": false
+       },
+       "Break-even cost": {
+        "text": "n/a",
+        "tone": null,
+        "value": null
+       },
+       "Sharpe at 0.1%": {
+        "text": "0.58",
+        "tone": "pos",
+        "value": 0.5761021396
+       },
+       "Sharpe, no cost": {
+        "text": "0.58",
+        "tone": "pos",
+        "value": 0.5769830431
+       },
+       "Status": {
+        "text": "profitable at every cost up to 1%",
+        "tone": null,
+        "value": "profitable at every cost up to 1%"
+       },
+       "Target": {
+        "text": "Price",
+        "tone": null,
+        "value": "Price"
+       },
+       "Turnover": {
+        "text": "4.0",
+        "tone": null,
+        "value": 4.0
+       },
+       "h": {
+        "text": "1",
+        "tone": null,
+        "value": 1
+       }
+      },
+      "entity": "garch",
+      "highlight": false,
+      "key": "garch/price/1",
+      "label": "GARCH(1,1)",
+      "muted": false
+     },
+     {
+      "cells": {
+       "B&H Sharpe": {
+        "text": "0.96",
+        "tone": null,
+        "value": 0.9644122569
+       },
+       "Beats B&H": {
+        "text": "no",
+        "tone": null,
+        "value": false
+       },
+       "Break-even cost": {
+        "text": "0.00%",
+        "tone": null,
+        "value": 0.0
+       },
+       "Sharpe at 0.1%": {
+        "text": "-1.27",
+        "tone": "neg",
+        "value": -1.265707211
+       },
+       "Sharpe, no cost": {
+        "text": "-0.66",
+        "tone": "neg",
+        "value": -0.6562658562
+       },
+       "Status": {
+        "text": "loses before costs",
+        "tone": null,
+        "value": "loses before costs"
+       },
+       "Target": {
+        "text": "Price",
+        "tone": null,
+        "value": "Price"
+       },
+       "Turnover": {
+        "text": "2,776.0",
+        "tone": null,
+        "value": 2776.0
+       },
+       "h": {
+        "text": "1",
+        "tone": null,
+        "value": 1
+       }
+      },
+      "entity": "kalman",
+      "highlight": false,
+      "key": "kalman/price/1",
+      "label": "Kalman Filter",
+      "muted": false
+     },
+     {
+      "cells": {
+       "B&H Sharpe": {
+        "text": "0.96",
+        "tone": null,
+        "value": 0.9644122569
+       },
+       "Beats B&H": {
+        "text": "no",
+        "tone": null,
+        "value": false
+       },
+       "Break-even cost": {
+        "text": "0.00%",
+        "tone": null,
+        "value": 0.0
+       },
+       "Sharpe at 0.1%": {
+        "text": "-0.36",
+        "tone": "neg",
+        "value": -0.3608878164
+       },
+       "Sharpe, no cost": {
+        "text": "-0.24",
+        "tone": "neg",
+        "value": -0.2405413544
+       },
+       "Status": {
+        "text": "loses before costs",
+        "tone": null,
+        "value": "loses before costs"
+       },
+       "Target": {
+        "text": "Price",
+        "tone": null,
+        "value": "Price"
+       },
+       "Turnover": {
+        "text": "552.0",
+        "tone": null,
+        "value": 552.0
+       },
+       "h": {
+        "text": "1",
+        "tone": null,
+        "value": 1
+       }
+      },
+      "entity": "lstm",
+      "highlight": false,
+      "key": "lstm/price/1",
+      "label": "LSTM",
+      "muted": false
+     },
+     {
+      "cells": {
+       "B&H Sharpe": {
+        "text": "0.96",
+        "tone": "muted",
+        "value": 0.9644122569
+       },
+       "Beats B&H": {
+        "text": "no",
+        "tone": "muted",
+        "value": false
+       },
+       "Break-even cost": {
+        "text": "n/a",
+        "tone": "muted",
+        "value": null
+       },
+       "Sharpe at 0.1%": {
+        "text": "n/a",
+        "tone": "muted",
+        "value": null
+       },
+       "Sharpe, no cost": {
+        "text": "n/a",
+        "tone": "muted",
+        "value": null
+       },
+       "Status": {
+        "text": "undefined",
+        "tone": "muted",
+        "value": "undefined"
+       },
+       "Target": {
+        "text": "Price",
+        "tone": "muted",
+        "value": "Price"
+       },
+       "Turnover": {
+        "text": "0.0",
+        "tone": "muted",
+        "value": 0.0
+       },
+       "h": {
+        "text": "1",
+        "tone": "muted",
+        "value": 1
+       }
+      },
+      "entity": "naive (baseline)",
+      "highlight": false,
+      "key": "naive/price/1",
+      "label": "Naive (baseline)",
+      "muted": true
+     },
+     {
+      "cells": {
+       "B&H Sharpe": {
+        "text": "0.96",
+        "tone": null,
+        "value": 0.9644122569
+       },
+       "Beats B&H": {
+        "text": "no",
+        "tone": null,
+        "value": false
+       },
+       "Break-even cost": {
+        "text": "0.00%",
+        "tone": null,
+        "value": 0.0
+       },
+       "Sharpe at 0.1%": {
+        "text": "-0.66",
+        "tone": "neg",
+        "value": -0.6606446002
+       },
+       "Sharpe, no cost": {
+        "text": "-0.20",
+        "tone": "neg",
+        "value": -0.1985449201
+       },
+       "Status": {
+        "text": "loses before costs",
+        "tone": null,
+        "value": "loses before costs"
+       },
+       "Target": {
+        "text": "Price",
+        "tone": null,
+        "value": "Price"
+       },
+       "Turnover": {
+        "text": "2,108.0",
+        "tone": null,
+        "value": 2108.0
+       },
+       "h": {
+        "text": "1",
+        "tone": null,
+        "value": 1
+       }
+      },
+      "entity": "rnn",
+      "highlight": false,
+      "key": "rnn/price/1",
+      "label": "RNN",
+      "muted": false
+     },
+     {
+      "cells": {
+       "B&H Sharpe": {
+        "text": "0.95",
+        "tone": null,
+        "value": 0.9535592732
+       },
+       "Beats B&H": {
+        "text": "no",
+        "tone": null,
+        "value": false
+       },
+       "Break-even cost": {
+        "text": "n/a",
+        "tone": null,
+        "value": null
+       },
+       "Sharpe at 0.1%": {
+        "text": "0.58",
+        "tone": "pos",
+        "value": 0.5799621086
+       },
+       "Sharpe, no cost": {
+        "text": "0.58",
+        "tone": "pos",
+        "value": 0.5808431608
+       },
+       "Status": {
+        "text": "profitable at every cost up to 1%",
+        "tone": null,
+        "value": "profitable at every cost up to 1%"
+       },
+       "Target": {
+        "text": "Price",
+        "tone": null,
+        "value": "Price"
+       },
+       "Turnover": {
+        "text": "4.0",
+        "tone": null,
+        "value": 4.0
+       },
+       "h": {
+        "text": "5",
+        "tone": null,
+        "value": 5
+       }
+      },
+      "entity": "garch",
+      "highlight": false,
+      "key": "garch/price/5",
+      "label": "GARCH(1,1)",
+      "muted": false
+     },
+     {
+      "cells": {
+       "B&H Sharpe": {
+        "text": "0.95",
+        "tone": null,
+        "value": 0.9535592732
+       },
+       "Beats B&H": {
+        "text": "no",
+        "tone": null,
+        "value": false
+       },
+       "Break-even cost": {
+        "text": "0.00%",
+        "tone": null,
+        "value": 0.0
+       },
+       "Sharpe at 0.1%": {
+        "text": "-0.78",
+        "tone": "neg",
+        "value": -0.7797460364
+       },
+       "Sharpe, no cost": {
+        "text": "-0.53",
+        "tone": "neg",
+        "value": -0.5308945204
+       },
+       "Status": {
+        "text": "loses before costs",
+        "tone": null,
+        "value": "loses before costs"
+       },
+       "Target": {
+        "text": "Price",
+        "tone": null,
+        "value": "Price"
+       },
+       "Turnover": {
+        "text": "555.2",
+        "tone": null,
+        "value": 555.2
+       },
+       "h": {
+        "text": "5",
+        "tone": null,
+        "value": 5
+       }
+      },
+      "entity": "kalman",
+      "highlight": false,
+      "key": "kalman/price/5",
+      "label": "Kalman Filter",
+      "muted": false
+     },
+     {
+      "cells": {
+       "B&H Sharpe": {
+        "text": "0.95",
+        "tone": "muted",
+        "value": 0.9535592732
+       },
+       "Beats B&H": {
+        "text": "no",
+        "tone": "muted",
+        "value": false
+       },
+       "Break-even cost": {
+        "text": "n/a",
+        "tone": "muted",
+        "value": null
+       },
+       "Sharpe at 0.1%": {
+        "text": "n/a",
+        "tone": "muted",
+        "value": null
+       },
+       "Sharpe, no cost": {
+        "text": "n/a",
+        "tone": "muted",
+        "value": null
+       },
+       "Status": {
+        "text": "undefined",
+        "tone": "muted",
+        "value": "undefined"
+       },
+       "Target": {
+        "text": "Price",
+        "tone": "muted",
+        "value": "Price"
+       },
+       "Turnover": {
+        "text": "0.0",
+        "tone": "muted",
+        "value": 0.0
+       },
+       "h": {
+        "text": "5",
+        "tone": "muted",
+        "value": 5
+       }
+      },
+      "entity": "naive (baseline)",
+      "highlight": false,
+      "key": "naive/price/5",
+      "label": "Naive (baseline)",
+      "muted": true
+     },
+     {
+      "cells": {
+       "B&H Sharpe": {
+        "text": "0.95",
+        "tone": null,
+        "value": 0.9531573954
+       },
+       "Beats B&H": {
+        "text": "no",
+        "tone": null,
+        "value": false
+       },
+       "Break-even cost": {
+        "text": "n/a",
+        "tone": null,
+        "value": null
+       },
+       "Sharpe at 0.1%": {
+        "text": "0.56",
+        "tone": "pos",
+        "value": 0.5634320758
+       },
+       "Sharpe, no cost": {
+        "text": "0.56",
+        "tone": "pos",
+        "value": 0.5643132734
+       },
+       "Status": {
+        "text": "profitable at every cost up to 1%",
+        "tone": null,
+        "value": "profitable at every cost up to 1%"
+       },
+       "Target": {
+        "text": "Price",
+        "tone": null,
+        "value": "Price"
+       },
+       "Turnover": {
+        "text": "4.0",
+        "tone": null,
+        "value": 4.0
+       },
+       "h": {
+        "text": "10",
+        "tone": null,
+        "value": 10
+       }
+      },
+      "entity": "garch",
+      "highlight": false,
+      "key": "garch/price/10",
+      "label": "GARCH(1,1)",
+      "muted": false
+     },
+     {
+      "cells": {
+       "B&H Sharpe": {
+        "text": "0.95",
+        "tone": null,
+        "value": 0.9531573954
+       },
+       "Beats B&H": {
+        "text": "no",
+        "tone": null,
+        "value": false
+       },
+       "Break-even cost": {
+        "text": "0.00%",
+        "tone": null,
+        "value": 0.0
+       },
+       "Sharpe at 0.1%": {
+        "text": "-0.63",
+        "tone": "neg",
+        "value": -0.633811803
+       },
+       "Sharpe, no cost": {
+        "text": "-0.45",
+        "tone": "neg",
+        "value": -0.4524531504
+       },
+       "Status": {
+        "text": "loses before costs",
+        "tone": null,
+        "value": "loses before costs"
+       },
+       "Target": {
+        "text": "Price",
+        "tone": null,
+        "value": "Price"
+       },
+       "Turnover": {
+        "text": "266.2",
+        "tone": null,
+        "value": 266.2
+       },
+       "h": {
+        "text": "10",
+        "tone": null,
+        "value": 10
+       }
+      },
+      "entity": "kalman",
+      "highlight": false,
+      "key": "kalman/price/10",
+      "label": "Kalman Filter",
+      "muted": false
+     },
+     {
+      "cells": {
+       "B&H Sharpe": {
+        "text": "0.95",
+        "tone": "muted",
+        "value": 0.9531573954
+       },
+       "Beats B&H": {
+        "text": "no",
+        "tone": "muted",
+        "value": false
+       },
+       "Break-even cost": {
+        "text": "n/a",
+        "tone": "muted",
+        "value": null
+       },
+       "Sharpe at 0.1%": {
+        "text": "n/a",
+        "tone": "muted",
+        "value": null
+       },
+       "Sharpe, no cost": {
+        "text": "n/a",
+        "tone": "muted",
+        "value": null
+       },
+       "Status": {
+        "text": "undefined",
+        "tone": "muted",
+        "value": "undefined"
+       },
+       "Target": {
+        "text": "Price",
+        "tone": "muted",
+        "value": "Price"
+       },
+       "Turnover": {
+        "text": "0.0",
+        "tone": "muted",
+        "value": 0.0
+       },
+       "h": {
+        "text": "10",
+        "tone": "muted",
+        "value": 10
+       }
+      },
+      "entity": "naive (baseline)",
+      "highlight": false,
+      "key": "naive/price/10",
+      "label": "Naive (baseline)",
+      "muted": true
+     }
+    ]
+   },
+   "title": "Cost sensitivity and break-even cost (development data)"
   }
  ],
  "verdicts": [
@@ -15066,6 +21444,22 @@
    "text": "0 strategies make money on the holdout, beat buy-and-hold after costs and also made money in walk-forward.",
    "title": "Beat buy-and-hold after costs, consistently?",
    "tone": "neg"
+  },
+  {
+   "answer": "No",
+   "detail": "Closest: Kalman Filter, h = 1, at 1.002 \u00d7 the zero forecast's RMSE (p = 0.829). The gain over naive comes from shrinking towards zero, not from reading the next move.",
+   "key": "random_walk",
+   "text": "0 of 8 log-return models are significantly better than forecasting a zero return (Diebold\u2013Mariano, 5%). In walk-forward: 0 of 8.",
+   "title": "Beat a zero-return forecast (random walk)?",
+   "tone": "neg"
+  },
+  {
+   "answer": "Yes",
+   "detail": "h = 1: 95.6% (p = 0.69); h = 5: 95.6% (p = 0.69); h = 10: 96.7% (p = 0.256).",
+   "key": "intervals",
+   "text": "GARCH's log-return intervals pass Kupiec's test at 3 of 3 horizons.",
+   "title": "Are GARCH's 95% intervals calibrated?",
+   "tone": "pos"
   }
  ]
 }
