@@ -1,0 +1,352 @@
+[
+ {
+  "config_file": "configs/models/garch.yaml",
+  "key": "garch",
+  "kind": "forecaster",
+  "label": "GARCH(1,1)",
+  "note": "Constant mean + GARCH(1,1) volatility. Its strength is the forecast interval, not the direction; on price it gives a drift line.",
+  "settings": [
+   {
+    "key": "init_variance",
+    "value": "unconditional"
+   },
+   {
+    "key": "dist",
+    "value": "normal"
+   },
+   {
+    "key": "interval_level",
+    "value": 0.95
+   },
+   {
+    "key": "min_train_obs",
+    "value": 250
+   },
+   {
+    "key": "scale",
+    "value": 100.0
+   },
+   {
+    "key": "init_denominator_tol",
+    "value": 1e-06
+   },
+   {
+    "key": "min_return_std",
+    "value": 1e-10
+   }
+  ]
+ },
+ {
+  "config_file": "configs/models/kalman.yaml",
+  "key": "kalman",
+  "kind": "forecaster",
+  "label": "Kalman Filter",
+  "note": "Local-level state-space model, variances fitted by maximum likelihood; uses filtered states only, so no look-ahead.",
+  "settings": [
+   {
+    "key": "state_model",
+    "value": "local_level"
+   },
+   {
+    "key": "price_space",
+    "value": "log"
+   },
+   {
+    "key": "interval_level",
+    "value": 0.95
+   },
+   {
+    "key": "min_train_size",
+    "value": 30
+   },
+   {
+    "key": "maxiter",
+    "value": 200
+   }
+  ]
+ },
+ {
+  "config_file": "configs/models/rnn.yaml",
+  "key": "rnn",
+  "kind": "forecaster",
+  "label": "RNN",
+  "note": "Recurrent network (2 layers, 16 units) on the last 20 log returns, early-stopped on the latest part of the training window.",
+  "settings": [
+   {
+    "key": "n_layers",
+    "value": 2
+   },
+   {
+    "key": "hidden_size",
+    "value": 16
+   },
+   {
+    "key": "window",
+    "value": 20
+   },
+   {
+    "key": "dropout",
+    "value": 0.0
+   },
+   {
+    "key": "learning_rate",
+    "value": 0.001
+   },
+   {
+    "key": "batch_size",
+    "value": 32
+   },
+   {
+    "key": "max_epochs",
+    "value": 200
+   },
+   {
+    "key": "patience",
+    "value": 10
+   },
+   {
+    "key": "min_delta",
+    "value": 0.0
+   },
+   {
+    "key": "grad_clip",
+    "value": 1.0
+   },
+   {
+    "key": "val_fraction",
+    "value": 0.15
+   },
+   {
+    "key": "min_fit_samples",
+    "value": 32
+   },
+   {
+    "key": "interval_level",
+    "value": 0.95
+   },
+   {
+    "key": "collapse_threshold",
+    "value": 0.1
+   },
+   {
+    "key": "seed",
+    "value": 42
+   }
+  ]
+ },
+ {
+  "config_file": "configs/models/lstm.yaml",
+  "key": "lstm",
+  "kind": "forecaster",
+  "label": "LSTM",
+  "note": "LSTM (input, forget and output gates), same 20-return window and early stopping as the RNN.",
+  "settings": [
+   {
+    "key": "n_layers",
+    "value": 2
+   },
+   {
+    "key": "hidden_size",
+    "value": 16
+   },
+   {
+    "key": "window",
+    "value": 20
+   },
+   {
+    "key": "dropout",
+    "value": 0.0
+   },
+   {
+    "key": "learning_rate",
+    "value": 0.001
+   },
+   {
+    "key": "batch_size",
+    "value": 32
+   },
+   {
+    "key": "max_epochs",
+    "value": 200
+   },
+   {
+    "key": "patience",
+    "value": 10
+   },
+   {
+    "key": "min_delta",
+    "value": 0.0
+   },
+   {
+    "key": "grad_clip",
+    "value": 1.0
+   },
+   {
+    "key": "val_fraction",
+    "value": 0.15
+   },
+   {
+    "key": "min_fit_samples",
+    "value": 32
+   },
+   {
+    "key": "interval_level",
+    "value": 0.95
+   },
+   {
+    "key": "collapse_threshold",
+    "value": 0.1
+   },
+   {
+    "key": "seed",
+    "value": 42
+   }
+  ]
+ },
+ {
+  "config_file": "configs/models/rnn_dir.yaml",
+  "key": "rnn_dir",
+  "kind": "classifier",
+  "label": "RNN direction classifier",
+  "note": "RNN with a softmax output: predicts down / flat / up instead of a number.",
+  "settings": [
+   {
+    "key": "n_layers",
+    "value": 2
+   },
+   {
+    "key": "hidden_size",
+    "value": 16
+   },
+   {
+    "key": "dropout",
+    "value": 0.0
+   },
+   {
+    "key": "window",
+    "value": 20
+   },
+   {
+    "key": "learning_rate",
+    "value": 0.001
+   },
+   {
+    "key": "batch_size",
+    "value": 32
+   },
+   {
+    "key": "max_epochs",
+    "value": 200
+   },
+   {
+    "key": "patience",
+    "value": 10
+   },
+   {
+    "key": "min_delta",
+    "value": 0.0
+   },
+   {
+    "key": "grad_clip",
+    "value": 1.0
+   },
+   {
+    "key": "val_fraction",
+    "value": 0.15
+   },
+   {
+    "key": "min_fit_samples",
+    "value": 32
+   },
+   {
+    "key": "class_weighting",
+    "value": "inverse_frequency"
+   },
+   {
+    "key": "band_k",
+    "value": 0.25
+   },
+   {
+    "key": "collapse_share",
+    "value": 0.95
+   },
+   {
+    "key": "seed",
+    "value": 42
+   }
+  ]
+ },
+ {
+  "config_file": "configs/models/lstm_dir.yaml",
+  "key": "lstm_dir",
+  "kind": "classifier",
+  "label": "LSTM direction classifier",
+  "note": "LSTM with a softmax output: predicts down / flat / up instead of a number.",
+  "settings": [
+   {
+    "key": "n_layers",
+    "value": 2
+   },
+   {
+    "key": "hidden_size",
+    "value": 16
+   },
+   {
+    "key": "dropout",
+    "value": 0.0
+   },
+   {
+    "key": "window",
+    "value": 20
+   },
+   {
+    "key": "learning_rate",
+    "value": 0.001
+   },
+   {
+    "key": "batch_size",
+    "value": 32
+   },
+   {
+    "key": "max_epochs",
+    "value": 200
+   },
+   {
+    "key": "patience",
+    "value": 10
+   },
+   {
+    "key": "min_delta",
+    "value": 0.0
+   },
+   {
+    "key": "grad_clip",
+    "value": 1.0
+   },
+   {
+    "key": "val_fraction",
+    "value": 0.15
+   },
+   {
+    "key": "min_fit_samples",
+    "value": 32
+   },
+   {
+    "key": "class_weighting",
+    "value": "inverse_frequency"
+   },
+   {
+    "key": "band_k",
+    "value": 0.25
+   },
+   {
+    "key": "collapse_share",
+    "value": 0.95
+   },
+   {
+    "key": "seed",
+    "value": 42
+   }
+  ]
+ }
+]

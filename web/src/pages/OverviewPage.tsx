@@ -87,6 +87,9 @@ export default function OverviewPage() {
             <Link to="/compare" className="inline-flex h-11 items-center gap-2 border border-rule px-5 text-sm font-semibold text-ink hover:bg-raised">
               Compare models
             </Link>
+            <Link to="/findings" className="inline-flex h-11 items-center gap-2 px-2 text-sm font-semibold text-accent-ink underline-offset-4 hover:underline">
+              Read the findings <ArrowRight className="size-4" aria-hidden />
+            </Link>
           </div>
           {meta.data && <Edition meta={meta.data} />}
         </article>

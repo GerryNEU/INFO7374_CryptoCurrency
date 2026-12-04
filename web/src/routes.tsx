@@ -6,6 +6,8 @@ const OverviewPage = lazy(() => import('@/pages/OverviewPage'))
 const ForecastPage = lazy(() => import('@/pages/ForecastPage'))
 const BacktestPage = lazy(() => import('@/pages/BacktestPage'))
 const ComparePage = lazy(() => import('@/pages/ComparePage'))
+const ModelsPage = lazy(() => import('@/pages/ModelsPage'))
+const FindingsPage = lazy(() => import('@/pages/FindingsPage'))
 
 export function AppRoutes() {
   return (
@@ -15,6 +17,8 @@ export function AppRoutes() {
         <Route path="/forecast" element={<ForecastPage />} />
         <Route path="/backtest" element={<BacktestPage />} />
         <Route path="/compare" element={<ComparePage />} />
+        <Route path="/models" element={<ModelsPage />} />
+        <Route path="/findings" element={<FindingsPage />} />
         <Route path="*" element={<OverviewPage />} />
       </Routes>
     </Suspense>

@@ -68,3 +68,20 @@ def validate(body: RunRequestIn, state=Depends(core)) -> dict[str, Any]:
 def validate_backtest(knobs: BacktestKnobs = Depends(knobs_query), state=Depends(core)) -> dict[str, Any]:
     issues = validate_knobs(knobs, settings=state.settings)
     return {"issues": [{"field": i.field, "message": i.message} for i in issues]}
+
+
+@router.get("/models")
+def models() -> list[dict[str, Any]]:
+    """Selectable models and the settings they run with, from the registry (spec 014 FR-001)."""
+    return views.models_view()
+
+
+@router.get("/findings")
+def findings() -> dict[str, Any]:
+    """Frozen holdout conclusions and development results, read from reports/ only (spec 014 FR-002).
+
+    No market data is loaded, so this route is not behind the development-mode lock: it shows results
+    the recorded holdout run already wrote.
+    """
+    from src.app.findings import findings_view
+    return findings_view()

@@ -11,7 +11,9 @@ import { axe } from 'vitest-axe'
 import { AppShell } from '@/components/layout/AppShell'
 import BacktestPage from '@/pages/BacktestPage'
 import ComparePage from '@/pages/ComparePage'
+import FindingsPage from '@/pages/FindingsPage'
 import ForecastPage from '@/pages/ForecastPage'
+import ModelsPage from '@/pages/ModelsPage'
 import OverviewPage from '@/pages/OverviewPage'
 import { useResults } from '@/state/results'
 import { useUi } from '@/state/ui'
@@ -48,6 +50,8 @@ const PAGES: { name: string; route: string; page: ReactElement; ready: () => Pro
     ready: () => screen.findByRole('heading', { level: 1, name: fx.leaderboard.view.header.title }),
   },
   { name: 'Forecast (empty)', route: '/forecast', page: <ForecastPage />, ready: () => screen.findByText('Choose the inputs and press Run forecast') },
+  { name: 'Models', route: '/models', page: <ModelsPage />, ready: () => screen.findByRole('heading', { level: 2, name: 'GARCH(1,1)' }) },
+  { name: 'Findings', route: '/findings', page: <FindingsPage />, ready: () => screen.findByRole('heading', { level: 2, name: 'The answers' }) },
 ]
 
 describe.each(['dark', 'light'] as const)('accessibility (%s theme)', (theme) => {

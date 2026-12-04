@@ -5,8 +5,13 @@ The primary front end of the project: a React single-page app (`web/`) over a Fa
 figures from the same view layer (`src/app/views.py`), and a test runs the Streamlit page and checks
 that it shows exactly the KPI texts the API returns.
 
-Screenshots were taken on synthetic data (`python -m tests.api.e2e_server`) with tiny networks, so the
-numbers are illustrative only.
+**Real data.** [`real/`](real/) holds screenshots taken on live Yahoo Finance data in development
+mode (used in the final report, section 8): [overview](real/overview.png), [forecast](real/forecast.png),
+[night edition](real/forecast-night.png), [backtest](real/backtest.png), [classifier](real/classifier.png),
+[compare](real/compare.png), [models](real/models.png), [findings](real/findings.png).
+
+The table below was taken on synthetic data (`python -m tests.api.e2e_server`) with tiny networks, so
+its numbers are illustrative only.
 
 | Page | Paper (default) | Night |
 |---|---|---|

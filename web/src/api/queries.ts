@@ -3,7 +3,7 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useDebounced } from '@/lib/useDebounced'
 import { api } from './client'
-import type { BacktestResponse, CompareEstimate, ComparisonBody, ComparisonResponse, Knobs, Meta, Overview, RunRequest, RunResponse, Validation } from './types'
+import type { BacktestResponse, CompareEstimate, ComparisonBody, ComparisonResponse, FindingsView, Knobs, Meta, ModelInfo, Overview, RunRequest, RunResponse, Validation } from './types'
 
 export const DEBOUNCE_MS = 250
 
@@ -81,4 +81,12 @@ export function useLeaderboard(id: string | null, knobs: Knobs | null, basis: 'n
     staleTime: Infinity,
     retry: false,
   })
+}
+
+export function useModels() {
+  return useQuery({ queryKey: ['models'], queryFn: ({ signal }) => api.get<ModelInfo[]>('/models', undefined, signal), staleTime: Infinity })
+}
+
+export function useFindings() {
+  return useQuery({ queryKey: ['findings'], queryFn: ({ signal }) => api.get<FindingsView>('/findings', undefined, signal), staleTime: Infinity })
 }
