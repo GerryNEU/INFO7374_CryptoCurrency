@@ -12,7 +12,7 @@ report (section 8).
 |---|---|
 | Overview: lead story, markets-at-a-glance box, coin panels, feature columns | ![](real/overview.png) |
 | Forecast: KPIs vs naive, actual vs forecast with interval band, range presets, crosshair | ![](real/forecast.png) |
-| Forecast, night edition | ![](real/forecast-night.png) |
+| Forecast, light theme (for projectors and print) | ![](real/forecast-light.png) |
 | Direction classifier: scores, confusion matrix | ![](real/classifier.png) |
 | Backtest: net/gross/buy-and-hold equity, drawdown, exposure panels synced on time and crosshair | ![](real/backtest.png) |
 | Compare: Sharpe ranking, net equity overlay, sortable leaderboard | ![](real/compare.png) |
@@ -26,7 +26,6 @@ report (section 8).
   run setup in a sticky rail so Run is always on screen, Inter for text and JetBrains Mono for every
   figure, rounded hairline panels, one blue accent. The Forecast page leads with the forward forecast
   and its 95% interval; the Sharpe ranking is centred on zero so a negative Sharpe always reads as one.
-  The screenshots below predate this style (they show the earlier broadsheet look).
 - **Colour follows the entity.** Each model keeps one colour on every page (registry order); reference
   series (actual, naive, buy-and-hold) use neutral inks. The print palette passes the data-viz validator
   in both modes (adjacent CVD ΔE ≥ 9.8, normal-vision ΔE ≥ 18.5); text tokens meet WCAG AA (≥ 4.5:1).
