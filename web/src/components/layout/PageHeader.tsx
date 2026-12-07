@@ -11,10 +11,10 @@ export function PageHeader({ header, eyebrow, stale, staleText, actions }: {
   actions?: ReactNode
 }) {
   return (
-    <div className="flex flex-wrap items-end justify-between gap-3 border-b border-border pb-4">
-      <div className="min-w-0 space-y-2">
+    <div className="flex flex-wrap items-end justify-between gap-3">
+      <div className="min-w-0 space-y-1.5">
         <p className="eyebrow">{eyebrow}</p>
-        <h1 className="serif text-[30px] leading-tight font-bold tracking-tight text-ink">{header.title}</h1>
+        <h1 className="text-[22px] leading-tight font-semibold tracking-tight text-ink">{header.title}</h1>
         <div className="flex flex-wrap gap-1.5">
           {header.chips.map((c, i) => (
             <Chip key={c} accent={i === 0}>

@@ -81,7 +81,7 @@ export default function OverviewPage() {
           </p>
           <p className="mt-4 text-xs font-semibold tracking-[0.1em] text-ink uppercase">By the INFO7374 Cryptocurrency Team</p>
           <div className="mt-6 flex flex-wrap gap-3">
-            <Link to="/forecast" className="inline-flex h-11 items-center gap-2 bg-accent px-5 text-sm font-semibold text-accent-contrast hover:opacity-90">
+            <Link to="/forecast" className="inline-flex h-11 items-center gap-2 rounded-lg bg-accent px-5 text-sm font-semibold text-accent-contrast hover:bg-accent-hover">
               Open the forecast workspace <ArrowRight className="size-4" aria-hidden />
             </Link>
             <Link to="/compare" className="inline-flex h-11 items-center gap-2 border border-rule px-5 text-sm font-semibold text-ink hover:bg-raised">

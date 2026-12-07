@@ -1,5 +1,5 @@
 @import '@fontsource-variable/inter';
-@import '@fontsource-variable/source-serif-4';
+@import '@fontsource-variable/jetbrains-mono';
 @import 'tailwindcss';
 @import './theme/tokens.css';
 
@@ -9,15 +9,15 @@
 /* Map the runtime tokens (theme/tokens.css) into Tailwind utilities: bg-surface, text-ink, ... */
 @theme inline {
   --font-sans: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-serif: 'Source Serif 4 Variable', 'Georgia', 'Times New Roman', serif;
-  --font-mono: 'Inter Variable', system-ui, sans-serif;
+  /* the terminal style has no serif: headings that asked for one get the sans */
+  --font-serif: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, 'SF Mono', Menlo, monospace;
 
-  /* square, printed corners */
-  --radius-sm: 1px;
-  --radius-md: 2px;
-  --radius-lg: 2px;
-  --radius-xl: 2px;
-  --radius-2xl: 3px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 10px;
+  --radius-2xl: 12px;
 
   --color-bg: var(--bg);
   --color-surface: var(--surface);
@@ -29,6 +29,7 @@
   --color-muted: var(--ink-muted);
   --color-faint: var(--ink-faint);
   --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
   --color-accent-contrast: var(--accent-contrast);
   --color-rule: var(--rule);
   --color-accent-ink: var(--accent-ink);
@@ -69,24 +70,26 @@
 }
 
 @layer components {
+  /* figures are monospaced, like a trading terminal */
   .num {
+    font-family: var(--font-mono);
     font-variant-numeric: tabular-nums lining-nums;
-    letter-spacing: -0.005em;
+    letter-spacing: -0.01em;
   }
   .serif {
     font-family: var(--font-serif);
   }
-  /* section label: small caps sans, like a newspaper section slug */
+  /* section label: small uppercase sans in the secondary ink */
   .eyebrow {
-    @apply text-[11px] font-bold tracking-[0.14em] text-ink uppercase;
+    @apply text-[11px] font-semibold tracking-[0.08em] text-muted uppercase;
   }
-  /* a "card" is a printed panel: hairline frame, a strong rule on top, no shadow */
+  /* a "card" is a terminal panel: hairline frame, rounded corners, flat in the dark theme */
   .card {
-    @apply min-w-0 border border-border bg-surface;
-    border-top: 2px solid var(--rule);
+    @apply min-w-0 rounded-xl border border-border bg-surface;
+    box-shadow: var(--shadow-card);
   }
   .rule-double {
-    border-bottom: 3px double var(--rule);
+    border-bottom: 1px solid var(--border);
   }
   .skeleton {
     background: linear-gradient(90deg, var(--surface-raised) 0, var(--surface-sunken) 50%, var(--surface-raised) 100%);

@@ -21,11 +21,12 @@ report (section 8).
 
 ## Design decisions
 
-- **Financial-broadsheet style.** Paper-white pages, a centred serif masthead with a date line, a
-  small-caps section nav between rules, serif headlines and decks (Source Serif 4), Inter with tabular
-  figures for data, printed panels (hairline frame, strong top rule, square corners, no shadows), ink
-  primary buttons, a "markets at a glance" data box. It is inspired by financial newspapers; it uses no
-  newspaper's name, logo or licensed typefaces. A night edition is one click away.
+- **Trading-terminal style (spec 017).** Dark by default, with a light theme one click away for
+  projectors and printed reports. One sticky 56 px top bar (brand, sections, job status, theme), the
+  run setup in a sticky rail so Run is always on screen, Inter for text and JetBrains Mono for every
+  figure, rounded hairline panels, one blue accent. The Forecast page leads with the forward forecast
+  and its 95% interval; the Sharpe ranking is centred on zero so a negative Sharpe always reads as one.
+  The screenshots below predate this style (they show the earlier broadsheet look).
 - **Colour follows the entity.** Each model keeps one colour on every page (registry order); reference
   series (actual, naive, buy-and-hold) use neutral inks. The print palette passes the data-viz validator
   in both modes (adjacent CVD ΔE ≥ 9.8, normal-vision ΔE ≥ 18.5); text tokens meet WCAG AA (≥ 4.5:1).

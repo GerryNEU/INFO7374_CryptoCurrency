@@ -11,15 +11,15 @@ export function Workspace({ rail, children, railTitle = 'Inputs' }: { rail: Reac
   const open = useUi((s) => s.drawerOpen)
   const setOpen = useUi((s) => s.setDrawer)
   return (
-    <div className="xl:grid xl:grid-cols-[320px_minmax(0,1fr)] xl:gap-6">
+    <div className="xl:grid xl:grid-cols-[300px_minmax(0,1fr)] xl:gap-5">
       <aside aria-label={railTitle} className="hidden xl:block">
-        <div className="card sticky top-[60px] max-h-[calc(100vh-76px)] overflow-y-auto p-4">
+        <div className="card sticky top-[76px] max-h-[calc(100vh-92px)] overflow-y-auto p-4">
           {rail}
         </div>
       </aside>
       <Dialog.Root open={open} onOpenChange={setOpen}>
         <div className="mb-4 xl:hidden">
-          <Dialog.Trigger className="inline-flex h-9 items-center gap-2 border border-rule bg-surface px-3.5 text-xs font-bold tracking-[0.12em] text-ink uppercase">
+          <Dialog.Trigger className="inline-flex h-10 items-center gap-2 rounded-lg border border-border bg-surface px-3.5 text-sm font-medium text-ink">
             <SlidersHorizontal className="size-4" aria-hidden />
             {railTitle}
           </Dialog.Trigger>
@@ -38,7 +38,7 @@ export function Workspace({ rail, children, railTitle = 'Inputs' }: { rail: Reac
           </Dialog.Content>
         </Dialog.Portal>
       </Dialog.Root>
-      <div className="min-w-0 space-y-5">{children}</div>
+      <div className="min-w-0 space-y-4">{children}</div>
     </div>
   )
 }
