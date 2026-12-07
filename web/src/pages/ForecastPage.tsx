@@ -125,6 +125,7 @@ function ForecasterResult({ view, meta, stale, horizon }: { view: ForecastView; 
       <PageHeader header={view.header} eyebrow="Forecast · out of sample" stale={stale} staleText={meta.texts.stale}
         actions={<ReportDrawer report={view.report} />} />
       {view.holdout_notice && <Callout tone="info">{view.holdout_notice}</Callout>}
+      {view.forward && <ForwardPanel forward={view.forward} format={view.chart.y_format} horizon={horizon} />}
       <KpiStrip kpis={view.kpis} />
       <section className="card p-4" aria-labelledby="chart-title">
         <div className="mb-3 flex items-center gap-2">
@@ -138,17 +139,14 @@ function ForecasterResult({ view, meta, stale, horizon }: { view: ForecastView; 
           format={view.chart.y_format}
           height={420}
           ranges
-          initialRange="1Y"
+          initialRange="3M"
           ariaLabel={`${view.header.title}: actual and forecast ${view.chart.y_label.toLowerCase()} over ${view.chart.series.find((s) => s.key === 'actual')?.points?.length ?? 0} test days`}
         />
       </section>
-      <div className="grid gap-5 2xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-        <section className="card p-4" aria-labelledby="metrics-title">
-          <h2 id="metrics-title" className="mb-3 text-sm font-medium text-ink">{view.metrics_caption}</h2>
-          <DataTable table={view.metrics} caption={view.metrics_caption} />
-        </section>
-        {view.forward && <ForwardPanel forward={view.forward} format={view.chart.y_format} horizon={horizon} />}
-      </div>
+      <section className="card p-4" aria-labelledby="metrics-title">
+        <h2 id="metrics-title" className="mb-3 text-sm font-medium text-ink">{view.metrics_caption}</h2>
+        <DataTable table={view.metrics} caption={view.metrics_caption} />
+      </section>
       <HowToRead lines={view.how_to_read} />
       <DataQuality dq={view.data_quality} />
       <Notes notes={view.notes} />

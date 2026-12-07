@@ -121,11 +121,11 @@ test('768 px: drawer for inputs, no horizontal overflow with results (FR-025)', 
 
 test('theme choice persists across reloads (FR-023)', async ({ page }) => {
   await page.goto('/')
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')          // paper is the default
-  await page.getByRole('button', { name: 'Switch to dark theme' }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')           // the terminal is the default
+  await page.getByRole('button', { name: 'Switch to light theme' }).click()
   await page.reload()
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
-  await expect(page.getByRole('button', { name: 'Switch to light theme' })).toBeVisible()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+  await expect(page.getByRole('button', { name: 'Switch to dark theme' })).toBeVisible()
 })
 
 test('navigating to another page starts at the top', async ({ page }) => {

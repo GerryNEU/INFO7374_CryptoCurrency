@@ -3,7 +3,7 @@
  *
  * Colour follows the entity, never its rank: each model keeps its slot (registry order, the same
  * order as src/app/theme.py ENTITY_ORDER) on every page. Reference series use neutral inks.
- * Broadsheet print palette, validated with the data-viz palette validator (adjacent pairs):
+ * Series palette, validated with the data-viz palette validator (adjacent pairs):
  *   paper on #ffffff: band, chroma, CVD (worst ΔE 9.8), normal-vision (21.4) PASS; the ochre slot is
  *   2.8:1, so every chart has a legend and the same figures are always in a table (relief rule).
  *   night on #121212: band, chroma, CVD (11.2), normal-vision (18.5) and 3:1 contrast PASS.
@@ -34,12 +34,12 @@ export interface ChartChrome {
 
 const CHROME: Record<Theme, ChartChrome> = {
   dark: {
-    surface: '#141414', ink: '#ece9e2', muted: '#a8a49b', grid: '#232220', axis: '#6b675f',
-    crosshair: '#8a857b', pos: '#5fc07a', neg: '#f07a6c', bandFill: 'rgba(75, 155, 230, 0.16)',
+    surface: '#11161d', ink: '#e7ecf2', muted: '#93a0b0', grid: '#1c2430', axis: '#7f8b9b',
+    crosshair: '#7f8b9b', pos: '#3dd68c', neg: '#ff7b7b', bandFill: 'rgba(91, 157, 255, 0.18)',
   },
   light: {
-    surface: '#ffffff', ink: '#111111', muted: '#57534c', grid: '#ece9e2', axis: '#8a857b',
-    crosshair: '#57534c', pos: '#0a7a3c', neg: '#b8332a', bandFill: 'rgba(11, 98, 176, 0.12)',
+    surface: '#ffffff', ink: '#101828', muted: '#475467', grid: '#eaecf0', axis: '#667085',
+    crosshair: '#475467', pos: '#067647', neg: '#b42318', bandFill: 'rgba(37, 99, 235, 0.12)',
   },
 }
 
@@ -77,6 +77,6 @@ export function withAlpha(hex: string, alpha: number): string {
 
 /** One-hue sequential ramp (blue, light → dark) for the confusion matrix. */
 export const SEQUENTIAL: Record<Theme, string[]> = {
-  light: ['#f4f2ec', '#d6e4f2', '#a9c7e6', '#6f9fd1', '#2f6fb0', '#0b4a86'],
-  dark: ['#1c1c1c', '#14304d', '#1c4673', '#285f9a', '#3a7cc0', '#73b0ec'],
+  light: ['#f2f4f7', '#d6e4f2', '#a9c7e6', '#6f9fd1', '#2f6fb0', '#0b4a86'],
+  dark: ['#161c25', '#14304d', '#1c4673', '#285f9a', '#3a7cc0', '#73b0ec'],
 }

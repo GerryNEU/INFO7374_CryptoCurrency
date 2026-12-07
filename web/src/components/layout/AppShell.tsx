@@ -22,16 +22,14 @@ function ThemeToggle() {
     <button
       type="button"
       onClick={toggle}
-      aria-label={`${theme === 'dark' ? 'Paper' : 'Night'}: Switch to ${next} theme`}
-      className="inline-flex h-7 items-center gap-1.5 px-1.5 text-[11px] font-semibold tracking-[0.12em] text-muted uppercase hover:text-ink"
+      aria-label={`Switch to ${next} theme`}
+      title={`Switch to ${next} theme`}
+      className="grid size-9 place-items-center rounded-lg border border-border bg-raised text-muted transition-colors hover:text-ink"
     >
-      {theme === 'dark' ? <Sun className="size-3.5" aria-hidden /> : <Moon className="size-3.5" aria-hidden />}
-      <span aria-hidden>{theme === 'dark' ? 'Paper' : 'Night'}</span>
+      {theme === 'dark' ? <Sun className="size-4" aria-hidden /> : <Moon className="size-4" aria-hidden />}
     </button>
   )
 }
-
-const TODAY = new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })
 
 /** Fade each page in on navigation (≤ 200 ms; none under reduced motion, FR-026). */
 function PageTransition({ children }: { children: ReactNode }) {
@@ -50,8 +48,8 @@ function PageTransition({ children }: { children: ReactNode }) {
 }
 
 /**
- * Broadsheet masthead + page. The query string is carried by every nav link, so pages share inputs
- * and backtest knobs.
+ * Terminal shell: one sticky top bar (brand, sections, job status, theme) over the page. The query
+ * string is carried by every nav link, so pages share inputs and backtest knobs.
  */
 export function AppShell({ children, jobSlot }: { children: ReactNode; jobSlot?: ReactNode }) {
   const { search } = useLocation()
@@ -60,52 +58,41 @@ export function AppShell({ children, jobSlot }: { children: ReactNode; jobSlot?:
       <a href="#main" className="sr-only bg-accent px-3 py-2 text-accent-contrast focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50">
         Skip to content
       </a>
-      <header className="bg-surface">
-        <div className="mx-auto flex h-9 max-w-[1680px] items-center gap-3 border-b border-border px-4 text-[11px] text-muted lg:px-6">
-          <span className="hidden sm:inline">{TODAY}</span>
-          <span aria-hidden className="hidden sm:inline">·</span>
-          <span className="font-semibold tracking-[0.12em] uppercase">Development edition</span>
-          <div className="ml-auto flex items-center gap-3">
+      <header className="sticky top-0 z-40 border-b border-border bg-sunken/95 backdrop-blur">
+        <div className="mx-auto flex min-h-14 max-w-[1680px] flex-wrap items-center gap-x-6 px-4 lg:px-6">
+          <NavLink to={{ pathname: '/', search }} className="flex h-14 items-center gap-2.5 text-ink">
+            <Activity className="size-5 shrink-0 text-accent-ink" strokeWidth={2.25} aria-hidden />
+            <span className="text-[15px] font-semibold tracking-tight whitespace-nowrap">Crypto Forecast Lab</span>
+            <span className="num hidden rounded-md border border-border px-1.5 py-0.5 text-[10px] text-muted sm:inline">INFO7374</span>
+          </NavLink>
+          <div className="ml-auto flex h-14 items-center gap-3 md:order-last">
             {jobSlot}
             <ThemeToggle />
           </div>
-        </div>
-        <div className="mx-auto max-w-[1680px] px-4 pt-5 pb-3 text-center lg:px-6">
-          <NavLink to={{ pathname: '/', search }} className="inline-flex items-center gap-3 text-ink">
-            <Activity className="size-7 shrink-0" strokeWidth={2.25} aria-hidden />
-            <span className="serif text-[34px] leading-none font-bold tracking-tight md:text-[46px]">Crypto Forecast Lab</span>
-          </NavLink>
-          <p className="mt-2 text-[11px] font-semibold tracking-[0.16em] text-muted uppercase">
-            INFO7374 · Trading System Engineering · Cryptocurrency Team
-          </p>
+          <nav aria-label="Main" className="-mx-2 flex w-full items-center overflow-x-auto md:mx-0 md:w-auto">
+            {NAV.map((n) => (
+              <NavLink
+                key={n.to}
+                to={{ pathname: n.to, search }}
+                end={'end' in n ? n.end : undefined}
+                className={({ isActive }) =>
+                  cn(
+                    'relative px-3 py-3 text-[13px] font-medium whitespace-nowrap transition-colors md:py-[18px]',
+                    isActive ? 'text-ink after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:rounded-full after:bg-accent-ink' : 'text-muted hover:text-ink',
+                  )
+                }
+              >
+                {n.label}
+              </NavLink>
+            ))}
+          </nav>
         </div>
       </header>
-      <nav aria-label="Main" className="sticky top-0 z-40 border-y border-rule bg-surface/95 backdrop-blur">
-        <div className="mx-auto flex h-11 max-w-[1680px] items-center justify-center gap-0 overflow-x-auto px-2 lg:px-6">
-          {NAV.map((n) => (
-            <NavLink
-              key={n.to}
-              to={{ pathname: n.to, search }}
-              end={'end' in n ? n.end : undefined}
-              className={({ isActive }) =>
-                cn(
-                  'relative px-2 py-3 text-[11px] font-bold tracking-[0.12em] whitespace-nowrap uppercase transition-colors sm:px-3 sm:text-xs md:px-5',
-                  isActive ? 'text-ink after:absolute after:inset-x-2 sm:after:inset-x-3 after:bottom-0 after:h-[3px] after:bg-ink md:after:inset-x-5' : 'text-muted hover:text-ink',
-                )
-              }
-            >
-              {n.label}
-            </NavLink>
-          ))}
-        </div>
-      </nav>
-      <div aria-hidden className="mx-auto h-px max-w-[1680px]" />
-      <main id="main" tabIndex={-1} className="mx-auto max-w-[1680px] px-4 py-6 outline-none lg:px-6">
+      <main id="main" tabIndex={-1} className="mx-auto max-w-[1680px] px-4 py-5 outline-none lg:px-6">
         <PageTransition>{children}</PageTransition>
       </main>
       <footer className="mx-auto max-w-[1680px] px-4 pb-8 lg:px-6">
-        <div className="rule-double mb-3" />
-        <p className="text-center text-[11px] text-muted">
+        <p className="border-t border-border pt-4 text-[11px] text-muted">
           Daily closes from Yahoo Finance · models scored out of sample against a naive baseline · every backtest pays transaction costs · INFO7374 final project
         </p>
       </footer>

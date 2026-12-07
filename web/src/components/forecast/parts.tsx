@@ -31,32 +31,38 @@ export function renderBold(text: string) {
   )
 }
 
+/**
+ * The run's headline (spec 017): the forecast past the end date, as one big figure with its 95%
+ * interval, beside the last actual values and the forecast point. Every figure is the server's text.
+ */
 export function ForwardPanel({ forward, format, horizon }: { forward: ForwardView; format: 'pct' | 'price'; horizon: number }) {
+  const days = horizon === 1 ? '1 day' : `${horizon} days`
   return (
-    <section className="card p-4" aria-labelledby="forward-title">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h2 id="forward-title" className="eyebrow">Forecast past the end date · unscored</h2>
-          <p className="num mt-2 text-3xl font-semibold tracking-tight text-ink">{forward.y_pred.text}</p>
-          <p className="mt-1 text-xs text-muted">
-            {forward.target_date} · h = {horizon} after {forward.origin_date}
-            {forward.lower && forward.upper && (
-              <>
-                {' '}· 95% interval <span className="num text-ink">{forward.lower.text}</span> to <span className="num text-ink">{forward.upper.text}</span>
-              </>
-            )}
-          </p>
-        </div>
+    <section className="card grid gap-5 p-5 lg:grid-cols-[minmax(260px,1fr)_minmax(0,2fr)]" aria-labelledby="forward-title">
+      <div className="flex min-w-0 flex-col gap-3">
+        <h2 id="forward-title" className="eyebrow">Forecast for {forward.target_date}</h2>
+        <p className="num text-[40px] leading-none font-semibold tracking-tight text-ink">{forward.y_pred.text}</p>
+        <p className="text-xs text-muted">
+          {days} after the last close on <span className="num text-ink">{forward.origin_date}</span> · not scored yet
+        </p>
+        {forward.lower && forward.upper && (
+          <div className="rounded-lg border border-border bg-raised px-3 py-2.5">
+            <p className="text-[11px] text-muted">95% interval</p>
+            <p className="num mt-1 text-sm text-ink">
+              {forward.lower.text} <span className="text-muted">to</span> {forward.upper.text}
+            </p>
+          </div>
+        )}
+        <p className="text-xs leading-relaxed text-muted">{forward.fit_text}</p>
       </div>
       <TimeSeriesChart
-        className="mt-3"
+        className="min-w-0"
         series={[forward.tail, forward.marker]}
         format={format}
-        height={170}
+        height={240}
         legend={false}
         ariaLabel={`Last 60 actual values and the forward forecast ${forward.y_pred.text} for ${forward.target_date}`}
       />
-      <p className="mt-2 text-xs leading-relaxed text-muted">{forward.fit_text}</p>
     </section>
   )
 }

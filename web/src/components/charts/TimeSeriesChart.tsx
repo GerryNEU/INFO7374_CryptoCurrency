@@ -73,7 +73,7 @@ function chartOptions(theme: Theme, format: ValueFormat) {
     layout: {
       background: { type: ColorType.Solid, color: c.surface },
       textColor: c.muted,
-      fontFamily: "'Inter Variable', system-ui, sans-serif",
+      fontFamily: "'JetBrains Mono Variable', ui-monospace, monospace",
       fontSize: 11,
       attributionLogo: false,
     },

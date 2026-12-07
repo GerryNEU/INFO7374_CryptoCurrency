@@ -25,7 +25,7 @@ export function applyTheme(theme: Theme): void {
 export const useUi = create<UiState>()(
   persist(
     (set, get) => ({
-      theme: 'light',
+      theme: 'dark',
       drawerOpen: false,
       setTheme: (theme) => {
         applyTheme(theme)
