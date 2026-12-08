@@ -43,16 +43,23 @@ HOW_TO_READ = {
         "a smaller error than naive.",
         "**Directional accuracy** is the share of days on which the forecast got the sign of the move "
         "right; 50% is a coin flip.",
-        "On **log returns** models beat naive mostly by forecasting values near zero; on **price** they "
-        "match naive, because daily crypto prices are close to a random walk.",
+        "**Naive** means the last value: the last close on **price** (a random walk) and the last daily "
+        "return on **log returns** (persistence). Persistence is a weak bar: forecasting a zero return "
+        "already beats it, so on log returns compare with zero too (Findings).",
+        "**Horizon h**: on price, the forecast is the close h days ahead; on log returns, it is the single "
+        "day's return h days ahead, not the h-day cumulative return.",
+        "The chart shows the last 3 months by default; the KPIs and the table cover the whole evaluation "
+        "period.",
     ],
     "backtest": [
         "The rule goes **long** when the forecast is up and **short** when it is down (flat in long-only "
-        "mode), deciding today and trading at the next close.",
+        "mode). It decides at today's close, fills at the next close and earns the return after that.",
         "**Net** figures pay the transaction cost on every trade; **B&H** is buy-and-hold over the same "
         "days, the benchmark to beat.",
         "**Sharpe** is return per unit of risk (above 0 is better than cash); **max drawdown** is the "
         "worst fall from a peak.",
+        "**Profitable days** counts days with a position whose gross return was positive (not a per-trade "
+        "win rate); **CAGR** is the compound annual growth rate; **cost drag** sums the daily cost returns.",
     ],
     "compare": [
         "Every model is refit on the **same folds** and traded with the **same rule and costs**, so "
@@ -63,10 +70,10 @@ HOW_TO_READ = {
     ],
 }
 
-PCT_MEASURES = ("Total return", "Annual return", "Annual volatility", "Max drawdown", "Time in market",
-                "Mean |exposure|", "Hit rate", "Total cost")
+PCT_MEASURES = ("Total return", "CAGR", "Annual volatility", "Max drawdown", "Time in market",
+                "Mean |exposure|", "Profitable days", "Cost drag (sum)")
 
-SIGNED_MEASURES = ("Total return", "Annual return", "Sharpe", "Calmar")
+SIGNED_MEASURES = ("Total return", "CAGR", "Sharpe", "Calmar")
 
 CLASS_SCORE_LABELS = {"accuracy": "Accuracy", "bal_acc": "Balanced accuracy", "macro_f1": "Macro-F1",
                       "log_loss": "Log loss", "dir_acc": "Directional accuracy (up/down calls)",

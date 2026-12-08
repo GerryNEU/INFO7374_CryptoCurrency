@@ -1,4 +1,4 @@
-import { CandlestickChart, Wallet } from 'lucide-react'
+import { CandlestickChart, Clock, Wallet } from 'lucide-react'
 import { Link } from 'react-router'
 import { ApiError } from '@/api/client'
 import { useBacktest, useMeta, useRun, useValidate } from '@/api/queries'
@@ -97,6 +97,13 @@ function BacktestResult({ view, meta, stale, refreshing }: { view: BacktestView;
   return (
     <div className="space-y-5" aria-busy={refreshing}>
       <PageHeader header={view.header} eyebrow="Backtest · traded at the next bar · after costs" stale={stale} staleText={meta.texts.stale} />
+      <section className="card space-y-2 p-4" aria-label="Result against buy-and-hold">
+        <p className="text-[15px] leading-relaxed font-medium text-ink">{view.verdict}</p>
+        <p className="flex gap-2 text-xs leading-relaxed text-muted">
+          <Clock className="mt-0.5 size-3.5 shrink-0 text-accent-ink" aria-hidden />
+          <span>{view.execution}</span>
+        </p>
+      </section>
       <KpiStrip kpis={view.kpis} />
       <SyncedPanels
         panels={[

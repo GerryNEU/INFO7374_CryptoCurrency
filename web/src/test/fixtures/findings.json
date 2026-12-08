@@ -9999,8 +9999,8 @@
      },
      {
       "align": "right",
-      "key": "Costs",
-      "label": "Costs"
+      "key": "Cost drag (sum)",
+      "label": "Cost drag (sum)"
      },
      {
       "align": "right",
@@ -10032,7 +10032,7 @@
         "tone": "neg",
         "value": -0.1668979652
        },
-       "Costs": {
+       "Cost drag (sum)": {
         "text": "0.20%",
         "tone": null,
         "value": 0.00199293149
@@ -10091,7 +10091,7 @@
         "tone": "neg",
         "value": -0.1668979652
        },
-       "Costs": {
+       "Cost drag (sum)": {
         "text": "0.20%",
         "tone": null,
         "value": 0.00199293149
@@ -10150,7 +10150,7 @@
         "tone": "neg",
         "value": -0.1668979652
        },
-       "Costs": {
+       "Cost drag (sum)": {
         "text": "4.62%",
         "tone": null,
         "value": 0.04621701674
@@ -10209,7 +10209,7 @@
         "tone": "muted",
         "value": -0.1668979652
        },
-       "Costs": {
+       "Cost drag (sum)": {
         "text": "19.41%",
         "tone": "muted",
         "value": 0.1941155659
@@ -10268,7 +10268,7 @@
         "tone": "neg",
         "value": -0.1668979652
        },
-       "Costs": {
+       "Cost drag (sum)": {
         "text": "3.42%",
         "tone": null,
         "value": 0.03416429232
@@ -10327,7 +10327,7 @@
         "tone": "neg",
         "value": -0.1920120731
        },
-       "Costs": {
+       "Cost drag (sum)": {
         "text": "0.20%",
         "tone": null,
         "value": 0.001991754421
@@ -10386,7 +10386,7 @@
         "tone": "neg",
         "value": -0.1920120731
        },
-       "Costs": {
+       "Cost drag (sum)": {
         "text": "0.20%",
         "tone": null,
         "value": 0.001991754421
@@ -10445,7 +10445,7 @@
         "tone": "muted",
         "value": -0.1920120731
        },
-       "Costs": {
+       "Cost drag (sum)": {
         "text": "3.88%",
         "tone": "muted",
         "value": 0.03879896387
@@ -10504,7 +10504,7 @@
         "tone": "neg",
         "value": -0.2250679662
        },
-       "Costs": {
+       "Cost drag (sum)": {
         "text": "0.20%",
         "tone": null,
         "value": 0.00199545279
@@ -10563,7 +10563,7 @@
         "tone": "neg",
         "value": -0.2250679662
        },
-       "Costs": {
+       "Cost drag (sum)": {
         "text": "0.20%",
         "tone": null,
         "value": 0.00199545279
@@ -10622,7 +10622,7 @@
         "tone": "muted",
         "value": -0.2250679662
        },
-       "Costs": {
+       "Cost drag (sum)": {
         "text": "1.98%",
         "tone": "muted",
         "value": 0.01979379173
@@ -10681,7 +10681,7 @@
         "tone": "neg",
         "value": -0.1668979652
        },
-       "Costs": {
+       "Cost drag (sum)": {
         "text": "0.20%",
         "tone": null,
         "value": 0.00199293149
@@ -10740,7 +10740,7 @@
         "tone": "neg",
         "value": -0.1668979652
        },
-       "Costs": {
+       "Cost drag (sum)": {
         "text": "18.19%",
         "tone": null,
         "value": 0.1819217244
@@ -10799,7 +10799,7 @@
         "tone": "neg",
         "value": -0.1668979652
        },
-       "Costs": {
+       "Cost drag (sum)": {
         "text": "4.62%",
         "tone": null,
         "value": 0.04621701674
@@ -10858,7 +10858,7 @@
         "tone": "muted",
         "value": -0.1668979652
        },
-       "Costs": {
+       "Cost drag (sum)": {
         "text": "0.00%",
         "tone": "muted",
         "value": 0.0
@@ -10917,7 +10917,7 @@
         "tone": "neg",
         "value": -0.1668979652
        },
-       "Costs": {
+       "Cost drag (sum)": {
         "text": "3.42%",
         "tone": null,
         "value": 0.03416429232
@@ -10976,7 +10976,7 @@
         "tone": "neg",
         "value": -0.1920120731
        },
-       "Costs": {
+       "Cost drag (sum)": {
         "text": "0.20%",
         "tone": null,
         "value": 0.001991754421
@@ -11035,7 +11035,7 @@
         "tone": "neg",
         "value": -0.1920120731
        },
-       "Costs": {
+       "Cost drag (sum)": {
         "text": "3.72%",
         "tone": null,
         "value": 0.03720050042
@@ -11094,7 +11094,7 @@
         "tone": "muted",
         "value": -0.1920120731
        },
-       "Costs": {
+       "Cost drag (sum)": {
         "text": "0.00%",
         "tone": "muted",
         "value": 0.0
@@ -11153,7 +11153,7 @@
         "tone": "neg",
         "value": -0.2250679662
        },
-       "Costs": {
+       "Cost drag (sum)": {
         "text": "0.20%",
         "tone": null,
         "value": 0.00199545279
@@ -11212,7 +11212,7 @@
         "tone": "neg",
         "value": -0.2250679662
        },
-       "Costs": {
+       "Cost drag (sum)": {
         "text": "2.06%",
         "tone": null,
         "value": 0.02060303434
@@ -11271,7 +11271,7 @@
         "tone": "muted",
         "value": -0.2250679662
        },
-       "Costs": {
+       "Cost drag (sum)": {
         "text": "0.00%",
         "tone": "muted",
         "value": 0.0
@@ -13486,8 +13486,8 @@
      },
      {
       "align": "right",
-      "key": "Annual return",
-      "label": "Annual return"
+      "key": "CAGR",
+      "label": "CAGR"
      },
      {
       "align": "right",
@@ -13506,8 +13506,8 @@
      },
      {
       "align": "right",
-      "key": "Hit rate",
-      "label": "Hit rate"
+      "key": "Profitable days",
+      "label": "Profitable days"
      },
      {
       "align": "right",
@@ -13519,25 +13519,20 @@
     "rows": [
      {
       "cells": {
-       "Annual return": {
-        "text": "+49.4%",
-        "tone": "muted",
-        "value": 0.4939658714
-       },
        "Annual volatility": {
         "text": "61.5%",
         "tone": "muted",
         "value": 0.6147294936
        },
+       "CAGR": {
+        "text": "+49.4%",
+        "tone": "muted",
+        "value": 0.4939658714
+       },
        "Days": {
         "text": "2,700",
         "tone": "muted",
         "value": 2700
-       },
-       "Hit rate": {
-        "text": "51.1%",
-        "tone": "muted",
-        "value": 0.5105594665
        },
        "Max drawdown": {
         "text": "76.6%",
@@ -13553,6 +13548,11 @@
         "text": "+1848.2%",
         "tone": "muted",
         "value": 18.48244057
+       },
+       "Profitable days": {
+        "text": "51.1%",
+        "tone": "muted",
+        "value": 0.5105594665
        },
        "Target": {
         "text": "Log return",
@@ -13573,25 +13573,20 @@
      },
      {
       "cells": {
-       "Annual return": {
-        "text": "+18.1%",
-        "tone": "pos",
-        "value": 0.1807585038
-       },
        "Annual volatility": {
         "text": "61.5%",
         "tone": null,
         "value": 0.6152165057
        },
+       "CAGR": {
+        "text": "+18.1%",
+        "tone": "pos",
+        "value": 0.1807585038
+       },
        "Days": {
         "text": "2,700",
         "tone": null,
         "value": 2700
-       },
-       "Hit rate": {
-        "text": "50.5%",
-        "tone": null,
-        "value": 0.5053723601
        },
        "Max drawdown": {
         "text": "79.6%",
@@ -13607,6 +13602,11 @@
         "text": "+241.8%",
         "tone": "pos",
         "value": 2.418175094
+       },
+       "Profitable days": {
+        "text": "50.5%",
+        "tone": null,
+        "value": 0.5053723601
        },
        "Target": {
         "text": "Log return",
@@ -13627,25 +13627,20 @@
      },
      {
       "cells": {
-       "Annual return": {
-        "text": "-5.4%",
-        "tone": "neg",
-        "value": -0.05417033875
-       },
        "Annual volatility": {
         "text": "61.6%",
         "tone": null,
         "value": 0.6155566196
        },
+       "CAGR": {
+        "text": "-5.4%",
+        "tone": "neg",
+        "value": -0.05417033875
+       },
        "Days": {
         "text": "2,700",
         "tone": null,
         "value": 2700
-       },
-       "Hit rate": {
-        "text": "50.1%",
-        "tone": null,
-        "value": 0.5012967766
        },
        "Max drawdown": {
         "text": "91.1%",
@@ -13661,6 +13656,11 @@
         "text": "-33.8%",
         "tone": "neg",
         "value": -0.3376585364
+       },
+       "Profitable days": {
+        "text": "50.1%",
+        "tone": null,
+        "value": 0.5012967766
        },
        "Target": {
         "text": "Log return",
@@ -13681,25 +13681,20 @@
      },
      {
       "cells": {
-       "Annual return": {
-        "text": "-33.7%",
-        "tone": "neg",
-        "value": -0.3373084835
-       },
        "Annual volatility": {
         "text": "61.6%",
         "tone": null,
         "value": 0.6159711255
        },
+       "CAGR": {
+        "text": "-33.7%",
+        "tone": "neg",
+        "value": -0.3373084835
+       },
        "Days": {
         "text": "2,700",
         "tone": null,
         "value": 2700
-       },
-       "Hit rate": {
-        "text": "48.5%",
-        "tone": null,
-        "value": 0.48536495
        },
        "Max drawdown": {
         "text": "97.1%",
@@ -13715,6 +13710,11 @@
         "text": "-95.2%",
         "tone": "neg",
         "value": -0.9523356144
+       },
+       "Profitable days": {
+        "text": "48.5%",
+        "tone": null,
+        "value": 0.48536495
        },
        "Target": {
         "text": "Log return",
@@ -13735,25 +13735,20 @@
      },
      {
       "cells": {
-       "Annual return": {
-        "text": "-16.5%",
-        "tone": "muted",
-        "value": -0.1654442676
-       },
        "Annual volatility": {
         "text": "61.5%",
         "tone": "muted",
         "value": 0.6146696041
        },
+       "CAGR": {
+        "text": "-16.5%",
+        "tone": "muted",
+        "value": -0.1654442676
+       },
        "Days": {
         "text": "2,700",
         "tone": "muted",
         "value": 2700
-       },
-       "Hit rate": {
-        "text": "50.1%",
-        "tone": "muted",
-        "value": 0.5005557614
        },
        "Max drawdown": {
         "text": "82.4%",
@@ -13769,6 +13764,11 @@
         "text": "-73.8%",
         "tone": "muted",
         "value": -0.737587366
+       },
+       "Profitable days": {
+        "text": "50.1%",
+        "tone": "muted",
+        "value": 0.5005557614
        },
        "Target": {
         "text": "Log return",
@@ -13789,25 +13789,20 @@
      },
      {
       "cells": {
-       "Annual return": {
-        "text": "-45.2%",
-        "tone": "neg",
-        "value": -0.4517610396
-       },
        "Annual volatility": {
         "text": "61.6%",
         "tone": null,
         "value": 0.6157621105
        },
+       "CAGR": {
+        "text": "-45.2%",
+        "tone": "neg",
+        "value": -0.4517610396
+       },
        "Days": {
         "text": "2,700",
         "tone": null,
         "value": 2700
-       },
-       "Hit rate": {
-        "text": "48.8%",
-        "tone": null,
-        "value": 0.4875879956
        },
        "Max drawdown": {
         "text": "99.1%",
@@ -13823,6 +13818,11 @@
         "text": "-98.8%",
         "tone": "neg",
         "value": -0.9882755528
+       },
+       "Profitable days": {
+        "text": "48.8%",
+        "tone": null,
+        "value": 0.4875879956
        },
        "Target": {
         "text": "Log return",
@@ -13843,25 +13843,20 @@
      },
      {
       "cells": {
-       "Annual return": {
-        "text": "+48.4%",
-        "tone": "muted",
-        "value": 0.4838812203
-       },
        "Annual volatility": {
         "text": "61.4%",
         "tone": "muted",
         "value": 0.6143904401
        },
+       "CAGR": {
+        "text": "+48.4%",
+        "tone": "muted",
+        "value": 0.4838812203
+       },
        "Days": {
         "text": "2,704",
         "tone": "muted",
         "value": 2704
-       },
-       "Hit rate": {
-        "text": "51.0%",
-        "tone": "muted",
-        "value": 0.5101738809
        },
        "Max drawdown": {
         "text": "76.6%",
@@ -13877,6 +13872,11 @@
         "text": "+1761.1%",
         "tone": "muted",
         "value": 17.61068614
+       },
+       "Profitable days": {
+        "text": "51.0%",
+        "tone": "muted",
+        "value": 0.5101738809
        },
        "Target": {
         "text": "Log return",
@@ -13897,25 +13897,20 @@
      },
      {
       "cells": {
-       "Annual return": {
-        "text": "+18.4%",
-        "tone": "pos",
-        "value": 0.1836176388
-       },
        "Annual volatility": {
         "text": "61.3%",
         "tone": null,
         "value": 0.6134497843
        },
+       "CAGR": {
+        "text": "+18.4%",
+        "tone": "pos",
+        "value": 0.1836176388
+       },
        "Days": {
         "text": "2,704",
         "tone": null,
         "value": 2704
-       },
-       "Hit rate": {
-        "text": "50.6%",
-        "tone": null,
-        "value": 0.5057343692
        },
        "Max drawdown": {
         "text": "79.6%",
@@ -13931,6 +13926,11 @@
         "text": "+248.6%",
         "tone": "pos",
         "value": 2.48631247
+       },
+       "Profitable days": {
+        "text": "50.6%",
+        "tone": null,
+        "value": 0.5057343692
        },
        "Target": {
         "text": "Log return",
@@ -13951,25 +13951,20 @@
      },
      {
       "cells": {
-       "Annual return": {
-        "text": "-4.3%",
-        "tone": "neg",
-        "value": -0.04349666691
-       },
        "Annual volatility": {
         "text": "59.1%",
         "tone": null,
         "value": 0.5912743551
        },
+       "CAGR": {
+        "text": "-4.3%",
+        "tone": "neg",
+        "value": -0.04349666691
+       },
        "Days": {
         "text": "2,704",
         "tone": null,
         "value": 2704
-       },
-       "Hit rate": {
-        "text": "50.4%",
-        "tone": null,
-        "value": 0.504254532
        },
        "Max drawdown": {
         "text": "90.2%",
@@ -13985,6 +13980,11 @@
         "text": "-28.1%",
         "tone": "neg",
         "value": -0.2806814369
+       },
+       "Profitable days": {
+        "text": "50.4%",
+        "tone": null,
+        "value": 0.504254532
        },
        "Target": {
         "text": "Log return",
@@ -14005,25 +14005,20 @@
      },
      {
       "cells": {
-       "Annual return": {
-        "text": "+3.5%",
-        "tone": "muted",
-        "value": 0.03526206834
-       },
        "Annual volatility": {
         "text": "30.0%",
         "tone": "muted",
         "value": 0.2999754056
        },
+       "CAGR": {
+        "text": "+3.5%",
+        "tone": "muted",
+        "value": 0.03526206834
+       },
        "Days": {
         "text": "2,704",
         "tone": "muted",
         "value": 2704
-       },
-       "Hit rate": {
-        "text": "49.4%",
-        "tone": "muted",
-        "value": 0.4937083642
        },
        "Max drawdown": {
         "text": "55.3%",
@@ -14039,6 +14034,11 @@
         "text": "+29.3%",
         "tone": "muted",
         "value": 0.2926946015
+       },
+       "Profitable days": {
+        "text": "49.4%",
+        "tone": "muted",
+        "value": 0.4937083642
        },
        "Target": {
         "text": "Log return",
@@ -14059,25 +14059,20 @@
      },
      {
       "cells": {
-       "Annual return": {
-        "text": "+48.3%",
-        "tone": "muted",
-        "value": 0.4833496203
-       },
        "Annual volatility": {
         "text": "61.4%",
         "tone": "muted",
         "value": 0.6140527205
        },
+       "CAGR": {
+        "text": "+48.3%",
+        "tone": "muted",
+        "value": 0.4833496203
+       },
        "Days": {
         "text": "2,707",
         "tone": "muted",
         "value": 2707
-       },
-       "Hit rate": {
-        "text": "51.0%",
-        "tone": "muted",
-        "value": 0.5099778271
        },
        "Max drawdown": {
         "text": "76.6%",
@@ -14093,6 +14088,11 @@
         "text": "+1762.2%",
         "tone": "muted",
         "value": 17.62160223
+       },
+       "Profitable days": {
+        "text": "51.0%",
+        "tone": "muted",
+        "value": 0.5099778271
        },
        "Target": {
         "text": "Log return",
@@ -14113,25 +14113,20 @@
      },
      {
       "cells": {
-       "Annual return": {
-        "text": "+17.2%",
-        "tone": "pos",
-        "value": 0.1717199918
-       },
        "Annual volatility": {
         "text": "61.3%",
         "tone": null,
         "value": 0.6126322926
        },
+       "CAGR": {
+        "text": "+17.2%",
+        "tone": "pos",
+        "value": 0.1717199918
+       },
        "Days": {
         "text": "2,707",
         "tone": null,
         "value": 2707
-       },
-       "Hit rate": {
-        "text": "50.5%",
-        "tone": null,
-        "value": 0.5046210721
        },
        "Max drawdown": {
         "text": "79.6%",
@@ -14147,6 +14142,11 @@
         "text": "+223.9%",
         "tone": "pos",
         "value": 2.239125433
+       },
+       "Profitable days": {
+        "text": "50.5%",
+        "tone": null,
+        "value": 0.5046210721
        },
        "Target": {
         "text": "Log return",
@@ -14167,25 +14167,20 @@
      },
      {
       "cells": {
-       "Annual return": {
-        "text": "-4.7%",
-        "tone": "neg",
-        "value": -0.04725955726
-       },
        "Annual volatility": {
         "text": "59.2%",
         "tone": null,
         "value": 0.5915654342
        },
+       "CAGR": {
+        "text": "-4.7%",
+        "tone": "neg",
+        "value": -0.04725955726
+       },
        "Days": {
         "text": "2,707",
         "tone": null,
         "value": 2707
-       },
-       "Hit rate": {
-        "text": "50.6%",
-        "tone": null,
-        "value": 0.5055637982
        },
        "Max drawdown": {
         "text": "90.4%",
@@ -14201,6 +14196,11 @@
         "text": "-30.2%",
         "tone": "neg",
         "value": -0.3016607957
+       },
+       "Profitable days": {
+        "text": "50.6%",
+        "tone": null,
+        "value": 0.5055637982
        },
        "Target": {
         "text": "Log return",
@@ -14221,25 +14221,20 @@
      },
      {
       "cells": {
-       "Annual return": {
-        "text": "+2.5%",
-        "tone": "muted",
-        "value": 0.02475906217
-       },
        "Annual volatility": {
         "text": "19.6%",
         "tone": "muted",
         "value": 0.1964962529
        },
+       "CAGR": {
+        "text": "+2.5%",
+        "tone": "muted",
+        "value": 0.02475906217
+       },
        "Days": {
         "text": "2,707",
         "tone": "muted",
         "value": 2707
-       },
-       "Hit rate": {
-        "text": "48.8%",
-        "tone": "muted",
-        "value": 0.4876822524
        },
        "Max drawdown": {
         "text": "50.0%",
@@ -14255,6 +14250,11 @@
         "text": "+19.9%",
         "tone": "muted",
         "value": 0.1988799148
+       },
+       "Profitable days": {
+        "text": "48.8%",
+        "tone": "muted",
+        "value": 0.4876822524
        },
        "Target": {
         "text": "Log return",
@@ -14275,25 +14275,20 @@
      },
      {
       "cells": {
-       "Annual return": {
-        "text": "+49.4%",
-        "tone": "muted",
-        "value": 0.4939658714
-       },
        "Annual volatility": {
         "text": "61.5%",
         "tone": "muted",
         "value": 0.6147294936
        },
+       "CAGR": {
+        "text": "+49.4%",
+        "tone": "muted",
+        "value": 0.4939658714
+       },
        "Days": {
         "text": "2,700",
         "tone": "muted",
         "value": 2700
-       },
-       "Hit rate": {
-        "text": "51.1%",
-        "tone": "muted",
-        "value": 0.5105594665
        },
        "Max drawdown": {
         "text": "76.6%",
@@ -14309,6 +14304,11 @@
         "text": "+1848.2%",
         "tone": "muted",
         "value": 18.48244057
+       },
+       "Profitable days": {
+        "text": "51.1%",
+        "tone": "muted",
+        "value": 0.5105594665
        },
        "Target": {
         "text": "Price",
@@ -14329,25 +14329,20 @@
      },
      {
       "cells": {
-       "Annual return": {
-        "text": "+18.1%",
-        "tone": "pos",
-        "value": 0.1807585038
-       },
        "Annual volatility": {
         "text": "61.5%",
         "tone": null,
         "value": 0.6152165057
        },
+       "CAGR": {
+        "text": "+18.1%",
+        "tone": "pos",
+        "value": 0.1807585038
+       },
        "Days": {
         "text": "2,700",
         "tone": null,
         "value": 2700
-       },
-       "Hit rate": {
-        "text": "50.5%",
-        "tone": null,
-        "value": 0.5053723601
        },
        "Max drawdown": {
         "text": "79.6%",
@@ -14363,6 +14358,11 @@
         "text": "+241.8%",
         "tone": "pos",
         "value": 2.418175094
+       },
+       "Profitable days": {
+        "text": "50.5%",
+        "tone": null,
+        "value": 0.5053723601
        },
        "Target": {
         "text": "Price",
@@ -14383,25 +14383,20 @@
      },
      {
       "cells": {
-       "Annual return": {
-        "text": "-62.2%",
-        "tone": "neg",
-        "value": -0.6223673255
-       },
        "Annual volatility": {
         "text": "61.5%",
         "tone": null,
         "value": 0.6150283999
        },
+       "CAGR": {
+        "text": "-62.2%",
+        "tone": "neg",
+        "value": -0.6223673255
+       },
        "Days": {
         "text": "2,700",
         "tone": null,
         "value": 2700
-       },
-       "Hit rate": {
-        "text": "49.8%",
-        "tone": null,
-        "value": 0.4983327158
        },
        "Max drawdown": {
         "text": "100.0%",
@@ -14417,6 +14412,11 @@
         "text": "-99.9%",
         "tone": "neg",
         "value": -0.9992561703
+       },
+       "Profitable days": {
+        "text": "49.8%",
+        "tone": null,
+        "value": 0.4983327158
        },
        "Target": {
         "text": "Price",
@@ -14437,25 +14437,20 @@
      },
      {
       "cells": {
-       "Annual return": {
-        "text": "-33.7%",
-        "tone": "neg",
-        "value": -0.3373084835
-       },
        "Annual volatility": {
         "text": "61.6%",
         "tone": null,
         "value": 0.6159711255
        },
+       "CAGR": {
+        "text": "-33.7%",
+        "tone": "neg",
+        "value": -0.3373084835
+       },
        "Days": {
         "text": "2,700",
         "tone": null,
         "value": 2700
-       },
-       "Hit rate": {
-        "text": "48.5%",
-        "tone": null,
-        "value": 0.48536495
        },
        "Max drawdown": {
         "text": "97.1%",
@@ -14471,6 +14466,11 @@
         "text": "-95.2%",
         "tone": "neg",
         "value": -0.9523356144
+       },
+       "Profitable days": {
+        "text": "48.5%",
+        "tone": null,
+        "value": 0.48536495
        },
        "Target": {
         "text": "Price",
@@ -14491,13 +14491,13 @@
      },
      {
       "cells": {
-       "Annual return": {
-        "text": "+0.0%",
+       "Annual volatility": {
+        "text": "0.0%",
         "tone": "muted",
         "value": 0.0
        },
-       "Annual volatility": {
-        "text": "0.0%",
+       "CAGR": {
+        "text": "+0.0%",
         "tone": "muted",
         "value": 0.0
        },
@@ -14505,11 +14505,6 @@
         "text": "2,700",
         "tone": "muted",
         "value": 2700
-       },
-       "Hit rate": {
-        "text": "n/a",
-        "tone": "muted",
-        "value": null
        },
        "Max drawdown": {
         "text": "0.0%",
@@ -14525,6 +14520,11 @@
         "text": "+0.0%",
         "tone": "muted",
         "value": 0.0
+       },
+       "Profitable days": {
+        "text": "n/a",
+        "tone": "muted",
+        "value": null
        },
        "Target": {
         "text": "Price",
@@ -14545,25 +14545,20 @@
      },
      {
       "cells": {
-       "Annual return": {
-        "text": "-45.2%",
-        "tone": "neg",
-        "value": -0.4517610396
-       },
        "Annual volatility": {
         "text": "61.6%",
         "tone": null,
         "value": 0.6157621105
        },
+       "CAGR": {
+        "text": "-45.2%",
+        "tone": "neg",
+        "value": -0.4517610396
+       },
        "Days": {
         "text": "2,700",
         "tone": null,
         "value": 2700
-       },
-       "Hit rate": {
-        "text": "48.8%",
-        "tone": null,
-        "value": 0.4875879956
        },
        "Max drawdown": {
         "text": "99.1%",
@@ -14579,6 +14574,11 @@
         "text": "-98.8%",
         "tone": "neg",
         "value": -0.9882755528
+       },
+       "Profitable days": {
+        "text": "48.8%",
+        "tone": null,
+        "value": 0.4875879956
        },
        "Target": {
         "text": "Price",
@@ -14599,25 +14599,20 @@
      },
      {
       "cells": {
-       "Annual return": {
-        "text": "+48.4%",
-        "tone": "muted",
-        "value": 0.4838812203
-       },
        "Annual volatility": {
         "text": "61.4%",
         "tone": "muted",
         "value": 0.6143904401
        },
+       "CAGR": {
+        "text": "+48.4%",
+        "tone": "muted",
+        "value": 0.4838812203
+       },
        "Days": {
         "text": "2,704",
         "tone": "muted",
         "value": 2704
-       },
-       "Hit rate": {
-        "text": "51.0%",
-        "tone": "muted",
-        "value": 0.5101738809
        },
        "Max drawdown": {
         "text": "76.6%",
@@ -14633,6 +14628,11 @@
         "text": "+1761.1%",
         "tone": "muted",
         "value": 17.61068614
+       },
+       "Profitable days": {
+        "text": "51.0%",
+        "tone": "muted",
+        "value": 0.5101738809
        },
        "Target": {
         "text": "Price",
@@ -14653,25 +14653,20 @@
      },
      {
       "cells": {
-       "Annual return": {
-        "text": "+18.4%",
-        "tone": "pos",
-        "value": 0.1836176388
-       },
        "Annual volatility": {
         "text": "61.3%",
         "tone": null,
         "value": 0.6134497843
        },
+       "CAGR": {
+        "text": "+18.4%",
+        "tone": "pos",
+        "value": 0.1836176388
+       },
        "Days": {
         "text": "2,704",
         "tone": null,
         "value": 2704
-       },
-       "Hit rate": {
-        "text": "50.6%",
-        "tone": null,
-        "value": 0.5057343692
        },
        "Max drawdown": {
         "text": "79.6%",
@@ -14687,6 +14682,11 @@
         "text": "+248.6%",
         "tone": "pos",
         "value": 2.48631247
+       },
+       "Profitable days": {
+        "text": "50.6%",
+        "tone": null,
+        "value": 0.5057343692
        },
        "Target": {
         "text": "Price",
@@ -14707,25 +14707,20 @@
      },
      {
       "cells": {
-       "Annual return": {
-        "text": "-24.5%",
-        "tone": "neg",
-        "value": -0.2453024297
-       },
        "Annual volatility": {
         "text": "30.1%",
         "tone": null,
         "value": 0.3010755401
        },
+       "CAGR": {
+        "text": "-24.5%",
+        "tone": "neg",
+        "value": -0.2453024297
+       },
        "Days": {
         "text": "2,704",
         "tone": null,
         "value": 2704
-       },
-       "Hit rate": {
-        "text": "50.6%",
-        "tone": null,
-        "value": 0.5062916358
        },
        "Max drawdown": {
         "text": "92.0%",
@@ -14741,6 +14736,11 @@
         "text": "-87.6%",
         "tone": "neg",
         "value": -0.8756873749
+       },
+       "Profitable days": {
+        "text": "50.6%",
+        "tone": null,
+        "value": 0.5062916358
        },
        "Target": {
         "text": "Price",
@@ -14761,13 +14761,13 @@
      },
      {
       "cells": {
-       "Annual return": {
-        "text": "+0.0%",
+       "Annual volatility": {
+        "text": "0.0%",
         "tone": "muted",
         "value": 0.0
        },
-       "Annual volatility": {
-        "text": "0.0%",
+       "CAGR": {
+        "text": "+0.0%",
         "tone": "muted",
         "value": 0.0
        },
@@ -14775,11 +14775,6 @@
         "text": "2,704",
         "tone": "muted",
         "value": 2704
-       },
-       "Hit rate": {
-        "text": "n/a",
-        "tone": "muted",
-        "value": null
        },
        "Max drawdown": {
         "text": "0.0%",
@@ -14795,6 +14790,11 @@
         "text": "+0.0%",
         "tone": "muted",
         "value": 0.0
+       },
+       "Profitable days": {
+        "text": "n/a",
+        "tone": "muted",
+        "value": null
        },
        "Target": {
         "text": "Price",
@@ -14815,25 +14815,20 @@
      },
      {
       "cells": {
-       "Annual return": {
-        "text": "+48.3%",
-        "tone": "muted",
-        "value": 0.4833496203
-       },
        "Annual volatility": {
         "text": "61.4%",
         "tone": "muted",
         "value": 0.6140527205
        },
+       "CAGR": {
+        "text": "+48.3%",
+        "tone": "muted",
+        "value": 0.4833496203
+       },
        "Days": {
         "text": "2,707",
         "tone": "muted",
         "value": 2707
-       },
-       "Hit rate": {
-        "text": "51.0%",
-        "tone": "muted",
-        "value": 0.5099778271
        },
        "Max drawdown": {
         "text": "76.6%",
@@ -14849,6 +14844,11 @@
         "text": "+1762.2%",
         "tone": "muted",
         "value": 17.62160223
+       },
+       "Profitable days": {
+        "text": "51.0%",
+        "tone": "muted",
+        "value": 0.5099778271
        },
        "Target": {
         "text": "Price",
@@ -14869,25 +14869,20 @@
      },
      {
       "cells": {
-       "Annual return": {
-        "text": "+17.2%",
-        "tone": "pos",
-        "value": 0.1717199918
-       },
        "Annual volatility": {
         "text": "61.3%",
         "tone": null,
         "value": 0.6126322926
        },
+       "CAGR": {
+        "text": "+17.2%",
+        "tone": "pos",
+        "value": 0.1717199918
+       },
        "Days": {
         "text": "2,707",
         "tone": null,
         "value": 2707
-       },
-       "Hit rate": {
-        "text": "50.5%",
-        "tone": null,
-        "value": 0.5046210721
        },
        "Max drawdown": {
         "text": "79.6%",
@@ -14903,6 +14898,11 @@
         "text": "+223.9%",
         "tone": "pos",
         "value": 2.239125433
+       },
+       "Profitable days": {
+        "text": "50.5%",
+        "tone": null,
+        "value": 0.5046210721
        },
        "Target": {
         "text": "Price",
@@ -14923,25 +14923,20 @@
      },
      {
       "cells": {
-       "Annual return": {
-        "text": "-13.5%",
-        "tone": "neg",
-        "value": -0.1352786133
-       },
        "Annual volatility": {
         "text": "19.8%",
         "tone": null,
         "value": 0.1979583626
        },
+       "CAGR": {
+        "text": "-13.5%",
+        "tone": "neg",
+        "value": -0.1352786133
+       },
        "Days": {
         "text": "2,707",
         "tone": null,
         "value": 2707
-       },
-       "Hit rate": {
-        "text": "50.9%",
-        "tone": null,
-        "value": 0.5087631447
        },
        "Max drawdown": {
         "text": "74.1%",
@@ -14957,6 +14952,11 @@
         "text": "-66.0%",
         "tone": "neg",
         "value": -0.6597123164
+       },
+       "Profitable days": {
+        "text": "50.9%",
+        "tone": null,
+        "value": 0.5087631447
        },
        "Target": {
         "text": "Price",
@@ -14977,13 +14977,13 @@
      },
      {
       "cells": {
-       "Annual return": {
-        "text": "+0.0%",
+       "Annual volatility": {
+        "text": "0.0%",
         "tone": "muted",
         "value": 0.0
        },
-       "Annual volatility": {
-        "text": "0.0%",
+       "CAGR": {
+        "text": "+0.0%",
         "tone": "muted",
         "value": 0.0
        },
@@ -14991,11 +14991,6 @@
         "text": "2,707",
         "tone": "muted",
         "value": 2707
-       },
-       "Hit rate": {
-        "text": "n/a",
-        "tone": "muted",
-        "value": null
        },
        "Max drawdown": {
         "text": "0.0%",
@@ -15011,6 +15006,11 @@
         "text": "+0.0%",
         "tone": "muted",
         "value": 0.0
+       },
+       "Profitable days": {
+        "text": "n/a",
+        "tone": "muted",
+        "value": null
        },
        "Target": {
         "text": "Price",
@@ -16566,8 +16566,8 @@
      },
      {
       "align": "right",
-      "key": "Calibrated (5%)",
-      "label": "Calibrated (5%)"
+      "key": "Coverage not rejected (5%)",
+      "label": "Coverage not rejected (5%)"
      }
     ],
     "index_label": "Model",
@@ -16584,15 +16584,15 @@
         "tone": null,
         "value": 4
        },
-       "Calibrated (5%)": {
-        "text": "yes",
-        "tone": null,
-        "value": true
-       },
        "Coverage": {
         "text": "95.6%",
         "tone": null,
         "value": 0.956284153
+       },
+       "Coverage not rejected (5%)": {
+        "text": "yes",
+        "tone": null,
+        "value": true
        },
        "Days": {
         "text": "183",
@@ -16648,15 +16648,15 @@
         "tone": null,
         "value": 1
        },
-       "Calibrated (5%)": {
-        "text": "no",
-        "tone": null,
-        "value": false
-       },
        "Coverage": {
         "text": "98.4%",
         "tone": null,
         "value": 0.9836065574
+       },
+       "Coverage not rejected (5%)": {
+        "text": "no",
+        "tone": null,
+        "value": false
        },
        "Days": {
         "text": "183",
@@ -16712,15 +16712,15 @@
         "tone": null,
         "value": 4
        },
-       "Calibrated (5%)": {
-        "text": "yes",
-        "tone": null,
-        "value": true
-       },
        "Coverage": {
         "text": "94.0%",
         "tone": null,
         "value": 0.9398907104
+       },
+       "Coverage not rejected (5%)": {
+        "text": "yes",
+        "tone": null,
+        "value": true
        },
        "Days": {
         "text": "183",
@@ -16776,15 +16776,15 @@
         "tone": null,
         "value": 6
        },
-       "Calibrated (5%)": {
-        "text": "yes",
-        "tone": null,
-        "value": true
-       },
        "Coverage": {
         "text": "93.4%",
         "tone": null,
         "value": 0.9344262295
+       },
+       "Coverage not rejected (5%)": {
+        "text": "yes",
+        "tone": null,
+        "value": true
        },
        "Days": {
         "text": "183",
@@ -16840,15 +16840,15 @@
         "tone": null,
         "value": 3
        },
-       "Calibrated (5%)": {
-        "text": "yes",
-        "tone": null,
-        "value": true
-       },
        "Coverage": {
         "text": "95.6%",
         "tone": null,
         "value": 0.956284153
+       },
+       "Coverage not rejected (5%)": {
+        "text": "yes",
+        "tone": null,
+        "value": true
        },
        "Days": {
         "text": "183",
@@ -16904,15 +16904,15 @@
         "tone": null,
         "value": 1
        },
-       "Calibrated (5%)": {
-        "text": "no",
-        "tone": null,
-        "value": false
-       },
        "Coverage": {
         "text": "98.4%",
         "tone": null,
         "value": 0.9836065574
+       },
+       "Coverage not rejected (5%)": {
+        "text": "no",
+        "tone": null,
+        "value": false
        },
        "Days": {
         "text": "183",
@@ -16968,15 +16968,15 @@
         "tone": null,
         "value": 3
        },
-       "Calibrated (5%)": {
-        "text": "yes",
-        "tone": null,
-        "value": true
-       },
        "Coverage": {
         "text": "96.7%",
         "tone": null,
         "value": 0.9672131148
+       },
+       "Coverage not rejected (5%)": {
+        "text": "yes",
+        "tone": null,
+        "value": true
        },
        "Days": {
         "text": "183",
@@ -17032,15 +17032,15 @@
         "tone": null,
         "value": 1
        },
-       "Calibrated (5%)": {
-        "text": "no",
-        "tone": null,
-        "value": false
-       },
        "Coverage": {
         "text": "98.4%",
         "tone": null,
         "value": 0.9836065574
+       },
+       "Coverage not rejected (5%)": {
+        "text": "no",
+        "tone": null,
+        "value": false
        },
        "Days": {
         "text": "183",
@@ -17096,15 +17096,15 @@
         "tone": null,
         "value": 4
        },
-       "Calibrated (5%)": {
-        "text": "yes",
-        "tone": null,
-        "value": true
-       },
        "Coverage": {
         "text": "95.6%",
         "tone": null,
         "value": 0.956284153
+       },
+       "Coverage not rejected (5%)": {
+        "text": "yes",
+        "tone": null,
+        "value": true
        },
        "Days": {
         "text": "183",
@@ -17160,15 +17160,15 @@
         "tone": null,
         "value": 1
        },
-       "Calibrated (5%)": {
-        "text": "no",
-        "tone": null,
-        "value": false
-       },
        "Coverage": {
         "text": "98.4%",
         "tone": null,
         "value": 0.9836065574
+       },
+       "Coverage not rejected (5%)": {
+        "text": "no",
+        "tone": null,
+        "value": false
        },
        "Days": {
         "text": "183",
@@ -17224,15 +17224,15 @@
         "tone": null,
         "value": 4
        },
-       "Calibrated (5%)": {
-        "text": "yes",
-        "tone": null,
-        "value": true
-       },
        "Coverage": {
         "text": "94.0%",
         "tone": null,
         "value": 0.9398907104
+       },
+       "Coverage not rejected (5%)": {
+        "text": "yes",
+        "tone": null,
+        "value": true
        },
        "Days": {
         "text": "183",
@@ -17288,15 +17288,15 @@
         "tone": null,
         "value": 6
        },
-       "Calibrated (5%)": {
-        "text": "yes",
-        "tone": null,
-        "value": true
-       },
        "Coverage": {
         "text": "93.4%",
         "tone": null,
         "value": 0.9344262295
+       },
+       "Coverage not rejected (5%)": {
+        "text": "yes",
+        "tone": null,
+        "value": true
        },
        "Days": {
         "text": "183",
@@ -17352,15 +17352,15 @@
         "tone": null,
         "value": 7
        },
-       "Calibrated (5%)": {
-        "text": "yes",
-        "tone": null,
-        "value": true
-       },
        "Coverage": {
         "text": "92.9%",
         "tone": null,
         "value": 0.9289617486
+       },
+       "Coverage not rejected (5%)": {
+        "text": "yes",
+        "tone": null,
+        "value": true
        },
        "Days": {
         "text": "183",
@@ -17416,15 +17416,15 @@
         "tone": null,
         "value": 4
        },
-       "Calibrated (5%)": {
-        "text": "yes",
-        "tone": null,
-        "value": true
-       },
        "Coverage": {
         "text": "95.6%",
         "tone": null,
         "value": 0.956284153
+       },
+       "Coverage not rejected (5%)": {
+        "text": "yes",
+        "tone": null,
+        "value": true
        },
        "Days": {
         "text": "183",
@@ -17480,15 +17480,15 @@
         "tone": null,
         "value": 12
        },
-       "Calibrated (5%)": {
-        "text": "no",
-        "tone": null,
-        "value": false
-       },
        "Coverage": {
         "text": "89.1%",
         "tone": null,
         "value": 0.8907103825
+       },
+       "Coverage not rejected (5%)": {
+        "text": "no",
+        "tone": null,
+        "value": false
        },
        "Days": {
         "text": "183",
@@ -17544,15 +17544,15 @@
         "tone": null,
         "value": 4
        },
-       "Calibrated (5%)": {
-        "text": "yes",
-        "tone": null,
-        "value": true
-       },
        "Coverage": {
         "text": "94.5%",
         "tone": null,
         "value": 0.9453551913
+       },
+       "Coverage not rejected (5%)": {
+        "text": "yes",
+        "tone": null,
+        "value": true
        },
        "Days": {
         "text": "183",
@@ -19133,8 +19133,8 @@
      },
      {
       "align": "right",
-      "key": "Calibrated (5%)",
-      "label": "Calibrated (5%)"
+      "key": "Coverage not rejected (5%)",
+      "label": "Coverage not rejected (5%)"
      }
     ],
     "index_label": "Model",
@@ -19151,15 +19151,15 @@
         "tone": null,
         "value": 54
        },
-       "Calibrated (5%)": {
-        "text": "no",
-        "tone": null,
-        "value": false
-       },
        "Coverage": {
         "text": "95.9%",
         "tone": null,
         "value": 0.9588888889
+       },
+       "Coverage not rejected (5%)": {
+        "text": "no",
+        "tone": null,
+        "value": false
        },
        "Days": {
         "text": "2,700",
@@ -19215,15 +19215,15 @@
         "tone": null,
         "value": 43
        },
-       "Calibrated (5%)": {
-        "text": "no",
-        "tone": null,
-        "value": false
-       },
        "Coverage": {
         "text": "96.5%",
         "tone": null,
         "value": 0.9648148148
+       },
+       "Coverage not rejected (5%)": {
+        "text": "no",
+        "tone": null,
+        "value": false
        },
        "Days": {
         "text": "2,700",
@@ -19279,15 +19279,15 @@
         "tone": null,
         "value": 77
        },
-       "Calibrated (5%)": {
-        "text": "no",
-        "tone": null,
-        "value": false
-       },
        "Coverage": {
         "text": "93.9%",
         "tone": null,
         "value": 0.9392592593
+       },
+       "Coverage not rejected (5%)": {
+        "text": "no",
+        "tone": null,
+        "value": false
        },
        "Days": {
         "text": "2,700",
@@ -19343,15 +19343,15 @@
         "tone": null,
         "value": 79
        },
-       "Calibrated (5%)": {
-        "text": "no",
-        "tone": null,
-        "value": false
-       },
        "Coverage": {
         "text": "93.9%",
         "tone": null,
         "value": 0.9385185185
+       },
+       "Coverage not rejected (5%)": {
+        "text": "no",
+        "tone": null,
+        "value": false
        },
        "Days": {
         "text": "2,700",
@@ -19407,15 +19407,15 @@
         "tone": null,
         "value": 47
        },
-       "Calibrated (5%)": {
-        "text": "no",
-        "tone": null,
-        "value": false
-       },
        "Coverage": {
         "text": "96.3%",
         "tone": null,
         "value": 0.9633333333
+       },
+       "Coverage not rejected (5%)": {
+        "text": "no",
+        "tone": null,
+        "value": false
        },
        "Days": {
         "text": "2,700",
@@ -19471,15 +19471,15 @@
         "tone": null,
         "value": 44
        },
-       "Calibrated (5%)": {
-        "text": "no",
-        "tone": null,
-        "value": false
-       },
        "Coverage": {
         "text": "96.4%",
         "tone": null,
         "value": 0.9640740741
+       },
+       "Coverage not rejected (5%)": {
+        "text": "no",
+        "tone": null,
+        "value": false
        },
        "Days": {
         "text": "2,700",
@@ -19535,15 +19535,15 @@
         "tone": null,
         "value": 46
        },
-       "Calibrated (5%)": {
-        "text": "no",
-        "tone": null,
-        "value": false
-       },
        "Coverage": {
         "text": "96.3%",
         "tone": null,
         "value": 0.9633061527
+       },
+       "Coverage not rejected (5%)": {
+        "text": "no",
+        "tone": null,
+        "value": false
        },
        "Days": {
         "text": "2,698",
@@ -19599,15 +19599,15 @@
         "tone": null,
         "value": 42
        },
-       "Calibrated (5%)": {
-        "text": "no",
-        "tone": null,
-        "value": false
-       },
        "Coverage": {
         "text": "96.5%",
         "tone": null,
         "value": 0.9647887324
+       },
+       "Coverage not rejected (5%)": {
+        "text": "no",
+        "tone": null,
+        "value": false
        },
        "Days": {
         "text": "2,698",
@@ -19663,15 +19663,15 @@
         "tone": null,
         "value": 54
        },
-       "Calibrated (5%)": {
-        "text": "no",
-        "tone": null,
-        "value": false
-       },
        "Coverage": {
         "text": "95.9%",
         "tone": null,
         "value": 0.9588888889
+       },
+       "Coverage not rejected (5%)": {
+        "text": "no",
+        "tone": null,
+        "value": false
        },
        "Days": {
         "text": "2,700",
@@ -19727,15 +19727,15 @@
         "tone": null,
         "value": 43
        },
-       "Calibrated (5%)": {
-        "text": "no",
-        "tone": null,
-        "value": false
-       },
        "Coverage": {
         "text": "96.5%",
         "tone": null,
         "value": 0.9651851852
+       },
+       "Coverage not rejected (5%)": {
+        "text": "no",
+        "tone": null,
+        "value": false
        },
        "Days": {
         "text": "2,700",
@@ -19791,15 +19791,15 @@
         "tone": null,
         "value": 77
        },
-       "Calibrated (5%)": {
-        "text": "no",
-        "tone": null,
-        "value": false
-       },
        "Coverage": {
         "text": "93.9%",
         "tone": null,
         "value": 0.9392592593
+       },
+       "Coverage not rejected (5%)": {
+        "text": "no",
+        "tone": null,
+        "value": false
        },
        "Days": {
         "text": "2,700",
@@ -19855,15 +19855,15 @@
         "tone": null,
         "value": 79
        },
-       "Calibrated (5%)": {
-        "text": "no",
-        "tone": null,
-        "value": false
-       },
        "Coverage": {
         "text": "93.9%",
         "tone": null,
         "value": 0.9385185185
+       },
+       "Coverage not rejected (5%)": {
+        "text": "no",
+        "tone": null,
+        "value": false
        },
        "Days": {
         "text": "2,700",
@@ -19919,15 +19919,15 @@
         "tone": null,
         "value": 58
        },
-       "Calibrated (5%)": {
-        "text": "no",
-        "tone": null,
-        "value": false
-       },
        "Coverage": {
         "text": "95.8%",
         "tone": null,
         "value": 0.9581481481
+       },
+       "Coverage not rejected (5%)": {
+        "text": "no",
+        "tone": null,
+        "value": false
        },
        "Days": {
         "text": "2,700",
@@ -19983,15 +19983,15 @@
         "tone": null,
         "value": 41
        },
-       "Calibrated (5%)": {
-        "text": "no",
-        "tone": null,
-        "value": false
-       },
        "Coverage": {
         "text": "96.6%",
         "tone": null,
         "value": 0.9662962963
+       },
+       "Coverage not rejected (5%)": {
+        "text": "no",
+        "tone": null,
+        "value": false
        },
        "Days": {
         "text": "2,700",
@@ -20047,15 +20047,15 @@
         "tone": null,
         "value": 58
        },
-       "Calibrated (5%)": {
-        "text": "yes",
-        "tone": null,
-        "value": true
-       },
        "Coverage": {
         "text": "95.2%",
         "tone": null,
         "value": 0.952186805
+       },
+       "Coverage not rejected (5%)": {
+        "text": "yes",
+        "tone": null,
+        "value": true
        },
        "Days": {
         "text": "2,698",
@@ -20111,15 +20111,15 @@
         "tone": null,
         "value": 41
        },
-       "Calibrated (5%)": {
-        "text": "no",
-        "tone": null,
-        "value": false
-       },
        "Coverage": {
         "text": "96.2%",
         "tone": null,
         "value": 0.9621942179
+       },
+       "Coverage not rejected (5%)": {
+        "text": "no",
+        "tone": null,
+        "value": false
        },
        "Days": {
         "text": "2,698",
@@ -21415,38 +21415,6 @@
  "verdicts": [
   {
    "answer": "No",
-   "detail": "h = 1: best LSTM at 1.003 \u00d7 naive RMSE; h = 5: best Kalman Filter at 1.003 \u00d7 naive RMSE; h = 10: best Kalman Filter at 1.001 \u00d7 naive RMSE",
-   "key": "price_error",
-   "text": "0 of 8 model rows have a lower RMSE than the naive baseline.",
-   "title": "Beat naive on price error?",
-   "tone": "neg"
-  },
-  {
-   "answer": "Yes",
-   "detail": "h = 1: best Kalman Filter at 0.750 \u00d7 naive RMSE; h = 5: best Kalman Filter at 0.706 \u00d7 naive RMSE; h = 10: best Kalman Filter at 0.689 \u00d7 naive RMSE",
-   "key": "log_return_error",
-   "text": "8 of 8 model rows have a lower RMSE than the naive baseline.",
-   "title": "Beat naive on log-return error?",
-   "tone": "pos"
-  },
-  {
-   "answer": "No",
-   "detail": "0 of 8 log-return rows are above 50%.",
-   "key": "direction",
-   "text": "Best directional accuracy 48.6% (RNN, h = 1); 50% is a coin flip.",
-   "title": "Call the direction better than a coin flip?",
-   "tone": "neg"
-  },
-  {
-   "answer": "No",
-   "detail": "10 strategies of 16 lose less than (or beat) buy-and-hold net of costs; 1 of those also end with a positive net return; Kalman Filter on price, h = 10: holdout net +6.7% vs buy-and-hold -22.5%; walk-forward net -66.0%.",
-   "key": "trading",
-   "text": "0 strategies make money on the holdout, beat buy-and-hold after costs and also made money in walk-forward.",
-   "title": "Beat buy-and-hold after costs, consistently?",
-   "tone": "neg"
-  },
-  {
-   "answer": "No",
    "detail": "Closest: Kalman Filter, h = 1, at 1.002 \u00d7 the zero forecast's RMSE (p = 0.829). The gain over naive comes from shrinking towards zero, not from reading the next move.",
    "key": "random_walk",
    "text": "0 of 8 log-return models are significantly better than forecasting a zero return (Diebold\u2013Mariano, 5%). In walk-forward: 0 of 8.",
@@ -21454,12 +21422,44 @@
    "tone": "neg"
   },
   {
+   "answer": "No",
+   "detail": "h = 1: best LSTM at 1.003 \u00d7 naive RMSE; h = 5: best Kalman Filter at 1.003 \u00d7 naive RMSE; h = 10: best Kalman Filter at 1.001 \u00d7 naive RMSE",
+   "key": "price_error",
+   "text": "0 of 8 model rows have a lower RMSE than repeating the last close.",
+   "title": "Beat the random walk on price error?",
+   "tone": "neg"
+  },
+  {
+   "answer": "No",
+   "detail": "0 of 8 log-return rows are above 50%.",
+   "key": "direction",
+   "text": "Best observed sign accuracy 48.6% (RNN, h = 1); 50% is a coin flip. An observed share on log-return targets, not a significance test.",
+   "title": "Log-return sign right on more than half the days?",
+   "tone": "neg"
+  },
+  {
+   "answer": "No",
+   "detail": "10 strategies of 16 lose less than (or beat) buy-and-hold net of costs; 1 of those also end with a positive net return; Kalman Filter on price, h = 10: holdout net +6.7% vs buy-and-hold -22.5%; walk-forward net -66.0%.",
+   "key": "trading",
+   "text": "0 strategies make money on the holdout, beat buy-and-hold after costs and also made money in walk-forward.",
+   "title": "Profitable and ahead of buy-and-hold after costs?",
+   "tone": "neg"
+  },
+  {
    "answer": "Yes",
    "detail": "h = 1: 95.6% (p = 0.69); h = 5: 95.6% (p = 0.69); h = 10: 96.7% (p = 0.256).",
    "key": "intervals",
-   "text": "GARCH's log-return intervals pass Kupiec's test at 3 of 3 horizons.",
-   "title": "Are GARCH's 95% intervals calibrated?",
+   "text": "Kupiec's test does not reject 95% coverage at 3 of 3 horizons (183 days each). It checks how often returns left the band, not whether misses cluster; evaluated after the holdout was read.",
+   "title": "GARCH 95% interval coverage: consistent with 95%?",
    "tone": "pos"
+  },
+  {
+   "answer": "Yes",
+   "detail": "h = 1: best Kalman Filter at 0.750 \u00d7 naive RMSE; h = 5: best Kalman Filter at 0.706 \u00d7 naive RMSE; h = 10: best Kalman Filter at 0.689 \u00d7 naive RMSE",
+   "key": "log_return_error",
+   "text": "8 of 8 model rows have a lower RMSE than repeating the last daily return. A weak bar: a zero-return forecast clears it too, so the zero-return test is the one that counts.",
+   "title": "Beat return persistence on log-return error?",
+   "tone": null
   }
  ]
 }

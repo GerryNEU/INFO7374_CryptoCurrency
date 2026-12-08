@@ -41,7 +41,10 @@ export function ForwardPanel({ forward, format, horizon }: { forward: ForwardVie
     <section className="card grid gap-5 p-5 lg:grid-cols-[minmax(260px,1fr)_minmax(0,2fr)]" aria-labelledby="forward-title">
       <div className="flex min-w-0 flex-col gap-3">
         <h2 id="forward-title" className="eyebrow">Forecast for {forward.target_date}</h2>
-        <p className="num text-[40px] leading-none font-semibold tracking-tight text-ink">{forward.y_pred.text}</p>
+        <p className="num text-[40px] leading-none font-semibold tracking-tight text-ink">
+          {forward.y_pred.text}
+          {format === 'price' && <span className="ml-2 text-base font-medium text-muted">USD</span>}
+        </p>
         <p className="text-xs text-muted">
           {days} after the last close on <span className="num text-ink">{forward.origin_date}</span> · not scored yet
         </p>

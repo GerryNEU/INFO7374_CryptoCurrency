@@ -159,7 +159,8 @@ def test_forecast_chart_and_forward(runs):
     assert "interval" in keys                                    # GARCH has sigma and intervals
     forecast = next(s for s in v["chart"]["series"] if s["key"] == "forecast")
     assert forecast["color_key"] == "garch" and len(forecast["points"]) == len(r.scored.records)
-    assert next(s for s in v["chart"]["series"] if s["key"] == "naive")["hidden"] is True
+    naive = next(s for s in v["chart"]["series"] if s["key"] == "naive")
+    assert naive["hidden"] is False and naive["label"] == "Naive: persistence (last return)"
     assert v["chart"]["y_format"] == "pct"
     fw = v["forward"]
     assert fw["y_pred"]["text"] == th.pct(r.forward.y_pred, 2, signed=True)
@@ -167,6 +168,7 @@ def test_forecast_chart_and_forward(runs):
     assert len(fw["tail"]["points"]) == 60 and fw["marker"]["points"][0][1] == pytest.approx(r.forward.y_pred)
     price = views.forecast_view(runs["forecaster_quick_split"])
     assert price["chart"]["y_format"] == "price"
+    assert price["chart"]["series"][-1]["label"] == "Naive: random walk (last close)"
     assert price["forward"]["y_pred"]["text"] == th.fixed(2)(runs["forecaster_quick_split"].forward.y_pred)
 
 
@@ -261,6 +263,11 @@ def test_backtest_view(backtests):
         assert len(v["exposure"]["points"]) == len(b.ledger)
         assert v["settings_line"] == views.settings_line(b) and v["settings_line"].startswith(str(b.description))
         assert v["header"]["chips"][-1] == f"cost {knobs.cost_per_side * 100:g}% per side"
+        net, bh = b.summary["strategy_net"], b.summary["buy_hold_net"]
+        side = "ahead of" if net["total_return"] > bh["total_return"] else "behind"
+        assert v["verdict"].startswith(f"Net of costs the strategy returned {th.signed_pct(net['total_return'])}")
+        assert f" pp {side};" in v["verdict"]
+        assert v["execution"].startswith("Decides at the close of day t and fills at the next")
         assert_json_safe(v)
 
 
@@ -316,6 +323,8 @@ def test_compare_kpis_and_view(comparison):
     k = views.compare_kpis(lb)
     assert k[0]["label"] == f"Best net Sharpe · {display_label(best)}"
     assert k[0]["value"]["text"] == th.num(models.loc[best, "sharpe_net"], 3)
+    assert k[0]["delta"]["text"] == th.diff_delta(models.loc[best, "sharpe_net"], t.loc[th.BUY_HOLD_KEY, "sharpe_net"],
+                                                   against="B&H")
     assert k[1]["delta"]["text"] == th.pp_delta(models.loc[best, "total_return_net"],
                                                  t.loc[th.BUY_HOLD_KEY, "total_return_net"], against="B&H")
     v = views.leaderboard_view(run, lb, prices, "gross")

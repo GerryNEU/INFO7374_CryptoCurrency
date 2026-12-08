@@ -43,12 +43,12 @@ COLUMN_FORMATS = {
     "mae_ratio": ("MAE / naive", fmt.fixed(3)), "n_scored": ("Scored days", fmt.count),
     "total_return_net": ("Net return", fmt.signed_pct), "total_return_gross": ("Gross return", fmt.signed_pct),
     "sharpe_net": ("Net Sharpe", fmt.fixed(2)), "sharpe_gross": ("Gross Sharpe", fmt.fixed(2)),
-    "max_drawdown_net": ("Max drawdown", fmt.pct), "total_cost": ("Costs", lambda v: fmt.pct(v, 2)),
+    "max_drawdown_net": ("Max drawdown", fmt.pct), "total_cost": ("Cost drag (sum)", lambda v: fmt.pct(v, 2)),
     "buy_hold_total_return_net": ("B&H net return", fmt.signed_pct), "buy_hold_sharpe_net": ("B&H Sharpe", fmt.fixed(2)),
     "n_days": ("Days", fmt.count), "total_return": ("Net return", fmt.signed_pct),
-    "annual_return": ("Annual return", fmt.signed_pct), "annual_vol": ("Annual volatility", fmt.pct),
+    "annual_return": ("CAGR", fmt.signed_pct), "annual_vol": ("Annual volatility", fmt.pct),
     "sharpe": ("Net Sharpe", fmt.fixed(2)), "max_drawdown": ("Max drawdown", fmt.pct),
-    "hit_rate": ("Hit rate", fmt.pct),
+    "hit_rate": ("Profitable days", fmt.pct),
     "rmse_wf": ("RMSE walk-forward", SIG4), "rmse_holdout": ("RMSE holdout", SIG4),
     "mae_wf": ("MAE walk-forward", SIG4), "mae_holdout": ("MAE holdout", SIG4),
     "dir_acc_wf": ("Dir. acc. walk-forward", fmt.pct), "dir_acc_holdout": ("Dir. acc. holdout", fmt.pct),
@@ -58,13 +58,13 @@ COLUMN_FORMATS = {
     "p_value": ("p-value", lambda v: fmt.num(v, 3)), "significant": ("Significant (5%)", YES_NO),
     "level": ("Nominal", lambda v: fmt.pct(v, 0)), "coverage": ("Coverage", fmt.pct),
     "n_below": ("Below", fmt.count), "n_above": ("Above", fmt.count), "mean_width": ("Mean width", SIG4),
-    "kupiec_lr": ("Kupiec LR", fmt.fixed(2)), "calibrated": ("Calibrated (5%)", YES_NO),
+    "kupiec_lr": ("Kupiec LR", fmt.fixed(2)), "calibrated": ("Coverage not rejected (5%)", YES_NO),
     "sharpe_no_cost": ("Sharpe, no cost", fmt.fixed(2)), "sharpe_default_cost": ("Sharpe at 0.1%", fmt.fixed(2)),
     "buy_hold_sharpe": ("B&H Sharpe", fmt.fixed(2)), "beats_buy_hold": ("Beats B&H", YES_NO),
     "turnover": ("Turnover", fmt.fixed(1)), "break_even_cost": ("Break-even cost", lambda v: fmt.pct(v, 2)),
     "status": ("Status", TEXT),
 }
-SIGNED = {"Net return", "Gross return", "Net Sharpe", "Gross Sharpe", "Annual return", "B&H net return",
+SIGNED = {"Net return", "Gross return", "Net Sharpe", "Gross Sharpe", "CAGR", "B&H net return",
           "Sharpe, no cost", "Sharpe at 0.1%"}
 TABLE_COLUMNS = {
     "holdout_accuracy": ("n_scored", "rmse", "mae", "mape", "dir_acc"),
@@ -166,16 +166,19 @@ def _table_view(name: str, df: pd.DataFrame) -> dict[str, Any]:
 
 # ----------------------------------------------------------------------------- verdicts
 
-def _verdict(key: str, title: str, yes: bool | None, text: str, detail: str) -> dict[str, Any]:
+def _verdict(key: str, title: str, yes: bool | None, text: str, detail: str, *, weak: bool = False) -> dict[str, Any]:
+    """One answer card. ``weak``: a "Yes" against a weak benchmark is shown in neutral ink, not as a win."""
+    tone = None if yes is None or (weak and yes) else ("pos" if yes else "neg")
     return {"key": key, "title": title, "answer": None if yes is None else ("Yes" if yes else "No"),
-            "tone": None if yes is None else ("pos" if yes else "neg"), "text": text, "detail": detail}
+            "tone": tone, "text": text, "detail": detail}
 
 
 def verdicts(acc: pd.DataFrame | None, bt: pd.DataFrame | None, dev: pd.DataFrame | None = None) -> list[dict[str, Any]]:
     """The four questions of the report's conclusion, answered from the saved holdout tables."""
     out: list[dict[str, Any]] = []
     if acc is not None:
-        for target, title in (("price", "Beat naive on price error?"), ("log_return", "Beat naive on log-return error?")):
+        for target, title in (("price", "Beat the random walk on price error?"),
+                              ("log_return", "Beat return persistence on log-return error?")):
             rows, beaten, total = [], 0, 0
             for h, grp in acc[acc["target"] == target].groupby("horizon"):
                 naive = grp.loc[grp["model"] == NAIVE, "rmse"]
@@ -188,16 +191,21 @@ def verdicts(acc: pd.DataFrame | None, bt: pd.DataFrame | None, dev: pd.DataFram
                 total += len(models)
                 rows.append(f"h = {int(h)}: best {_label(best['model'])} at {fmt.fixed(3)(ratio)} × naive RMSE")
             yes = beaten > 0
-            text = (f"{beaten} of {total} model rows have a lower RMSE than the naive baseline."
+            bar = ("last close" if target == "price" else "last daily return")
+            text = (f"{beaten} of {total} model rows have a lower RMSE than repeating the {bar}."
                     if total else "No rows to compare.")
-            out.append(_verdict(f"{target}_error", title, yes if total else None, text, "; ".join(rows)))
+            if target == "log_return" and total:
+                text += " A weak bar: a zero-return forecast clears it too, so the zero-return test is the one that counts."
+            out.append(_verdict(f"{target}_error", title, yes if total else None, text, "; ".join(rows),
+                                weak=target == "log_return"))
         lr = acc[(acc["target"] == "log_return") & (acc["model"] != NAIVE)].dropna(subset=["dir_acc"])
         if not lr.empty:
             best = lr.loc[lr["dir_acc"].idxmax()]
             yes = float(best["dir_acc"]) > 0.5
-            out.append(_verdict("direction", "Call the direction better than a coin flip?", yes,
-                                f"Best directional accuracy {fmt.pct(best['dir_acc'])} "
-                                f"({_label(best['model'])}, h = {int(best['horizon'])}); 50% is a coin flip.",
+            out.append(_verdict("direction", "Log-return sign right on more than half the days?", yes,
+                                f"Best observed sign accuracy {fmt.pct(best['dir_acc'])} "
+                                f"({_label(best['model'])}, h = {int(best['horizon'])}); 50% is a coin flip. "
+                                "An observed share on log-return targets, not a significance test.",
                                 f"{int((lr['dir_acc'] > 0.5).sum())} of {len(lr)} log-return rows are above 50%."))
     if bt is not None:
         m = bt[bt["model"] != NAIVE].dropna(subset=["total_return_net", "buy_hold_total_return_net"])
@@ -217,7 +225,7 @@ def verdicts(acc: pd.DataFrame | None, bt: pd.DataFrame | None, dev: pd.DataFram
                              f"{fmt.signed_pct(r.buy_hold_total_return_net)}; walk-forward net "
                              f"{fmt.signed_pct(wf) if wf is not None else 'n/a'}")
             out.append(_verdict(
-                "trading", "Beat buy-and-hold after costs, consistently?", len(consistent) > 0,
+                "trading", "Profitable and ahead of buy-and-hold after costs?", len(consistent) > 0,
                 f"{_rows(len(consistent))} make money on the holdout, beat buy-and-hold after costs and also made money "
                 "in walk-forward.",
                 "; ".join(parts) + "."))
@@ -250,8 +258,12 @@ def significance_verdicts(dm: pd.DataFrame | None, cov: pd.DataFrame | None,
         if not g.empty:
             ok = g["calibrated"].astype(str).str.lower() == "true"
             parts = [f"h = {int(r.horizon)}: {fmt.pct(r.coverage)} (p = {fmt.num(r.p_value, 3)})" for r in g.itertuples()]
-            out.append(_verdict("intervals", "Are GARCH's 95% intervals calibrated?", bool(ok.all()),
-                                f"GARCH's log-return intervals pass Kupiec's test at {int(ok.sum())} of {len(g)} horizons.",
+            n_days = int(g["n"].iloc[0]) if "n" in g.columns else None
+            days = f" ({n_days} days each)" if n_days else ""
+            out.append(_verdict("intervals", "GARCH 95% interval coverage: consistent with 95%?", bool(ok.all()),
+                                f"Kupiec's test does not reject 95% coverage at {int(ok.sum())} of {len(g)} horizons{days}. "
+                                "It checks how often returns left the band, not whether misses cluster; evaluated "
+                                "after the holdout was read.",
                                 "; ".join(parts) + "."))
     return out
 
@@ -302,6 +314,15 @@ def equity_overlays(out, prov: dict[str, Any] | None) -> dict[str, list[dict[str
     return overlays
 
 
+# the zero-return (random walk) test leads: it is the benchmark that counts on returns (Codex review C4)
+VERDICT_ORDER = ("random_walk", "price_error", "direction", "trading", "intervals", "log_return_error")
+
+
+def _ordered(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    rank = {k: i for i, k in enumerate(VERDICT_ORDER)}
+    return sorted(items, key=lambda v: rank.get(v["key"], len(rank)))
+
+
 def findings_view(out=None) -> dict[str, Any]:
     """FindingsView: verdicts, holdout equity, tables and provenance (spec 014)."""
     out = out or output_paths()
@@ -327,8 +348,8 @@ def findings_view(out=None) -> dict[str, Any]:
         "asset": "BTC-USD",
         "provenance": None if prov is None else {k: clean(v) for k, v in prov.items()},
         "kpis": kpis,
-        "verdicts": (verdicts(frames["holdout_accuracy"], frames["holdout_backtest"], frames["dev_backtest"])
-                     + significance_verdicts(frames["holdout_dm"], frames["holdout_coverage"], frames["dev_dm"])
+        "verdicts": (_ordered(verdicts(frames["holdout_accuracy"], frames["holdout_backtest"], frames["dev_backtest"])
+                              + significance_verdicts(frames["holdout_dm"], frames["holdout_coverage"], frames["dev_dm"]))
                      if holdout_available else []),
         "equity": equity_overlays(out, prov) if holdout_available else {},
         "tables": tables,
