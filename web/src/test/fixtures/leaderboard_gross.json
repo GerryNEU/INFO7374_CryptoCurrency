@@ -51,8 +51,12 @@
   ],
   "kpis": [
    {
-    "delta": null,
-    "help": "Highest Sharpe ratio after costs among the compared models and the naive baseline.",
+    "delta": {
+     "direction": "same",
+     "good": null,
+     "text": "same as B&H"
+    },
+    "help": "Highest Sharpe ratio after costs among the compared models and the naive baseline, and its gap to buy-and-hold over the same days.",
     "key": "best_sharpe",
     "label": "Best net Sharpe \u00b7 GARCH(1,1)",
     "value": {
@@ -2533,8 +2537,8 @@
     },
     {
      "align": "right",
-     "key": "Annual return (gross)",
-     "label": "Annual return (gross)"
+     "key": "CAGR (gross)",
+     "label": "CAGR (gross)"
     },
     {
      "align": "right",
@@ -2568,13 +2572,13 @@
     },
     {
      "align": "right",
-     "key": "Hit rate (gross)",
-     "label": "Hit rate (gross)"
+     "key": "Profitable days (gross)",
+     "label": "Profitable days (gross)"
     },
     {
      "align": "right",
-     "key": "Total cost (gross)",
-     "label": "Total cost (gross)"
+     "key": "Cost drag (sum) (gross)",
+     "label": "Cost drag (sum) (gross)"
     },
     {
      "align": "right",
@@ -2626,11 +2630,6 @@
    "rows": [
     {
      "cells": {
-      "Annual return (gross)": {
-       "text": "5.5%",
-       "tone": "pos",
-       "value": 0.054917534912824806
-      },
       "Annual volatility (gross)": {
        "text": "19.5%",
        "tone": null,
@@ -2641,10 +2640,20 @@
        "tone": null,
        "value": null
       },
+      "CAGR (gross)": {
+       "text": "5.5%",
+       "tone": "pos",
+       "value": 0.054917534912824806
+      },
       "Calmar (gross)": {
        "text": "0.54",
        "tone": null,
        "value": 0.5361477744382764
+      },
+      "Cost drag (sum) (gross)": {
+       "text": "0.2%",
+       "tone": null,
+       "value": 0.0019911617024714417
       },
       "Directional accuracy": {
        "text": "53.4%",
@@ -2655,11 +2664,6 @@
        "text": "n/a",
        "tone": null,
        "value": null
-      },
-      "Hit rate (gross)": {
-       "text": "53.1%",
-       "tone": null,
-       "value": 0.5310344827586206
       },
       "Log loss": {
        "text": "n/a",
@@ -2686,6 +2690,11 @@
        "tone": null,
        "value": ""
       },
+      "Profitable days (gross)": {
+       "text": "53.1%",
+       "tone": null,
+       "value": 0.5310344827586206
+      },
       "RMSE": {
        "text": "0.0102",
        "tone": null,
@@ -2706,11 +2715,6 @@
        "tone": null,
        "value": 0.9931506849315068
       },
-      "Total cost (gross)": {
-       "text": "0.2%",
-       "tone": null,
-       "value": 0.0019911617024714417
-      },
       "Total return (gross)": {
        "text": "2.2%",
        "tone": "pos",
@@ -2730,11 +2734,6 @@
     },
     {
      "cells": {
-      "Annual return (gross)": {
-       "text": "5.5%",
-       "tone": "muted",
-       "value": 0.054917534912824806
-      },
       "Annual volatility (gross)": {
        "text": "19.5%",
        "tone": "muted",
@@ -2745,10 +2744,20 @@
        "tone": "muted",
        "value": null
       },
+      "CAGR (gross)": {
+       "text": "5.5%",
+       "tone": "muted",
+       "value": 0.054917534912824806
+      },
       "Calmar (gross)": {
        "text": "0.54",
        "tone": "muted",
        "value": 0.5361477744382764
+      },
+      "Cost drag (sum) (gross)": {
+       "text": "0.2%",
+       "tone": "muted",
+       "value": 0.0019911617024714417
       },
       "Directional accuracy": {
        "text": "n/a",
@@ -2759,11 +2768,6 @@
        "text": "n/a",
        "tone": "muted",
        "value": null
-      },
-      "Hit rate (gross)": {
-       "text": "53.1%",
-       "tone": "muted",
-       "value": 0.5310344827586206
       },
       "Log loss": {
        "text": "n/a",
@@ -2790,6 +2794,11 @@
        "tone": "muted",
        "value": "benchmark"
       },
+      "Profitable days (gross)": {
+       "text": "53.1%",
+       "tone": "muted",
+       "value": 0.5310344827586206
+      },
       "RMSE": {
        "text": "n/a",
        "tone": "muted",
@@ -2810,11 +2819,6 @@
        "tone": "muted",
        "value": 0.9931506849315068
       },
-      "Total cost (gross)": {
-       "text": "0.2%",
-       "tone": "muted",
-       "value": 0.0019911617024714417
-      },
       "Total return (gross)": {
        "text": "2.2%",
        "tone": "muted",
@@ -2834,11 +2838,6 @@
     },
     {
      "cells": {
-      "Annual return (gross)": {
-       "text": "-16.7%",
-       "tone": "neg",
-       "value": -0.1674826617312346
-      },
       "Annual volatility (gross)": {
        "text": "19.5%",
        "tone": null,
@@ -2849,10 +2848,20 @@
        "tone": null,
        "value": null
       },
+      "CAGR (gross)": {
+       "text": "-16.7%",
+       "tone": "neg",
+       "value": -0.1674826617312346
+      },
       "Calmar (gross)": {
        "text": "-1.00",
        "tone": null,
        "value": -0.9958941197223773
+      },
+      "Cost drag (sum) (gross)": {
+       "text": "1.4%",
+       "tone": null,
+       "value": 0.014002161793077368
       },
       "Directional accuracy": {
        "text": "50.7%",
@@ -2864,11 +2873,6 @@
        "tone": null,
        "value": null
       },
-      "Hit rate (gross)": {
-       "text": "49.0%",
-       "tone": null,
-       "value": 0.4896551724137931
-      },
       "Log loss": {
        "text": "n/a",
        "tone": null,
@@ -2877,7 +2881,7 @@
       "MAE": {
        "text": "0.008269",
        "tone": null,
-       "value": 0.008268861059316734
+       "value": 0.008268861059316759
       },
       "MAPE (%)": {
        "text": "n/a",
@@ -2894,15 +2898,20 @@
        "tone": null,
        "value": ""
       },
+      "Profitable days (gross)": {
+       "text": "49.0%",
+       "tone": null,
+       "value": 0.4896551724137931
+      },
       "RMSE": {
        "text": "0.01021",
        "tone": null,
-       "value": 0.010209036937011574
+       "value": 0.010209036937011584
       },
       "RMSE / naive": {
        "text": "0.703",
        "tone": null,
-       "value": 0.7027331380710239
+       "value": 0.7027331380710247
       },
       "Sharpe (gross)": {
        "text": "-0.84",
@@ -2913,11 +2922,6 @@
        "text": "99.3%",
        "tone": null,
        "value": 0.9931506849315068
-      },
-      "Total cost (gross)": {
-       "text": "1.4%",
-       "tone": null,
-       "value": 0.014002161793077368
       },
       "Total return (gross)": {
        "text": "-7.1%",
@@ -2938,11 +2942,6 @@
     },
     {
      "cells": {
-      "Annual return (gross)": {
-       "text": "13.6%",
-       "tone": "muted",
-       "value": 0.13612500612234668
-      },
       "Annual volatility (gross)": {
        "text": "19.5%",
        "tone": "muted",
@@ -2953,10 +2952,20 @@
        "tone": "muted",
        "value": null
       },
+      "CAGR (gross)": {
+       "text": "13.6%",
+       "tone": "muted",
+       "value": 0.13612500612234668
+      },
       "Calmar (gross)": {
        "text": "0.89",
        "tone": "muted",
        "value": 0.8892128156947283
+      },
+      "Cost drag (sum) (gross)": {
+       "text": "15.0%",
+       "tone": "muted",
+       "value": 0.15014852488867353
       },
       "Directional accuracy": {
        "text": "48.6%",
@@ -2967,11 +2976,6 @@
        "text": "n/a",
        "tone": "muted",
        "value": null
-      },
-      "Hit rate (gross)": {
-       "text": "55.2%",
-       "tone": "muted",
-       "value": 0.5517241379310345
       },
       "Log loss": {
        "text": "n/a",
@@ -2998,6 +3002,11 @@
        "tone": "muted",
        "value": "momentum: trades the sign of the last h-day return"
       },
+      "Profitable days (gross)": {
+       "text": "55.2%",
+       "tone": "muted",
+       "value": 0.5517241379310345
+      },
       "RMSE": {
        "text": "0.01453",
        "tone": "muted",
@@ -3017,11 +3026,6 @@
        "text": "99.3%",
        "tone": "muted",
        "value": 0.9931506849315068
-      },
-      "Total cost (gross)": {
-       "text": "15.0%",
-       "tone": "muted",
-       "value": 0.15014852488867353
       },
       "Total return (gross)": {
        "text": "5.2%",

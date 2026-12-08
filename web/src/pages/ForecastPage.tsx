@@ -128,10 +128,10 @@ function ForecasterResult({ view, meta, stale, horizon }: { view: ForecastView; 
       {view.forward && <ForwardPanel forward={view.forward} format={view.chart.y_format} horizon={horizon} />}
       <KpiStrip kpis={view.kpis} />
       <section className="card p-4" aria-labelledby="chart-title">
-        <div className="mb-3 flex items-center gap-2">
+        <div className="mb-3 flex flex-wrap items-center gap-2">
           <LineChart className="size-4 text-accent-ink" aria-hidden />
           <h2 id="chart-title" className="text-sm font-medium text-ink">
-            Actual vs forecast · {view.chart.y_label}
+            Actual vs forecast · {view.chart.y_label}{view.chart.y_format === 'price' ? ' (USD)' : ''} · by target date
           </h2>
         </div>
         <TimeSeriesChart
@@ -142,6 +142,7 @@ function ForecasterResult({ view, meta, stale, horizon }: { view: ForecastView; 
           initialRange="3M"
           ariaLabel={`${view.header.title}: actual and forecast ${view.chart.y_label.toLowerCase()} over ${view.chart.series.find((s) => s.key === 'actual')?.points?.length ?? 0} test days`}
         />
+        <p className="mt-2 text-[11px] text-muted">The range buttons only change the chart window; the KPIs and the table cover the whole evaluation period.</p>
       </section>
       <section className="card p-4" aria-labelledby="metrics-title">
         <h2 id="metrics-title" className="mb-3 text-sm font-medium text-ink">{view.metrics_caption}</h2>

@@ -55,10 +55,10 @@ NAIVE_NOTES: Mapping[str, str] = {
 BUY_HOLD_NOTE = "benchmark"
 FORECAST_COLUMNS: tuple[str, ...] = ("rmse", "mae", "mape", "dir_acc", "rmse_ratio")
 CLASS_COLUMNS: tuple[str, ...] = ("bal_acc", "log_loss", "flat_share")     # spec 010, NaN for forecasters
-MEASURE_LABELS = {"total_return": "Total return", "annual_return": "Annual return",
+MEASURE_LABELS = {"total_return": "Total return", "annual_return": "CAGR",
                   "annual_vol": "Annual volatility", "sharpe": "Sharpe", "max_drawdown": "Max drawdown",
                   "calmar": "Calmar", "turnover": "Turnover", "exposure_share": "Time in market",
-                  "hit_rate": "Hit rate", "total_cost": "Total cost"}
+                  "hit_rate": "Profitable days", "total_cost": "Cost drag (sum)"}
 FORECAST_LABELS = {"rmse": "RMSE", "mae": "MAE", "mape": "MAPE (%)", "dir_acc": "Directional accuracy",
                    "rmse_ratio": "RMSE / naive"}
 CLASS_LABELS = {"bal_acc": "Balanced accuracy", "log_loss": "Log loss", "flat_share": "Flat calls"}

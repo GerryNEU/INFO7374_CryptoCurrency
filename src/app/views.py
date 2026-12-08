@@ -228,6 +228,8 @@ FORECAST_KPI_HELP = {
     "n_test": "Out-of-sample rows scored for both the model and the naive baseline.",
 }
 METRICS_CAPTION = "Error metrics (same test rows for the model and the naive baseline)"
+# what "naive" forecasts on each target (Codex review C4: say the formula, not "tomorrow = today")
+NAIVE_LABELS = {"price": "Naive: random walk (last close)", "log_return": "Naive: persistence (last return)"}
 FORWARD_TAIL_ROWS = 60
 
 
@@ -279,7 +281,7 @@ def forecast_chart(result) -> dict[str, Any]:
         out.append(band("interval", "Forecast interval", rec["lower"], rec["upper"], color_key=req.model))
     out.append(series("actual", "Actual", rec["y_true"], color_key="actual"))
     out.append(series("forecast", "Forecast", rec["y_pred"], color_key=req.model))
-    out.append(series("naive", "Naive baseline", rec["baseline_pred"], color_key=BASELINE_LABEL, hidden=True))
+    out.append(series("naive", NAIVE_LABELS[req.target], rec["baseline_pred"], color_key=BASELINE_LABEL))
     return {"target": req.target, "y_format": "pct" if req.target == "log_return" else "price",
             "y_label": TARGET_LABELS[req.target], "series": out}
 
@@ -298,8 +300,9 @@ def forward_view(result) -> dict[str, Any] | None:
         "y_pred": cell(fw.y_pred, f_), "lower": None if fw.lower is None else cell(fw.lower, f_),
         "upper": None if fw.upper is None else cell(fw.upper, f_),
         "text": f"{fw.target_date.date()} (h = {req.horizon} after {fw.origin_date.date()}): {f_(fw.y_pred)}{interval}",
-        "fit_text": (f"Model fit on {fw.fit_start.date()} to {fw.fit_end.date()}. No actual value "
-                     "exists yet, so this forecast is not part of any metric."),
+        "fit_text": (f"Model fit on {fw.fit_start.date()} to {fw.fit_end.date()}. As-of forecast from the "
+                     f"{fw.origin_date.date()} close: it lies past this run's end date, so it is not part of "
+                     "these scores (the locked holdout's actual values are never read here)."),
         "tail": series("tail", f"Actual (last {FORWARD_TAIL_ROWS} rows)", tail, color_key="actual"),
         "marker": series("forward", "Forward forecast", marker, kind="marker", color_key=req.model),
     }
@@ -310,7 +313,8 @@ def data_quality_view(quality) -> dict[str, Any]:
     dq = data_quality(quality)
     summary = (f"Rows used: {dq['n_rows']} ({dq['actual_start']} to {dq['actual_end']}) · "
                f"corrected spikes: {len(dq['corrected'])} · dropped rows: {len(dq['dropped'])} · "
-               f"flagged jumps: {len(dq['jumps'])}")
+               f"flagged jumps: {len(dq['jumps'])} · price source: corrected (a one-day spike is replaced "
+               "only if the next close reverses it, so this check reads one day ahead)")
     as_table = (lambda rows: table(pd.DataFrame(rows)) if rows else None)
     return {"summary_text": summary, "corrected": as_table(dq["corrected"]), "dropped": as_table(dq["dropped"])}
 
@@ -419,14 +423,17 @@ def run_view(result) -> dict[str, Any]:
 
 BACKTEST_KPI_HELP = {
     "net_total_return": "Compounded return after transaction costs; B&H = buy-and-hold over the same days.",
-    "net_sharpe": "Annualized with the asset's own calendar (365 for crypto, 252 otherwise).",
+    "net_sharpe": ("Mean daily net return over its standard deviation, annualized with the asset's calendar "
+                   "(365 days for crypto, 252 otherwise); risk-free rate 0."),
     "max_drawdown": "Largest peak-to-trough fall of the net equity curve.",
-    "hit_rate": "Share of days in the market with a positive gross return.",
-    "costs": "Sum of the daily transaction-cost returns (per-side cost × traded exposure).",
+    "hit_rate": ("Share of days with a non-zero position whose gross return was positive. A daily figure, "
+                 "not a per-trade win rate."),
+    "costs": ("Sum of the daily cost returns (per-side cost × traded exposure, as a share of that day's "
+              "equity). Not the same as the gap between gross and net total return, which compounds."),
 }
-PCT_SUMMARY_ROWS = ("Total return", "Annual return", "Annual volatility", "Max drawdown", "Time in market",
-                    "Mean |exposure|", "Hit rate", "Total cost")
-SIGNED_SUMMARY_ROWS = ("Total return", "Annual return", "Sharpe", "Calmar")
+PCT_SUMMARY_ROWS = ("Total return", "CAGR", "Annual volatility", "Max drawdown", "Time in market",
+                    "Mean |exposure|", "Profitable days", "Cost drag (sum)")
+SIGNED_SUMMARY_ROWS = ("Total return", "CAGR", "Sharpe", "Calmar")
 COUNT_SUMMARY_ROWS = ("Rebalance days", "Days")
 EQUITY_COLUMNS = {"Strategy net": "equity_net", "Strategy gross": "equity_gross", "Buy-and-hold": "bh_equity_net"}
 
@@ -458,9 +465,33 @@ def backtest_kpis(b) -> list[dict[str, Any]]:
             fmt.diff_delta(net["sharpe"], bh["sharpe"], against="B&H"), help=BACKTEST_KPI_HELP["net_sharpe"]),
         kpi("max_drawdown", "Max drawdown", cell(-net["max_drawdown"], fmt.pct),
             fmt.pp_delta(-net["max_drawdown"], -bh["max_drawdown"], against="B&H"), help=BACKTEST_KPI_HELP["max_drawdown"]),
-        kpi("hit_rate", "Hit rate", cell(net["hit_rate"], fmt.pct), help=BACKTEST_KPI_HELP["hit_rate"]),
-        kpi("costs", "Costs paid", cell(net["total_cost"], lambda v: fmt.pct(v, 2)), help=BACKTEST_KPI_HELP["costs"]),
+        kpi("hit_rate", "Profitable days (gross)", cell(net["hit_rate"], fmt.pct), help=BACKTEST_KPI_HELP["hit_rate"]),
+        kpi("costs", "Cost drag (sum)", cell(net["total_cost"], lambda v: fmt.pct(v, 2)), help=BACKTEST_KPI_HELP["costs"]),
     ]
+
+
+def backtest_verdict(b) -> str:
+    """One sentence that leads the Backtest page: the result against buy-and-hold, risk and exposure."""
+    s = b.summary
+    net, bh = s["strategy_net"], s["buy_hold_net"]
+    gap = net["total_return"] - bh["total_return"]
+    side = "ahead of" if gap > 0 else "behind"
+    return (f"Net of costs the strategy returned {fmt.signed_pct(net['total_return'])} against "
+            f"{fmt.signed_pct(bh['total_return'])} for buy-and-hold over the same days, {abs(gap) * 100:.1f} pp "
+            f"{side}; max drawdown {fmt.pct(net['max_drawdown'])} vs {fmt.pct(bh['max_drawdown'])}; "
+            f"average |exposure| {fmt.pct(net['mean_abs_exposure'])}.")
+
+
+def execution_text(b) -> str:
+    """When the rule decides, fills and earns, and what the costs leave out (Codex review C3, C8)."""
+    d = b.description
+    fill = ("fills at the next close (t+1), so it first earns the return from t+1 to t+2"
+            if d.fill == "close_next" else "fills at the next open (t+1), so it first earns the return from that open")
+    sleeves = (f" With h = {d.horizon}, the position is {d.horizon} staggered sleeves of 1/{d.horizon} each."
+               if d.horizon > 1 else "")
+    return (f"Decides at the close of day t and {fill}.{sleeves} Hypothetical trades on daily Yahoo Finance "
+            f"closes: {d.cost_per_side * 1e4:g} bps per side on traded exposure; funding, borrow and market impact "
+            "are not modeled.")
 
 
 def summary_rows() -> dict[str, str]:
@@ -521,6 +552,8 @@ def backtest_view(result, b, prices: pd.DataFrame, knobs) -> dict[str, Any]:
                      series("buy_hold", "Buy-and-hold", dd["Buy-and-hold"], color_key=BUY_AND_HOLD)],
         "exposure": series("exposure", "Exposure", b.ledger["position"], kind="step", color_key=model),
         "summary": summary_table(b),
+        "verdict": backtest_verdict(b),
+        "execution": execution_text(b),
         "settings_line": settings_line(b),
         "notes": list(b.description.notes),
         "stale_text": STALE,
@@ -530,8 +563,8 @@ def backtest_view(result, b, prices: pd.DataFrame, knobs) -> dict[str, Any]:
 
 # ----------------------------------------------------------------------------- compare (US3, spec 008)
 
-LEADERBOARD_PCT = ("Total return", "Annual return", "Annual volatility", "Max drawdown", "Time in market",
-                   "Hit rate", "Total cost")
+LEADERBOARD_PCT = ("Total return", "CAGR", "Annual volatility", "Max drawdown", "Time in market",
+                   "Profitable days", "Cost drag (sum)")
 
 
 def compare_kpis(lb) -> list[dict[str, Any]]:
@@ -544,8 +577,11 @@ def compare_kpis(lb) -> list[dict[str, Any]]:
     out: list[dict[str, Any]] = []
     if not sharpe.empty:
         best = sharpe.idxmax()
-        out.append(kpi("best_sharpe", f"Best net Sharpe · {display_label(best)}", cell(sharpe[best], lambda v: fmt.num(v, 3)),
-                       help="Highest Sharpe ratio after costs among the compared models and the naive baseline."))
+        bh_sharpe = t.loc[BUY_AND_HOLD, "sharpe_net"] if BUY_AND_HOLD in t.index else None
+        out.append(kpi("best_sharpe", f"Best net Sharpe · {display_label(best)}",
+                       cell(sharpe[best], lambda v: fmt.num(v, 3)), fmt.diff_delta(sharpe[best], bh_sharpe, against="B&H"),
+                       help="Highest Sharpe ratio after costs among the compared models and the naive baseline, "
+                            "and its gap to buy-and-hold over the same days."))
         bh_ret = t.loc[BUY_AND_HOLD, "total_return_net"] if BUY_AND_HOLD in t.index else None
         out.append(kpi("best_return", "Its net total return", cell(models.loc[best, "total_return_net"], fmt.signed_pct),
                        fmt.pp_delta(models.loc[best, "total_return_net"], bh_ret, against="B&H"),
@@ -562,7 +598,7 @@ def leaderboard_formatters(basis: str) -> tuple[dict[str, Fmt], list[str]]:
             f"Turnover ({basis})": fmt.fixed(1), "RMSE": (lambda v: fmt.num(v, 4)), "MAE": (lambda v: fmt.num(v, 4)),
             "MAPE (%)": fmt.fixed(2), "Directional accuracy": fmt.pct, "RMSE / naive": fmt.fixed(3),
             "Balanced accuracy": fmt.pct, "Log loss": fmt.fixed(3), "Flat calls": fmt.pct}
-    signed = [f"{m} ({basis})" for m in ("Total return", "Annual return", "Sharpe")]
+    signed = [f"{m} ({basis})" for m in ("Total return", "CAGR", "Sharpe")]
     return cols, signed
 
 

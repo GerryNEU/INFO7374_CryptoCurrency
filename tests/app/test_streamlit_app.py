@@ -95,7 +95,7 @@ def test_run_shows_chart_metrics_and_forward_box(fetcher):
 def test_backtest_and_compare_tabs_show_kpis_and_no_leftover_stop(fetcher):
     at = _run(_page(**SHORT))
     labels = [m.label for m in at.tabs[1].metric]
-    assert labels == ["Net total return", "Net Sharpe", "Max drawdown", "Hit rate", "Costs paid"]
+    assert labels == ["Net total return", "Net Sharpe", "Max drawdown", "Profitable days (gross)", "Cost drag (sum)"]
     at.tabs[2].multiselect(key="cmp_models").set_value(["garch", "kalman"]).run()
     at.tabs[2].button(key="cmp_run").click().run()
     assert not at.exception, at.exception

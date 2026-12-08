@@ -257,6 +257,8 @@ export interface BacktestView {
   drawdown: Series[]
   exposure: Series
   summary: Table
+  verdict: string
+  execution: string
   settings_line: string
   notes: string[]
   stale_text: string

@@ -9,22 +9,22 @@ import { cn } from '@/lib/cn'
 
 const FEATURES = [
   { kicker: 'Models', title: 'Four model families, one contract', body: 'GARCH(1,1), a Kalman filter, an RNN and an LSTM, plus softmax direction classifiers, all behind the same fit/predict interface.' },
-  { kicker: 'Evaluation', title: 'No look-ahead, ever', body: 'Purged walk-forward folds refit each model on past data only, a naive baseline is scored on every fold, and the final holdout stays locked.' },
+  { kicker: 'Evaluation', title: 'Walk-forward, leak-tested', body: 'Purged walk-forward folds refit each model on past data only, every model passes a perturbation leakage test, the Kalman filter uses filtered states only, and the final holdout stays locked.' },
   { kicker: 'Trading', title: 'Forecasts traded after costs', body: 'Signals decided today trade at the next bar and pay 0.1% per side, then rank against buy-and-hold over the same days.' },
 ]
 
-/** A newspaper-style market data box: one row per coin, last close and change (server texts). */
+/** Development snapshot: one row per coin, its last close in the development data and the change over the period (server texts). */
 function MarketsAtAGlance({ data }: { data: Overview | undefined }) {
   return (
     <aside aria-labelledby="glance-title" className="border-t-2 border-rule">
-      <h2 id="glance-title" className="eyebrow py-2">Markets at a glance</h2>
+      <h2 id="glance-title" className="eyebrow py-2">Development snapshot{data ? ` · as of ${data.period.end}` : ''}</h2>
       <table className="w-full text-sm">
         <caption className="sr-only">Latest close and change over the default period for each coin</caption>
         <thead>
           <tr className="border-y border-border text-[11px] text-muted">
             <th scope="col" className="py-1.5 text-left font-semibold">Coin</th>
-            <th scope="col" className="py-1.5 text-right font-semibold">Last</th>
-            <th scope="col" className="py-1.5 text-right font-semibold">Chg</th>
+            <th scope="col" className="py-1.5 text-right font-semibold">Close (USD)</th>
+            <th scope="col" className="py-1.5 text-right font-semibold">Since {data?.period.start ?? 'start'}</th>
           </tr>
         </thead>
         <tbody>
@@ -39,7 +39,7 @@ function MarketsAtAGlance({ data }: { data: Overview | undefined }) {
           ))}
         </tbody>
       </table>
-      {data && <p className="mt-2 text-[11px] text-muted">Change since {data.period.start}; closes to {data.period.end}.</p>}
+      {data && <p className="mt-2 text-[11px] text-muted">Historical daily closes, not live quotes: the change is over {data.period.start} → {data.period.end}, not one day. Data from the locked holdout is not shown.</p>}
     </aside>
   )
 }
@@ -48,7 +48,7 @@ function Edition({ meta }: { meta: Meta }) {
   const forecasters = meta.models.filter((m) => m.kind === 'forecaster').length
   const facts = [
     { label: 'Coins', value: String(meta.assets.length) },
-    { label: 'Models', value: `${forecasters} + ${meta.models.length - forecasters}` },
+    { label: 'Forecasters + classifiers', value: `${forecasters} + ${meta.models.length - forecasters}` },
     { label: 'Horizons', value: `${meta.horizons.join(' / ')} d` },
     { label: 'Cost per side', value: `${(meta.backtest.defaults.cost_per_side * 100).toFixed(2)}%` },
   ]

@@ -21,11 +21,13 @@ import { cn } from '@/lib/cn'
 function VerdictCard({ v }: { v: Verdict }) {
   const yes = v.answer === 'Yes'
   const Icon = yes ? CircleCheck : CircleX
+  // tone comes from the server: a "Yes" against a weak benchmark is neutral, not a win
+  const toneClass = v.tone === 'pos' ? 'text-pos' : v.tone === 'neg' ? 'text-neg' : 'text-muted'
   return (
     <article className="card flex flex-col p-5" aria-labelledby={`verdict-${v.key}`}>
       <h3 id={`verdict-${v.key}`} className="serif text-lg leading-snug font-bold text-ink">{v.title}</h3>
       {v.answer && (
-        <p className={cn('mt-3 flex items-center gap-2 text-3xl font-bold tracking-tight', yes ? 'text-pos' : 'text-neg')}>
+        <p className={cn('mt-3 flex items-center gap-2 text-3xl font-bold tracking-tight', toneClass)}>
           <Icon className="size-7" aria-hidden />
           {v.answer}
         </p>

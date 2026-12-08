@@ -3007,6 +3007,7 @@
     ]
    }
   ],
+  "execution": "Decides at the close of day t and fills at the next close (t+1), so it first earns the return from t+1 to t+2. Hypothetical trades on daily Yahoo Finance closes: 10 bps per side on traded exposure; funding, borrow and market impact are not modeled.",
   "exports": {
    "csv": "/runs/31fb0bc263c84f67/backtest/ledger.csv",
    "json": "/runs/31fb0bc263c84f67/backtest/summary.json",
@@ -3626,9 +3627,10 @@
    "title": "Backtest \u00b7 Bitcoin \u00b7 RNN direction classifier"
   },
   "how_to_read": [
-   "The rule goes **long** when the forecast is up and **short** when it is down (flat in long-only mode), deciding today and trading at the next close.",
+   "The rule goes **long** when the forecast is up and **short** when it is down (flat in long-only mode). It decides at today's close, fills at the next close and earns the return after that.",
    "**Net** figures pay the transaction cost on every trade; **B&H** is buy-and-hold over the same days, the benchmark to beat.",
-   "**Sharpe** is return per unit of risk (above 0 is better than cash); **max drawdown** is the worst fall from a peak."
+   "**Sharpe** is return per unit of risk (above 0 is better than cash); **max drawdown** is the worst fall from a peak.",
+   "**Profitable days** counts days with a position whose gross return was positive (not a per-trade win rate); **CAGR** is the compound annual growth rate; **cost drag** sums the daily cost returns."
   ],
   "kpis": [
    {
@@ -3652,7 +3654,7 @@
      "good": false,
      "text": "-0.65 vs B&H"
     },
-    "help": "Annualized with the asset's own calendar (365 for crypto, 252 otherwise).",
+    "help": "Mean daily net return over its standard deviation, annualized with the asset's calendar (365 days for crypto, 252 otherwise); risk-free rate 0.",
     "key": "net_sharpe",
     "label": "Net Sharpe",
     "value": {
@@ -3678,9 +3680,9 @@
    },
    {
     "delta": null,
-    "help": "Share of days in the market with a positive gross return.",
+    "help": "Share of days with a non-zero position whose gross return was positive. A daily figure, not a per-trade win rate.",
     "key": "hit_rate",
-    "label": "Hit rate",
+    "label": "Profitable days (gross)",
     "value": {
      "text": "55.4%",
      "tone": null,
@@ -3689,9 +3691,9 @@
    },
    {
     "delta": null,
-    "help": "Sum of the daily transaction-cost returns (per-side cost \u00d7 traded exposure).",
+    "help": "Sum of the daily cost returns (per-side cost \u00d7 traded exposure, as a share of that day's equity). Not the same as the gap between gross and net total return, which compounds.",
     "key": "costs",
-    "label": "Costs paid",
+    "label": "Cost drag (sum)",
     "value": {
      "text": "8.81%",
      "tone": null,
@@ -3779,8 +3781,8 @@
       }
      },
      "highlight": false,
-     "key": "Annual return",
-     "label": "Annual return",
+     "key": "CAGR",
+     "label": "CAGR",
      "muted": false
     },
     {
@@ -4031,8 +4033,8 @@
       }
      },
      "highlight": false,
-     "key": "Hit rate",
-     "label": "Hit rate",
+     "key": "Profitable days",
+     "label": "Profitable days",
      "muted": false
     },
     {
@@ -4059,8 +4061,8 @@
       }
      },
      "highlight": false,
-     "key": "Total cost",
-     "label": "Total cost",
+     "key": "Cost drag (sum)",
+     "label": "Cost drag (sum)",
      "muted": false
     },
     {
@@ -4092,6 +4094,7 @@
      "muted": false
     }
    ]
-  }
+  },
+  "verdict": "Net of costs the strategy returned -2.2% against +2.0% for buy-and-hold over the same days, 4.1 pp behind; max drawdown 10.6% vs 10.2%; average |exposure| 63.0%."
  }
 }
