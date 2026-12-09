@@ -94,8 +94,10 @@ def table(df: pd.DataFrame, *, cols: Mapping[str, Fmt] | None = None, rows: Mapp
     cols, rows = dict(cols or {}), dict(rows or {})
     signed_cols, signed_rows = set(signed_cols), set(signed_rows)
     muted = set(muted)
+    from src.app.copy import metric_help
     columns = [{"key": str(c), "label": str(c),
-                "align": "right" if pd.api.types.is_numeric_dtype(df[c]) else "left"} for c in df.columns]
+                "align": "right" if pd.api.types.is_numeric_dtype(df[c]) else "left",
+                "help": metric_help(str(c))} for c in df.columns]
     out_rows = []
     for label, values in df.iterrows():
         is_muted = label in muted
@@ -106,7 +108,8 @@ def table(df: pd.DataFrame, *, cols: Mapping[str, Fmt] | None = None, rows: Mapp
             signed = c in signed_cols or label in signed_rows
             cells[str(c)] = cell(v, f_, signed=signed, tone="muted" if is_muted else None)
         out_rows.append({"key": str(label), "label": str(label), "cells": cells,
-                         "highlight": highlight is not None and label == highlight, "muted": is_muted})
+                         "highlight": highlight is not None and label == highlight, "muted": is_muted,
+                         "help": metric_help(str(label))})
     return {"index_label": str(df.index.name) if df.index.name is not None else None,
             "columns": columns, "rows": out_rows}
 
@@ -139,6 +142,9 @@ def kpi(key: str, label: str, value: dict[str, Any], delta: str | None = None, *
         else:
             up = not delta.lstrip().startswith("-")
             d = {"text": delta, "direction": "up" if up else "down", "good": up != inverse}
+    if help is None:
+        from src.app.copy import metric_help
+        help = metric_help(label)
     return {"key": key, "label": label, "value": value, "delta": d, "help": help}
 
 

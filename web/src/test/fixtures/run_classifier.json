@@ -69,7 +69,7 @@
      "good": false,
      "text": "-6.8 pp vs majority"
     },
-    "help": null,
+    "help": "Share of days on which the predicted class (down, flat or up) was right. Chance is about 33%.",
     "key": "accuracy",
     "label": "Accuracy",
     "value": {
@@ -84,7 +84,7 @@
      "good": true,
      "text": "+4.7 pp vs majority"
     },
-    "help": null,
+    "help": "Average of the hit rates for down, flat and up, so a rare class counts as much as a common one. Chance is about 33%.",
     "key": "bal_acc",
     "label": "Balanced accuracy",
     "value": {
@@ -99,7 +99,7 @@
      "good": true,
      "text": "+10.8 pp vs majority"
     },
-    "help": null,
+    "help": "Average F1 score (balance of precision and recall) over the three classes; 1 is perfect.",
     "key": "macro_f1",
     "label": "Macro-F1",
     "value": {
@@ -208,7 +208,7 @@
     "test_size": 146,
     "train_size": 583
    },
-   "generated_at": "2026-12-08T16:33:03+00:00",
+   "generated_at": "2026-12-09T04:29:34+00:00",
    "horizon": 1,
    "model": "rnn_dir",
    "model_config": {
@@ -244,36 +244,43 @@
    "columns": [
     {
      "align": "right",
+     "help": "Share of days on which the predicted class (down, flat or up) was right. Chance is about 33%.",
      "key": "Accuracy",
      "label": "Accuracy"
     },
     {
      "align": "right",
+     "help": "Average of the hit rates for down, flat and up, so a rare class counts as much as a common one. Chance is about 33%.",
      "key": "Balanced accuracy",
      "label": "Balanced accuracy"
     },
     {
      "align": "right",
+     "help": "Average F1 score (balance of precision and recall) over the three classes; 1 is perfect.",
      "key": "Macro-F1",
      "label": "Macro-F1"
     },
     {
      "align": "right",
+     "help": "Average \u2212log of the probability given to the class that happened. Lower is better; guessing 1/3 each scores 1.10.",
      "key": "Log loss",
      "label": "Log loss"
     },
     {
      "align": "right",
+     "help": "Share of up or down calls that got the sign of the move right; flat calls are left out.",
      "key": "Directional accuracy (up/down calls)",
      "label": "Directional accuracy (up/down calls)"
     },
     {
      "align": "right",
+     "help": "Share of days on which the classifier predicted flat (no position).",
      "key": "Flat calls",
      "label": "Flat calls"
     },
     {
      "align": "right",
+     "help": "Out-of-sample days on which the forecast was scored.",
      "key": "Scored days",
      "label": "Scored days"
     }
@@ -318,6 +325,7 @@
        "value": 146.0
       }
      },
+     "help": null,
      "highlight": true,
      "key": "RNN direction classifier",
      "label": "RNN direction classifier",
@@ -361,6 +369,7 @@
        "value": 146.0
       }
      },
+     "help": null,
      "highlight": false,
      "key": "Majority class (baseline)",
      "label": "Majority class (baseline)",
@@ -404,6 +413,7 @@
        "value": 146.0
       }
      },
+     "help": null,
      "highlight": false,
      "key": "Same as last h bars (baseline)",
      "label": "Same as last h bars (baseline)",

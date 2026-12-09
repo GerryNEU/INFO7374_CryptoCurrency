@@ -2532,96 +2532,115 @@
    "columns": [
     {
      "align": "right",
+     "help": "Growth of the equity curve over the whole period, with daily returns compounded. (After costs.)",
      "key": "Total return (net)",
      "label": "Total return (net)"
     },
     {
      "align": "right",
+     "help": "Compound annual growth rate: the constant yearly return that gives the same total return. Annualized with the asset's calendar (365 days for crypto). (After costs.)",
      "key": "CAGR (net)",
      "label": "CAGR (net)"
     },
     {
      "align": "right",
+     "help": "Standard deviation of daily returns \u00d7 \u221a(days per year). How much the strategy swings; lower is calmer. (After costs.)",
      "key": "Annual volatility (net)",
      "label": "Annual volatility (net)"
     },
     {
      "align": "right",
+     "help": "Mean daily return \u00f7 its standard deviation, annualized; risk-free rate 0. Return per unit of risk; higher is better, above 0 beats cash. (After costs.)",
      "key": "Sharpe (net)",
      "label": "Sharpe (net)"
     },
     {
      "align": "right",
+     "help": "Largest fall from a peak of the equity curve to a later trough. The worst loss an investor would have sat through. (After costs.)",
      "key": "Max drawdown (net)",
      "label": "Max drawdown (net)"
     },
     {
      "align": "right",
+     "help": "CAGR \u00f7 max drawdown: yearly return per unit of worst loss. Higher is better. (After costs.)",
      "key": "Calmar (net)",
      "label": "Calmar (net)"
     },
     {
      "align": "right",
+     "help": "Sum of all daily position changes. Going from long to short counts 2; buy-and-hold counts 2 (one entry, one exit). More turnover means more cost. (After costs.)",
      "key": "Turnover (net)",
      "label": "Turnover (net)"
     },
     {
      "align": "right",
+     "help": "Share of days with a non-zero position. (After costs.)",
      "key": "Time in market (net)",
      "label": "Time in market (net)"
     },
     {
      "align": "right",
+     "help": "Share of days with a non-zero position whose gross return was positive. A daily figure, not a per-trade win rate. (After costs.)",
      "key": "Profitable days (net)",
      "label": "Profitable days (net)"
     },
     {
      "align": "right",
+     "help": "Sum of the daily cost returns (per-side cost \u00d7 traded exposure). Not the same as the gap between gross and net total return, which compounds. (After costs.)",
      "key": "Cost drag (sum) (net)",
      "label": "Cost drag (sum) (net)"
     },
     {
      "align": "right",
+     "help": "Root mean squared error: the typical size of a forecast miss, with large misses weighted more. Same units as the target; lower is better.",
      "key": "RMSE",
      "label": "RMSE"
     },
     {
      "align": "right",
+     "help": "Mean absolute error: the average size of a forecast miss. Same units as the target; lower is better.",
      "key": "MAE",
      "label": "MAE"
     },
     {
      "align": "right",
+     "help": "Mean absolute percentage error: the average miss as a percentage of the actual value. Price target only; lower is better.",
      "key": "MAPE (%)",
      "label": "MAPE (%)"
     },
     {
      "align": "right",
+     "help": "Share of days on which the forecast got the sign of the move (up or down) right. 50% is a coin flip.",
      "key": "Directional accuracy",
      "label": "Directional accuracy"
     },
     {
      "align": "right",
+     "help": "The model's RMSE divided by the naive baseline's on the same days. Below 1 means a smaller error than naive.",
      "key": "RMSE / naive",
      "label": "RMSE / naive"
     },
     {
      "align": "right",
+     "help": "Average of the hit rates for down, flat and up, so a rare class counts as much as a common one. Chance is about 33%.",
      "key": "Balanced accuracy",
      "label": "Balanced accuracy"
     },
     {
      "align": "right",
+     "help": "Average \u2212log of the probability given to the class that happened. Lower is better; guessing 1/3 each scores 1.10.",
      "key": "Log loss",
      "label": "Log loss"
     },
     {
      "align": "right",
+     "help": "Share of days on which the classifier predicted flat (no position).",
      "key": "Flat calls",
      "label": "Flat calls"
     },
     {
      "align": "left",
+     "help": null,
      "key": "Note",
      "label": "Note"
     }
@@ -2727,6 +2746,7 @@
       }
      },
      "entity": "garch",
+     "help": null,
      "highlight": true,
      "key": "GARCH(1,1)",
      "label": "GARCH(1,1)",
@@ -2831,6 +2851,7 @@
       }
      },
      "entity": "buy_and_hold",
+     "help": null,
      "highlight": false,
      "key": "Buy-and-hold",
      "label": "Buy-and-hold",
@@ -2881,7 +2902,7 @@
       "MAE": {
        "text": "0.008269",
        "tone": null,
-       "value": 0.008268861059316759
+       "value": 0.008268861059316734
       },
       "MAPE (%)": {
        "text": "n/a",
@@ -2906,12 +2927,12 @@
       "RMSE": {
        "text": "0.01021",
        "tone": null,
-       "value": 0.010209036937011584
+       "value": 0.010209036937011574
       },
       "RMSE / naive": {
        "text": "0.703",
        "tone": null,
-       "value": 0.7027331380710247
+       "value": 0.7027331380710239
       },
       "Sharpe (net)": {
        "text": "-1.02",
@@ -2935,6 +2956,7 @@
       }
      },
      "entity": "kalman",
+     "help": null,
      "highlight": false,
      "key": "Kalman Filter",
      "label": "Kalman Filter",
@@ -3039,6 +3061,7 @@
       }
      },
      "entity": "naive (baseline)",
+     "help": null,
      "highlight": false,
      "key": "Naive (baseline)",
      "label": "Naive (baseline)",

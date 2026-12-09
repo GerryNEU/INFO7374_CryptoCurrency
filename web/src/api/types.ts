@@ -35,6 +35,8 @@ export interface Column {
   key: string
   label: string
   align: 'left' | 'right'
+  /** Hover definition of the measure, shown behind a (?) (src/app/copy.py METRIC_HELP). */
+  help?: string | null
 }
 
 export interface Row {
@@ -43,6 +45,8 @@ export interface Row {
   cells: Record<string, Cell>
   highlight: boolean
   muted: boolean
+  /** Hover definition when the row is a measure (e.g. the backtest summary). */
+  help?: string | null
   /** Registry or reference key of a leaderboard row (colour and identity). */
   entity?: string
 }

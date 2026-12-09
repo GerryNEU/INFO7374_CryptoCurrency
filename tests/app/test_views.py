@@ -332,3 +332,13 @@ def test_compare_kpis_and_view(comparison):
     assert_json_safe(v)
     with pytest.raises(ValueError):
         views.leaderboard_view(run, lb, prices, "both")
+
+
+def test_table_and_kpi_carry_measure_definitions():
+    import pandas as pd
+    from src.app import copy, views
+    t = views.table(pd.DataFrame({"Sharpe": [1.0]}, index=pd.Index(["Max drawdown"], name="Measure")))
+    assert t["columns"][0]["help"] == copy.METRIC_HELP["Sharpe"]
+    assert t["rows"][0]["help"] == copy.METRIC_HELP["Max drawdown"]
+    assert views.kpi("calmar", "Calmar", views.cell(1.0))["help"] == copy.METRIC_HELP["Calmar"]
+    assert views.kpi("x", "Calmar", views.cell(1.0), help="own")["help"] == "own"

@@ -35,3 +35,21 @@ def test_how_to_read_sections():
 def test_copy_is_plain_data():
     src = Path(copy.__file__).read_text()
     assert "import streamlit" not in src and "plotly" not in src
+
+
+def test_every_measure_label_has_a_hover_definition():
+    from src.app.backtesting import CLASS_LABELS, FORECAST_LABELS, MEASURE_LABELS
+    from src.app.findings import COLUMN_FORMATS
+    from src.app.views import summary_rows
+    labels = {*copy.METRIC_LABELS.values(), *copy.CLASS_SCORE_LABELS.values(), *MEASURE_LABELS.values(),
+              *FORECAST_LABELS.values(), *CLASS_LABELS.values(), *summary_rows().values(),
+              *(label for label, _ in COLUMN_FORMATS.values())} - {"Status"}
+    missing = sorted(label for label in labels if not copy.metric_help(label))
+    assert not missing
+
+
+def test_leaderboard_suffixes_reuse_the_base_definition():
+    assert copy.metric_help("Sharpe (net)").startswith(copy.METRIC_HELP["Sharpe"])
+    assert copy.metric_help("Sharpe (net)").endswith("(After costs.)")
+    assert copy.metric_help("Turnover (gross)").endswith("(Before costs.)")
+    assert copy.metric_help("Bitcoin") is None
