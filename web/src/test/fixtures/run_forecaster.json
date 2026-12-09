@@ -2551,7 +2551,7 @@
    "lower": {
     "text": "-1.89%",
     "tone": null,
-    "value": -0.018861508750893263
+    "value": -0.018861508889407557
    },
    "marker": {
     "color_key": "garch",
@@ -2562,7 +2562,7 @@
     "points": [
      [
       "2026-06-01",
-      9.89343419852783e-05
+      9.893441200467294e-05
      ]
     ]
    },
@@ -2821,12 +2821,12 @@
    "upper": {
     "text": "+1.91%",
     "tone": null,
-    "value": 0.01905937743486382
+    "value": 0.0190593777134169
    },
    "y_pred": {
     "text": "+0.01%",
     "tone": null,
-    "value": 9.89343419852783e-05
+    "value": 9.893441200467294e-05
    }
   },
   "header": {
@@ -2911,31 +2911,37 @@
    "columns": [
     {
      "align": "right",
+     "help": "Root mean squared error: the typical size of a forecast miss, with large misses weighted more. Same units as the target; lower is better.",
      "key": "RMSE",
      "label": "RMSE"
     },
     {
      "align": "right",
+     "help": "Mean absolute error: the average size of a forecast miss. Same units as the target; lower is better.",
      "key": "MAE",
      "label": "MAE"
     },
     {
      "align": "right",
+     "help": "Share of days on which the forecast got the sign of the move (up or down) right. 50% is a coin flip.",
      "key": "Directional accuracy",
      "label": "Directional accuracy"
     },
     {
      "align": "right",
+     "help": "The model's RMSE divided by the naive baseline's on the same days. Below 1 means a smaller error than naive.",
      "key": "RMSE / naive",
      "label": "RMSE / naive"
     },
     {
      "align": "right",
+     "help": "The model's MAE divided by the naive baseline's on the same days. Below 1 means a smaller error than naive.",
      "key": "MAE / naive",
      "label": "MAE / naive"
     },
     {
      "align": "right",
+     "help": "Out-of-sample days scored for both the model and the naive baseline.",
      "key": "Test rows",
      "label": "Test rows"
     }
@@ -2975,6 +2981,7 @@
        "value": 146.0
       }
      },
+     "help": null,
      "highlight": true,
      "key": "GARCH(1,1)",
      "label": "GARCH(1,1)",
@@ -3013,6 +3020,7 @@
        "value": 146.0
       }
      },
+     "help": null,
      "highlight": false,
      "key": "Naive (baseline)",
      "label": "Naive (baseline)",
@@ -3049,7 +3057,7 @@
     "origin_date": "2026-05-31",
     "target_date": "2026-06-01"
    },
-   "generated_at": "2026-12-08T16:32:59+00:00",
+   "generated_at": "2026-12-09T04:29:33+00:00",
    "horizon": 1,
    "model": "garch",
    "model_config": {

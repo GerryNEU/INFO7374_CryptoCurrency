@@ -8955,36 +8955,43 @@
     "columns": [
      {
       "align": "left",
+      "help": null,
       "key": "Target",
       "label": "Target"
      },
      {
       "align": "right",
+      "help": null,
       "key": "h",
       "label": "h"
      },
      {
       "align": "right",
+      "help": "Out-of-sample days on which the forecast was scored.",
       "key": "Scored days",
       "label": "Scored days"
      },
      {
       "align": "right",
+      "help": "Root mean squared error: the typical size of a forecast miss, with large misses weighted more. Same units as the target; lower is better.",
       "key": "RMSE",
       "label": "RMSE"
      },
      {
       "align": "right",
+      "help": "Mean absolute error: the average size of a forecast miss. Same units as the target; lower is better.",
       "key": "MAE",
       "label": "MAE"
      },
      {
       "align": "right",
+      "help": "Mean absolute percentage error: the average miss as a percentage of the actual value. Price target only; lower is better.",
       "key": "MAPE (%)",
       "label": "MAPE (%)"
      },
      {
       "align": "right",
+      "help": "Share of days on which the forecast got the sign of the move (up or down) right. 50% is a coin flip.",
       "key": "Directional accuracy",
       "label": "Directional accuracy"
      }
@@ -9030,6 +9037,7 @@
        }
       },
       "entity": "garch",
+      "help": null,
       "highlight": false,
       "key": "garch/log_return/1",
       "label": "GARCH(1,1)",
@@ -9074,6 +9082,7 @@
        }
       },
       "entity": "kalman",
+      "help": null,
       "highlight": false,
       "key": "kalman/log_return/1",
       "label": "Kalman Filter",
@@ -9118,6 +9127,7 @@
        }
       },
       "entity": "lstm",
+      "help": null,
       "highlight": false,
       "key": "lstm/log_return/1",
       "label": "LSTM",
@@ -9162,6 +9172,7 @@
        }
       },
       "entity": "naive (baseline)",
+      "help": null,
       "highlight": false,
       "key": "naive/log_return/1",
       "label": "Naive (baseline)",
@@ -9206,6 +9217,7 @@
        }
       },
       "entity": "rnn",
+      "help": null,
       "highlight": false,
       "key": "rnn/log_return/1",
       "label": "RNN",
@@ -9250,6 +9262,7 @@
        }
       },
       "entity": "garch",
+      "help": null,
       "highlight": false,
       "key": "garch/log_return/5",
       "label": "GARCH(1,1)",
@@ -9294,6 +9307,7 @@
        }
       },
       "entity": "kalman",
+      "help": null,
       "highlight": false,
       "key": "kalman/log_return/5",
       "label": "Kalman Filter",
@@ -9338,6 +9352,7 @@
        }
       },
       "entity": "naive (baseline)",
+      "help": null,
       "highlight": false,
       "key": "naive/log_return/5",
       "label": "Naive (baseline)",
@@ -9382,6 +9397,7 @@
        }
       },
       "entity": "garch",
+      "help": null,
       "highlight": false,
       "key": "garch/log_return/10",
       "label": "GARCH(1,1)",
@@ -9426,6 +9442,7 @@
        }
       },
       "entity": "kalman",
+      "help": null,
       "highlight": false,
       "key": "kalman/log_return/10",
       "label": "Kalman Filter",
@@ -9470,6 +9487,7 @@
        }
       },
       "entity": "naive (baseline)",
+      "help": null,
       "highlight": false,
       "key": "naive/log_return/10",
       "label": "Naive (baseline)",
@@ -9514,6 +9532,7 @@
        }
       },
       "entity": "garch",
+      "help": null,
       "highlight": false,
       "key": "garch/price/1",
       "label": "GARCH(1,1)",
@@ -9558,6 +9577,7 @@
        }
       },
       "entity": "kalman",
+      "help": null,
       "highlight": false,
       "key": "kalman/price/1",
       "label": "Kalman Filter",
@@ -9602,6 +9622,7 @@
        }
       },
       "entity": "lstm",
+      "help": null,
       "highlight": false,
       "key": "lstm/price/1",
       "label": "LSTM",
@@ -9646,6 +9667,7 @@
        }
       },
       "entity": "naive (baseline)",
+      "help": null,
       "highlight": false,
       "key": "naive/price/1",
       "label": "Naive (baseline)",
@@ -9690,6 +9712,7 @@
        }
       },
       "entity": "rnn",
+      "help": null,
       "highlight": false,
       "key": "rnn/price/1",
       "label": "RNN",
@@ -9734,6 +9757,7 @@
        }
       },
       "entity": "garch",
+      "help": null,
       "highlight": false,
       "key": "garch/price/5",
       "label": "GARCH(1,1)",
@@ -9778,6 +9802,7 @@
        }
       },
       "entity": "kalman",
+      "help": null,
       "highlight": false,
       "key": "kalman/price/5",
       "label": "Kalman Filter",
@@ -9822,6 +9847,7 @@
        }
       },
       "entity": "naive (baseline)",
+      "help": null,
       "highlight": false,
       "key": "naive/price/5",
       "label": "Naive (baseline)",
@@ -9866,6 +9892,7 @@
        }
       },
       "entity": "garch",
+      "help": null,
       "highlight": false,
       "key": "garch/price/10",
       "label": "GARCH(1,1)",
@@ -9910,6 +9937,7 @@
        }
       },
       "entity": "kalman",
+      "help": null,
       "highlight": false,
       "key": "kalman/price/10",
       "label": "Kalman Filter",
@@ -9954,6 +9982,7 @@
        }
       },
       "entity": "naive (baseline)",
+      "help": null,
       "highlight": false,
       "key": "naive/price/10",
       "label": "Naive (baseline)",
@@ -9969,51 +9998,61 @@
     "columns": [
      {
       "align": "left",
+      "help": null,
       "key": "Target",
       "label": "Target"
      },
      {
       "align": "right",
+      "help": null,
       "key": "h",
       "label": "h"
      },
      {
       "align": "right",
+      "help": "Compounded total return after transaction costs.",
       "key": "Net return",
       "label": "Net return"
      },
      {
       "align": "right",
+      "help": "Compounded total return before transaction costs.",
       "key": "Gross return",
       "label": "Gross return"
      },
      {
       "align": "right",
+      "help": "Sharpe ratio after transaction costs: mean daily net return \u00f7 its standard deviation, annualized; risk-free rate 0.",
       "key": "Net Sharpe",
       "label": "Net Sharpe"
      },
      {
       "align": "right",
+      "help": "Largest fall from a peak of the equity curve to a later trough. The worst loss an investor would have sat through.",
       "key": "Max drawdown",
       "label": "Max drawdown"
      },
      {
       "align": "right",
+      "help": "Sum of the daily cost returns (per-side cost \u00d7 traded exposure). Not the same as the gap between gross and net total return, which compounds.",
       "key": "Cost drag (sum)",
       "label": "Cost drag (sum)"
      },
      {
       "align": "right",
+      "help": "Buy-and-hold's total return over the same days, after its entry and exit costs.",
       "key": "B&H net return",
       "label": "B&H net return"
      },
      {
       "align": "right",
+      "help": "Buy-and-hold's net Sharpe ratio over the same days: the passive benchmark to beat.",
       "key": "B&H Sharpe",
       "label": "B&H Sharpe"
      },
      {
       "align": "right",
+      "help": "Number of days in the evaluation or backtest window.",
       "key": "Days",
       "label": "Days"
      }
@@ -10074,6 +10113,7 @@
        }
       },
       "entity": "garch",
+      "help": null,
       "highlight": false,
       "key": "garch/log_return/1",
       "label": "GARCH(1,1)",
@@ -10133,6 +10173,7 @@
        }
       },
       "entity": "kalman",
+      "help": null,
       "highlight": false,
       "key": "kalman/log_return/1",
       "label": "Kalman Filter",
@@ -10192,6 +10233,7 @@
        }
       },
       "entity": "lstm",
+      "help": null,
       "highlight": false,
       "key": "lstm/log_return/1",
       "label": "LSTM",
@@ -10251,6 +10293,7 @@
        }
       },
       "entity": "naive (baseline)",
+      "help": null,
       "highlight": false,
       "key": "naive/log_return/1",
       "label": "Naive (baseline)",
@@ -10310,6 +10353,7 @@
        }
       },
       "entity": "rnn",
+      "help": null,
       "highlight": false,
       "key": "rnn/log_return/1",
       "label": "RNN",
@@ -10369,6 +10413,7 @@
        }
       },
       "entity": "garch",
+      "help": null,
       "highlight": false,
       "key": "garch/log_return/5",
       "label": "GARCH(1,1)",
@@ -10428,6 +10473,7 @@
        }
       },
       "entity": "kalman",
+      "help": null,
       "highlight": false,
       "key": "kalman/log_return/5",
       "label": "Kalman Filter",
@@ -10487,6 +10533,7 @@
        }
       },
       "entity": "naive (baseline)",
+      "help": null,
       "highlight": false,
       "key": "naive/log_return/5",
       "label": "Naive (baseline)",
@@ -10546,6 +10593,7 @@
        }
       },
       "entity": "garch",
+      "help": null,
       "highlight": false,
       "key": "garch/log_return/10",
       "label": "GARCH(1,1)",
@@ -10605,6 +10653,7 @@
        }
       },
       "entity": "kalman",
+      "help": null,
       "highlight": false,
       "key": "kalman/log_return/10",
       "label": "Kalman Filter",
@@ -10664,6 +10713,7 @@
        }
       },
       "entity": "naive (baseline)",
+      "help": null,
       "highlight": false,
       "key": "naive/log_return/10",
       "label": "Naive (baseline)",
@@ -10723,6 +10773,7 @@
        }
       },
       "entity": "garch",
+      "help": null,
       "highlight": false,
       "key": "garch/price/1",
       "label": "GARCH(1,1)",
@@ -10782,6 +10833,7 @@
        }
       },
       "entity": "kalman",
+      "help": null,
       "highlight": false,
       "key": "kalman/price/1",
       "label": "Kalman Filter",
@@ -10841,6 +10893,7 @@
        }
       },
       "entity": "lstm",
+      "help": null,
       "highlight": false,
       "key": "lstm/price/1",
       "label": "LSTM",
@@ -10900,6 +10953,7 @@
        }
       },
       "entity": "naive (baseline)",
+      "help": null,
       "highlight": false,
       "key": "naive/price/1",
       "label": "Naive (baseline)",
@@ -10959,6 +11013,7 @@
        }
       },
       "entity": "rnn",
+      "help": null,
       "highlight": false,
       "key": "rnn/price/1",
       "label": "RNN",
@@ -11018,6 +11073,7 @@
        }
       },
       "entity": "garch",
+      "help": null,
       "highlight": false,
       "key": "garch/price/5",
       "label": "GARCH(1,1)",
@@ -11077,6 +11133,7 @@
        }
       },
       "entity": "kalman",
+      "help": null,
       "highlight": false,
       "key": "kalman/price/5",
       "label": "Kalman Filter",
@@ -11136,6 +11193,7 @@
        }
       },
       "entity": "naive (baseline)",
+      "help": null,
       "highlight": false,
       "key": "naive/price/5",
       "label": "Naive (baseline)",
@@ -11195,6 +11253,7 @@
        }
       },
       "entity": "garch",
+      "help": null,
       "highlight": false,
       "key": "garch/price/10",
       "label": "GARCH(1,1)",
@@ -11254,6 +11313,7 @@
        }
       },
       "entity": "kalman",
+      "help": null,
       "highlight": false,
       "key": "kalman/price/10",
       "label": "Kalman Filter",
@@ -11313,6 +11373,7 @@
        }
       },
       "entity": "naive (baseline)",
+      "help": null,
       "highlight": false,
       "key": "naive/price/10",
       "label": "Naive (baseline)",
@@ -11328,41 +11389,49 @@
     "columns": [
      {
       "align": "left",
+      "help": null,
       "key": "Target",
       "label": "Target"
      },
      {
       "align": "right",
+      "help": null,
       "key": "h",
       "label": "h"
      },
      {
       "align": "right",
+      "help": "RMSE over the purged walk-forward folds on development data.",
       "key": "RMSE walk-forward",
       "label": "RMSE walk-forward"
      },
      {
       "align": "right",
+      "help": "RMSE on the locked holdout, data the frozen models never saw.",
       "key": "RMSE holdout",
       "label": "RMSE holdout"
      },
      {
       "align": "right",
+      "help": "MAE over the purged walk-forward folds on development data.",
       "key": "MAE walk-forward",
       "label": "MAE walk-forward"
      },
      {
       "align": "right",
+      "help": "MAE on the locked holdout, data the frozen models never saw.",
       "key": "MAE holdout",
       "label": "MAE holdout"
      },
      {
       "align": "right",
+      "help": "Directional accuracy over the walk-forward folds on development data.",
       "key": "Dir. acc. walk-forward",
       "label": "Dir. acc. walk-forward"
      },
      {
       "align": "right",
+      "help": "Directional accuracy on the locked holdout.",
       "key": "Dir. acc. holdout",
       "label": "Dir. acc. holdout"
      }
@@ -11413,6 +11482,7 @@
        }
       },
       "entity": "garch",
+      "help": null,
       "highlight": false,
       "key": "garch/log_return/1",
       "label": "GARCH(1,1)",
@@ -11462,6 +11532,7 @@
        }
       },
       "entity": "kalman",
+      "help": null,
       "highlight": false,
       "key": "kalman/log_return/1",
       "label": "Kalman Filter",
@@ -11511,6 +11582,7 @@
        }
       },
       "entity": "lstm",
+      "help": null,
       "highlight": false,
       "key": "lstm/log_return/1",
       "label": "LSTM",
@@ -11560,6 +11632,7 @@
        }
       },
       "entity": "naive (baseline)",
+      "help": null,
       "highlight": false,
       "key": "naive/log_return/1",
       "label": "Naive (baseline)",
@@ -11609,6 +11682,7 @@
        }
       },
       "entity": "rnn",
+      "help": null,
       "highlight": false,
       "key": "rnn/log_return/1",
       "label": "RNN",
@@ -11658,6 +11732,7 @@
        }
       },
       "entity": "garch",
+      "help": null,
       "highlight": false,
       "key": "garch/log_return/5",
       "label": "GARCH(1,1)",
@@ -11707,6 +11782,7 @@
        }
       },
       "entity": "kalman",
+      "help": null,
       "highlight": false,
       "key": "kalman/log_return/5",
       "label": "Kalman Filter",
@@ -11756,6 +11832,7 @@
        }
       },
       "entity": "naive (baseline)",
+      "help": null,
       "highlight": false,
       "key": "naive/log_return/5",
       "label": "Naive (baseline)",
@@ -11805,6 +11882,7 @@
        }
       },
       "entity": "garch",
+      "help": null,
       "highlight": false,
       "key": "garch/log_return/10",
       "label": "GARCH(1,1)",
@@ -11854,6 +11932,7 @@
        }
       },
       "entity": "kalman",
+      "help": null,
       "highlight": false,
       "key": "kalman/log_return/10",
       "label": "Kalman Filter",
@@ -11903,6 +11982,7 @@
        }
       },
       "entity": "naive (baseline)",
+      "help": null,
       "highlight": false,
       "key": "naive/log_return/10",
       "label": "Naive (baseline)",
@@ -11952,6 +12032,7 @@
        }
       },
       "entity": "garch",
+      "help": null,
       "highlight": false,
       "key": "garch/price/1",
       "label": "GARCH(1,1)",
@@ -12001,6 +12082,7 @@
        }
       },
       "entity": "kalman",
+      "help": null,
       "highlight": false,
       "key": "kalman/price/1",
       "label": "Kalman Filter",
@@ -12050,6 +12132,7 @@
        }
       },
       "entity": "lstm",
+      "help": null,
       "highlight": false,
       "key": "lstm/price/1",
       "label": "LSTM",
@@ -12099,6 +12182,7 @@
        }
       },
       "entity": "naive (baseline)",
+      "help": null,
       "highlight": false,
       "key": "naive/price/1",
       "label": "Naive (baseline)",
@@ -12148,6 +12232,7 @@
        }
       },
       "entity": "rnn",
+      "help": null,
       "highlight": false,
       "key": "rnn/price/1",
       "label": "RNN",
@@ -12197,6 +12282,7 @@
        }
       },
       "entity": "garch",
+      "help": null,
       "highlight": false,
       "key": "garch/price/5",
       "label": "GARCH(1,1)",
@@ -12246,6 +12332,7 @@
        }
       },
       "entity": "kalman",
+      "help": null,
       "highlight": false,
       "key": "kalman/price/5",
       "label": "Kalman Filter",
@@ -12295,6 +12382,7 @@
        }
       },
       "entity": "naive (baseline)",
+      "help": null,
       "highlight": false,
       "key": "naive/price/5",
       "label": "Naive (baseline)",
@@ -12344,6 +12432,7 @@
        }
       },
       "entity": "garch",
+      "help": null,
       "highlight": false,
       "key": "garch/price/10",
       "label": "GARCH(1,1)",
@@ -12393,6 +12482,7 @@
        }
       },
       "entity": "kalman",
+      "help": null,
       "highlight": false,
       "key": "kalman/price/10",
       "label": "Kalman Filter",
@@ -12442,6 +12532,7 @@
        }
       },
       "entity": "naive (baseline)",
+      "help": null,
       "highlight": false,
       "key": "naive/price/10",
       "label": "Naive (baseline)",
@@ -12457,36 +12548,43 @@
     "columns": [
      {
       "align": "left",
+      "help": null,
       "key": "Target",
       "label": "Target"
      },
      {
       "align": "right",
+      "help": null,
       "key": "h",
       "label": "h"
      },
      {
       "align": "right",
+      "help": "Out-of-sample days on which the forecast was scored.",
       "key": "Scored days",
       "label": "Scored days"
      },
      {
       "align": "right",
+      "help": "Root mean squared error: the typical size of a forecast miss, with large misses weighted more. Same units as the target; lower is better.",
       "key": "RMSE",
       "label": "RMSE"
      },
      {
       "align": "right",
+      "help": "Mean absolute error: the average size of a forecast miss. Same units as the target; lower is better.",
       "key": "MAE",
       "label": "MAE"
      },
      {
       "align": "right",
+      "help": "Share of days on which the forecast got the sign of the move (up or down) right. 50% is a coin flip.",
       "key": "Directional accuracy",
       "label": "Directional accuracy"
      },
      {
       "align": "right",
+      "help": "The model's RMSE divided by the naive baseline's on the same days. Below 1 means a smaller error than naive.",
       "key": "RMSE / naive",
       "label": "RMSE / naive"
      }
@@ -12532,6 +12630,7 @@
        }
       },
       "entity": "garch",
+      "help": null,
       "highlight": false,
       "key": "garch/log_return/1",
       "label": "GARCH(1,1)",
@@ -12576,6 +12675,7 @@
        }
       },
       "entity": "kalman",
+      "help": null,
       "highlight": false,
       "key": "kalman/log_return/1",
       "label": "Kalman Filter",
@@ -12620,6 +12720,7 @@
        }
       },
       "entity": "lstm",
+      "help": null,
       "highlight": false,
       "key": "lstm/log_return/1",
       "label": "LSTM",
@@ -12664,6 +12765,7 @@
        }
       },
       "entity": "naive (baseline)",
+      "help": null,
       "highlight": false,
       "key": "naive/log_return/1",
       "label": "Naive (baseline)",
@@ -12708,6 +12810,7 @@
        }
       },
       "entity": "rnn",
+      "help": null,
       "highlight": false,
       "key": "rnn/log_return/1",
       "label": "RNN",
@@ -12752,6 +12855,7 @@
        }
       },
       "entity": "garch",
+      "help": null,
       "highlight": false,
       "key": "garch/log_return/5",
       "label": "GARCH(1,1)",
@@ -12796,6 +12900,7 @@
        }
       },
       "entity": "kalman",
+      "help": null,
       "highlight": false,
       "key": "kalman/log_return/5",
       "label": "Kalman Filter",
@@ -12840,6 +12945,7 @@
        }
       },
       "entity": "naive (baseline)",
+      "help": null,
       "highlight": false,
       "key": "naive/log_return/5",
       "label": "Naive (baseline)",
@@ -12884,6 +12990,7 @@
        }
       },
       "entity": "garch",
+      "help": null,
       "highlight": false,
       "key": "garch/log_return/10",
       "label": "GARCH(1,1)",
@@ -12928,6 +13035,7 @@
        }
       },
       "entity": "kalman",
+      "help": null,
       "highlight": false,
       "key": "kalman/log_return/10",
       "label": "Kalman Filter",
@@ -12972,6 +13080,7 @@
        }
       },
       "entity": "naive (baseline)",
+      "help": null,
       "highlight": false,
       "key": "naive/log_return/10",
       "label": "Naive (baseline)",
@@ -13016,6 +13125,7 @@
        }
       },
       "entity": "garch",
+      "help": null,
       "highlight": false,
       "key": "garch/price/1",
       "label": "GARCH(1,1)",
@@ -13060,6 +13170,7 @@
        }
       },
       "entity": "kalman",
+      "help": null,
       "highlight": false,
       "key": "kalman/price/1",
       "label": "Kalman Filter",
@@ -13104,6 +13215,7 @@
        }
       },
       "entity": "lstm",
+      "help": null,
       "highlight": false,
       "key": "lstm/price/1",
       "label": "LSTM",
@@ -13148,6 +13260,7 @@
        }
       },
       "entity": "naive (baseline)",
+      "help": null,
       "highlight": false,
       "key": "naive/price/1",
       "label": "Naive (baseline)",
@@ -13192,6 +13305,7 @@
        }
       },
       "entity": "rnn",
+      "help": null,
       "highlight": false,
       "key": "rnn/price/1",
       "label": "RNN",
@@ -13236,6 +13350,7 @@
        }
       },
       "entity": "garch",
+      "help": null,
       "highlight": false,
       "key": "garch/price/5",
       "label": "GARCH(1,1)",
@@ -13280,6 +13395,7 @@
        }
       },
       "entity": "kalman",
+      "help": null,
       "highlight": false,
       "key": "kalman/price/5",
       "label": "Kalman Filter",
@@ -13324,6 +13440,7 @@
        }
       },
       "entity": "naive (baseline)",
+      "help": null,
       "highlight": false,
       "key": "naive/price/5",
       "label": "Naive (baseline)",
@@ -13368,6 +13485,7 @@
        }
       },
       "entity": "garch",
+      "help": null,
       "highlight": false,
       "key": "garch/price/10",
       "label": "GARCH(1,1)",
@@ -13412,6 +13530,7 @@
        }
       },
       "entity": "kalman",
+      "help": null,
       "highlight": false,
       "key": "kalman/price/10",
       "label": "Kalman Filter",
@@ -13456,6 +13575,7 @@
        }
       },
       "entity": "naive (baseline)",
+      "help": null,
       "highlight": false,
       "key": "naive/price/10",
       "label": "Naive (baseline)",
@@ -13471,46 +13591,55 @@
     "columns": [
      {
       "align": "left",
+      "help": null,
       "key": "Target",
       "label": "Target"
      },
      {
       "align": "right",
+      "help": null,
       "key": "h",
       "label": "h"
      },
      {
       "align": "right",
+      "help": "Compounded total return after transaction costs.",
       "key": "Net return",
       "label": "Net return"
      },
      {
       "align": "right",
+      "help": "Compound annual growth rate: the constant yearly return that gives the same total return. Annualized with the asset's calendar (365 days for crypto).",
       "key": "CAGR",
       "label": "CAGR"
      },
      {
       "align": "right",
+      "help": "Standard deviation of daily returns \u00d7 \u221a(days per year). How much the strategy swings; lower is calmer.",
       "key": "Annual volatility",
       "label": "Annual volatility"
      },
      {
       "align": "right",
+      "help": "Sharpe ratio after transaction costs: mean daily net return \u00f7 its standard deviation, annualized; risk-free rate 0.",
       "key": "Net Sharpe",
       "label": "Net Sharpe"
      },
      {
       "align": "right",
+      "help": "Largest fall from a peak of the equity curve to a later trough. The worst loss an investor would have sat through.",
       "key": "Max drawdown",
       "label": "Max drawdown"
      },
      {
       "align": "right",
+      "help": "Share of days with a non-zero position whose gross return was positive. A daily figure, not a per-trade win rate.",
       "key": "Profitable days",
       "label": "Profitable days"
      },
      {
       "align": "right",
+      "help": "Number of days in the evaluation or backtest window.",
       "key": "Days",
       "label": "Days"
      }
@@ -13566,6 +13695,7 @@
        }
       },
       "entity": "buy_and_hold",
+      "help": null,
       "highlight": false,
       "key": "buy_and_hold/log_return/1",
       "label": "Buy-and-hold",
@@ -13620,6 +13750,7 @@
        }
       },
       "entity": "garch",
+      "help": null,
       "highlight": false,
       "key": "garch/log_return/1",
       "label": "GARCH(1,1)",
@@ -13674,6 +13805,7 @@
        }
       },
       "entity": "kalman",
+      "help": null,
       "highlight": false,
       "key": "kalman/log_return/1",
       "label": "Kalman Filter",
@@ -13728,6 +13860,7 @@
        }
       },
       "entity": "lstm",
+      "help": null,
       "highlight": false,
       "key": "lstm/log_return/1",
       "label": "LSTM",
@@ -13782,6 +13915,7 @@
        }
       },
       "entity": "naive (baseline)",
+      "help": null,
       "highlight": false,
       "key": "naive/log_return/1",
       "label": "Naive (baseline)",
@@ -13836,6 +13970,7 @@
        }
       },
       "entity": "rnn",
+      "help": null,
       "highlight": false,
       "key": "rnn/log_return/1",
       "label": "RNN",
@@ -13890,6 +14025,7 @@
        }
       },
       "entity": "buy_and_hold",
+      "help": null,
       "highlight": false,
       "key": "buy_and_hold/log_return/5",
       "label": "Buy-and-hold",
@@ -13944,6 +14080,7 @@
        }
       },
       "entity": "garch",
+      "help": null,
       "highlight": false,
       "key": "garch/log_return/5",
       "label": "GARCH(1,1)",
@@ -13998,6 +14135,7 @@
        }
       },
       "entity": "kalman",
+      "help": null,
       "highlight": false,
       "key": "kalman/log_return/5",
       "label": "Kalman Filter",
@@ -14052,6 +14190,7 @@
        }
       },
       "entity": "naive (baseline)",
+      "help": null,
       "highlight": false,
       "key": "naive/log_return/5",
       "label": "Naive (baseline)",
@@ -14106,6 +14245,7 @@
        }
       },
       "entity": "buy_and_hold",
+      "help": null,
       "highlight": false,
       "key": "buy_and_hold/log_return/10",
       "label": "Buy-and-hold",
@@ -14160,6 +14300,7 @@
        }
       },
       "entity": "garch",
+      "help": null,
       "highlight": false,
       "key": "garch/log_return/10",
       "label": "GARCH(1,1)",
@@ -14214,6 +14355,7 @@
        }
       },
       "entity": "kalman",
+      "help": null,
       "highlight": false,
       "key": "kalman/log_return/10",
       "label": "Kalman Filter",
@@ -14268,6 +14410,7 @@
        }
       },
       "entity": "naive (baseline)",
+      "help": null,
       "highlight": false,
       "key": "naive/log_return/10",
       "label": "Naive (baseline)",
@@ -14322,6 +14465,7 @@
        }
       },
       "entity": "buy_and_hold",
+      "help": null,
       "highlight": false,
       "key": "buy_and_hold/price/1",
       "label": "Buy-and-hold",
@@ -14376,6 +14520,7 @@
        }
       },
       "entity": "garch",
+      "help": null,
       "highlight": false,
       "key": "garch/price/1",
       "label": "GARCH(1,1)",
@@ -14430,6 +14575,7 @@
        }
       },
       "entity": "kalman",
+      "help": null,
       "highlight": false,
       "key": "kalman/price/1",
       "label": "Kalman Filter",
@@ -14484,6 +14630,7 @@
        }
       },
       "entity": "lstm",
+      "help": null,
       "highlight": false,
       "key": "lstm/price/1",
       "label": "LSTM",
@@ -14538,6 +14685,7 @@
        }
       },
       "entity": "naive (baseline)",
+      "help": null,
       "highlight": false,
       "key": "naive/price/1",
       "label": "Naive (baseline)",
@@ -14592,6 +14740,7 @@
        }
       },
       "entity": "rnn",
+      "help": null,
       "highlight": false,
       "key": "rnn/price/1",
       "label": "RNN",
@@ -14646,6 +14795,7 @@
        }
       },
       "entity": "buy_and_hold",
+      "help": null,
       "highlight": false,
       "key": "buy_and_hold/price/5",
       "label": "Buy-and-hold",
@@ -14700,6 +14850,7 @@
        }
       },
       "entity": "garch",
+      "help": null,
       "highlight": false,
       "key": "garch/price/5",
       "label": "GARCH(1,1)",
@@ -14754,6 +14905,7 @@
        }
       },
       "entity": "kalman",
+      "help": null,
       "highlight": false,
       "key": "kalman/price/5",
       "label": "Kalman Filter",
@@ -14808,6 +14960,7 @@
        }
       },
       "entity": "naive (baseline)",
+      "help": null,
       "highlight": false,
       "key": "naive/price/5",
       "label": "Naive (baseline)",
@@ -14862,6 +15015,7 @@
        }
       },
       "entity": "buy_and_hold",
+      "help": null,
       "highlight": false,
       "key": "buy_and_hold/price/10",
       "label": "Buy-and-hold",
@@ -14916,6 +15070,7 @@
        }
       },
       "entity": "garch",
+      "help": null,
       "highlight": false,
       "key": "garch/price/10",
       "label": "GARCH(1,1)",
@@ -14970,6 +15125,7 @@
        }
       },
       "entity": "kalman",
+      "help": null,
       "highlight": false,
       "key": "kalman/price/10",
       "label": "Kalman Filter",
@@ -15024,6 +15180,7 @@
        }
       },
       "entity": "naive (baseline)",
+      "help": null,
       "highlight": false,
       "key": "naive/price/10",
       "label": "Naive (baseline)",
@@ -15039,51 +15196,61 @@
     "columns": [
      {
       "align": "left",
+      "help": null,
       "key": "Target",
       "label": "Target"
      },
      {
       "align": "right",
+      "help": null,
       "key": "h",
       "label": "h"
      },
      {
       "align": "left",
+      "help": "What the model is tested against: naive (repeat the last value) or zero (forecast no move, the random walk).",
       "key": "Benchmark",
       "label": "Benchmark"
      },
      {
       "align": "right",
+      "help": "Number of days in the evaluation or backtest window.",
       "key": "Days",
       "label": "Days"
      },
      {
       "align": "right",
+      "help": "The model's RMSE on the tested days.",
       "key": "RMSE model",
       "label": "RMSE model"
      },
      {
       "align": "right",
+      "help": "The benchmark's RMSE on the same days.",
       "key": "RMSE benchmark",
       "label": "RMSE benchmark"
      },
      {
       "align": "right",
+      "help": null,
       "key": "RMSE / benchmark",
       "label": "RMSE / benchmark"
      },
      {
       "align": "right",
+      "help": "Diebold\u2013Mariano statistic on the difference in squared errors. Negative means the model's errors are smaller than the benchmark's.",
       "key": "DM statistic",
       "label": "DM statistic"
      },
      {
       "align": "right",
+      "help": "Chance of a result at least this extreme if there were no real difference. Below 0.05 counts as significant.",
       "key": "p-value",
       "label": "p-value"
      },
      {
       "align": "right",
+      "help": "Yes when the Diebold\u2013Mariano p-value is below 0.05: the model is more accurate than the benchmark, not just lucky.",
       "key": "Significant (5%)",
       "label": "Significant (5%)"
      }
@@ -15144,6 +15311,7 @@
        }
       },
       "entity": "garch",
+      "help": null,
       "highlight": false,
       "key": "garch/log_return/1/naive",
       "label": "GARCH(1,1)",
@@ -15203,6 +15371,7 @@
        }
       },
       "entity": "garch",
+      "help": null,
       "highlight": false,
       "key": "garch/log_return/1/zero",
       "label": "GARCH(1,1)",
@@ -15262,6 +15431,7 @@
        }
       },
       "entity": "kalman",
+      "help": null,
       "highlight": false,
       "key": "kalman/log_return/1/naive",
       "label": "Kalman Filter",
@@ -15321,6 +15491,7 @@
        }
       },
       "entity": "kalman",
+      "help": null,
       "highlight": false,
       "key": "kalman/log_return/1/zero",
       "label": "Kalman Filter",
@@ -15380,6 +15551,7 @@
        }
       },
       "entity": "lstm",
+      "help": null,
       "highlight": false,
       "key": "lstm/log_return/1/naive",
       "label": "LSTM",
@@ -15439,6 +15611,7 @@
        }
       },
       "entity": "lstm",
+      "help": null,
       "highlight": false,
       "key": "lstm/log_return/1/zero",
       "label": "LSTM",
@@ -15498,6 +15671,7 @@
        }
       },
       "entity": "rnn",
+      "help": null,
       "highlight": false,
       "key": "rnn/log_return/1/naive",
       "label": "RNN",
@@ -15557,6 +15731,7 @@
        }
       },
       "entity": "rnn",
+      "help": null,
       "highlight": false,
       "key": "rnn/log_return/1/zero",
       "label": "RNN",
@@ -15616,6 +15791,7 @@
        }
       },
       "entity": "garch",
+      "help": null,
       "highlight": false,
       "key": "garch/log_return/5/naive",
       "label": "GARCH(1,1)",
@@ -15675,6 +15851,7 @@
        }
       },
       "entity": "garch",
+      "help": null,
       "highlight": false,
       "key": "garch/log_return/5/zero",
       "label": "GARCH(1,1)",
@@ -15734,6 +15911,7 @@
        }
       },
       "entity": "kalman",
+      "help": null,
       "highlight": false,
       "key": "kalman/log_return/5/naive",
       "label": "Kalman Filter",
@@ -15793,6 +15971,7 @@
        }
       },
       "entity": "kalman",
+      "help": null,
       "highlight": false,
       "key": "kalman/log_return/5/zero",
       "label": "Kalman Filter",
@@ -15852,6 +16031,7 @@
        }
       },
       "entity": "garch",
+      "help": null,
       "highlight": false,
       "key": "garch/log_return/10/naive",
       "label": "GARCH(1,1)",
@@ -15911,6 +16091,7 @@
        }
       },
       "entity": "garch",
+      "help": null,
       "highlight": false,
       "key": "garch/log_return/10/zero",
       "label": "GARCH(1,1)",
@@ -15970,6 +16151,7 @@
        }
       },
       "entity": "kalman",
+      "help": null,
       "highlight": false,
       "key": "kalman/log_return/10/naive",
       "label": "Kalman Filter",
@@ -16029,6 +16211,7 @@
        }
       },
       "entity": "kalman",
+      "help": null,
       "highlight": false,
       "key": "kalman/log_return/10/zero",
       "label": "Kalman Filter",
@@ -16088,6 +16271,7 @@
        }
       },
       "entity": "garch",
+      "help": null,
       "highlight": false,
       "key": "garch/price/1/naive",
       "label": "GARCH(1,1)",
@@ -16147,6 +16331,7 @@
        }
       },
       "entity": "kalman",
+      "help": null,
       "highlight": false,
       "key": "kalman/price/1/naive",
       "label": "Kalman Filter",
@@ -16206,6 +16391,7 @@
        }
       },
       "entity": "lstm",
+      "help": null,
       "highlight": false,
       "key": "lstm/price/1/naive",
       "label": "LSTM",
@@ -16265,6 +16451,7 @@
        }
       },
       "entity": "rnn",
+      "help": null,
       "highlight": false,
       "key": "rnn/price/1/naive",
       "label": "RNN",
@@ -16324,6 +16511,7 @@
        }
       },
       "entity": "garch",
+      "help": null,
       "highlight": false,
       "key": "garch/price/5/naive",
       "label": "GARCH(1,1)",
@@ -16383,6 +16571,7 @@
        }
       },
       "entity": "kalman",
+      "help": null,
       "highlight": false,
       "key": "kalman/price/5/naive",
       "label": "Kalman Filter",
@@ -16442,6 +16631,7 @@
        }
       },
       "entity": "garch",
+      "help": null,
       "highlight": false,
       "key": "garch/price/10/naive",
       "label": "GARCH(1,1)",
@@ -16501,6 +16691,7 @@
        }
       },
       "entity": "kalman",
+      "help": null,
       "highlight": false,
       "key": "kalman/price/10/naive",
       "label": "Kalman Filter",
@@ -16516,56 +16707,67 @@
     "columns": [
      {
       "align": "left",
+      "help": null,
       "key": "Target",
       "label": "Target"
      },
      {
       "align": "right",
+      "help": null,
       "key": "h",
       "label": "h"
      },
      {
       "align": "right",
+      "help": "The coverage the prediction interval is built for (95%).",
       "key": "Nominal",
       "label": "Nominal"
      },
      {
       "align": "right",
+      "help": "Number of days in the evaluation or backtest window.",
       "key": "Days",
       "label": "Days"
      },
      {
       "align": "right",
+      "help": "Share of days on which the actual value fell inside the prediction interval. Should be close to the nominal level.",
       "key": "Coverage",
       "label": "Coverage"
      },
      {
       "align": "right",
+      "help": "Days on which the actual value fell below the interval's lower bound.",
       "key": "Below",
       "label": "Below"
      },
      {
       "align": "right",
+      "help": "Days on which the actual value fell above the interval's upper bound.",
       "key": "Above",
       "label": "Above"
      },
      {
       "align": "right",
+      "help": "Average width of the prediction interval (upper \u2212 lower), in the target's units.",
       "key": "Mean width",
       "label": "Mean width"
      },
      {
       "align": "right",
+      "help": "Kupiec's likelihood-ratio statistic: how far the miss rate is from the nominal 5%. Above 3.84 rejects calibration at 5%.",
       "key": "Kupiec LR",
       "label": "Kupiec LR"
      },
      {
       "align": "right",
+      "help": "Chance of a result at least this extreme if there were no real difference. Below 0.05 counts as significant.",
       "key": "p-value",
       "label": "p-value"
      },
      {
       "align": "right",
+      "help": "Yes when Kupiec's test does not reject the nominal coverage at 5%: the interval is calibrated.",
       "key": "Coverage not rejected (5%)",
       "label": "Coverage not rejected (5%)"
      }
@@ -16631,6 +16833,7 @@
        }
       },
       "entity": "garch",
+      "help": null,
       "highlight": false,
       "key": "garch/log_return/1",
       "label": "GARCH(1,1)",
@@ -16695,6 +16898,7 @@
        }
       },
       "entity": "kalman",
+      "help": null,
       "highlight": false,
       "key": "kalman/log_return/1",
       "label": "Kalman Filter",
@@ -16759,6 +16963,7 @@
        }
       },
       "entity": "lstm",
+      "help": null,
       "highlight": false,
       "key": "lstm/log_return/1",
       "label": "LSTM",
@@ -16823,6 +17028,7 @@
        }
       },
       "entity": "rnn",
+      "help": null,
       "highlight": false,
       "key": "rnn/log_return/1",
       "label": "RNN",
@@ -16887,6 +17093,7 @@
        }
       },
       "entity": "garch",
+      "help": null,
       "highlight": false,
       "key": "garch/log_return/5",
       "label": "GARCH(1,1)",
@@ -16951,6 +17158,7 @@
        }
       },
       "entity": "kalman",
+      "help": null,
       "highlight": false,
       "key": "kalman/log_return/5",
       "label": "Kalman Filter",
@@ -17015,6 +17223,7 @@
        }
       },
       "entity": "garch",
+      "help": null,
       "highlight": false,
       "key": "garch/log_return/10",
       "label": "GARCH(1,1)",
@@ -17079,6 +17288,7 @@
        }
       },
       "entity": "kalman",
+      "help": null,
       "highlight": false,
       "key": "kalman/log_return/10",
       "label": "Kalman Filter",
@@ -17143,6 +17353,7 @@
        }
       },
       "entity": "garch",
+      "help": null,
       "highlight": false,
       "key": "garch/price/1",
       "label": "GARCH(1,1)",
@@ -17207,6 +17418,7 @@
        }
       },
       "entity": "kalman",
+      "help": null,
       "highlight": false,
       "key": "kalman/price/1",
       "label": "Kalman Filter",
@@ -17271,6 +17483,7 @@
        }
       },
       "entity": "lstm",
+      "help": null,
       "highlight": false,
       "key": "lstm/price/1",
       "label": "LSTM",
@@ -17335,6 +17548,7 @@
        }
       },
       "entity": "rnn",
+      "help": null,
       "highlight": false,
       "key": "rnn/price/1",
       "label": "RNN",
@@ -17399,6 +17613,7 @@
        }
       },
       "entity": "garch",
+      "help": null,
       "highlight": false,
       "key": "garch/price/5",
       "label": "GARCH(1,1)",
@@ -17463,6 +17678,7 @@
        }
       },
       "entity": "kalman",
+      "help": null,
       "highlight": false,
       "key": "kalman/price/5",
       "label": "Kalman Filter",
@@ -17527,6 +17743,7 @@
        }
       },
       "entity": "garch",
+      "help": null,
       "highlight": false,
       "key": "garch/price/10",
       "label": "GARCH(1,1)",
@@ -17591,6 +17808,7 @@
        }
       },
       "entity": "kalman",
+      "help": null,
       "highlight": false,
       "key": "kalman/price/10",
       "label": "Kalman Filter",
@@ -17606,51 +17824,61 @@
     "columns": [
      {
       "align": "left",
+      "help": null,
       "key": "Target",
       "label": "Target"
      },
      {
       "align": "right",
+      "help": null,
       "key": "h",
       "label": "h"
      },
      {
       "align": "left",
+      "help": "What the model is tested against: naive (repeat the last value) or zero (forecast no move, the random walk).",
       "key": "Benchmark",
       "label": "Benchmark"
      },
      {
       "align": "right",
+      "help": "Number of days in the evaluation or backtest window.",
       "key": "Days",
       "label": "Days"
      },
      {
       "align": "right",
+      "help": "The model's RMSE on the tested days.",
       "key": "RMSE model",
       "label": "RMSE model"
      },
      {
       "align": "right",
+      "help": "The benchmark's RMSE on the same days.",
       "key": "RMSE benchmark",
       "label": "RMSE benchmark"
      },
      {
       "align": "right",
+      "help": null,
       "key": "RMSE / benchmark",
       "label": "RMSE / benchmark"
      },
      {
       "align": "right",
+      "help": "Diebold\u2013Mariano statistic on the difference in squared errors. Negative means the model's errors are smaller than the benchmark's.",
       "key": "DM statistic",
       "label": "DM statistic"
      },
      {
       "align": "right",
+      "help": "Chance of a result at least this extreme if there were no real difference. Below 0.05 counts as significant.",
       "key": "p-value",
       "label": "p-value"
      },
      {
       "align": "right",
+      "help": "Yes when the Diebold\u2013Mariano p-value is below 0.05: the model is more accurate than the benchmark, not just lucky.",
       "key": "Significant (5%)",
       "label": "Significant (5%)"
      }
@@ -17711,6 +17939,7 @@
        }
       },
       "entity": "garch",
+      "help": null,
       "highlight": false,
       "key": "garch/log_return/1/naive",
       "label": "GARCH(1,1)",
@@ -17770,6 +17999,7 @@
        }
       },
       "entity": "garch",
+      "help": null,
       "highlight": false,
       "key": "garch/log_return/1/zero",
       "label": "GARCH(1,1)",
@@ -17829,6 +18059,7 @@
        }
       },
       "entity": "kalman",
+      "help": null,
       "highlight": false,
       "key": "kalman/log_return/1/naive",
       "label": "Kalman Filter",
@@ -17888,6 +18119,7 @@
        }
       },
       "entity": "kalman",
+      "help": null,
       "highlight": false,
       "key": "kalman/log_return/1/zero",
       "label": "Kalman Filter",
@@ -17947,6 +18179,7 @@
        }
       },
       "entity": "lstm",
+      "help": null,
       "highlight": false,
       "key": "lstm/log_return/1/naive",
       "label": "LSTM",
@@ -18006,6 +18239,7 @@
        }
       },
       "entity": "lstm",
+      "help": null,
       "highlight": false,
       "key": "lstm/log_return/1/zero",
       "label": "LSTM",
@@ -18065,6 +18299,7 @@
        }
       },
       "entity": "rnn",
+      "help": null,
       "highlight": false,
       "key": "rnn/log_return/1/naive",
       "label": "RNN",
@@ -18124,6 +18359,7 @@
        }
       },
       "entity": "rnn",
+      "help": null,
       "highlight": false,
       "key": "rnn/log_return/1/zero",
       "label": "RNN",
@@ -18183,6 +18419,7 @@
        }
       },
       "entity": "garch",
+      "help": null,
       "highlight": false,
       "key": "garch/log_return/5/naive",
       "label": "GARCH(1,1)",
@@ -18242,6 +18479,7 @@
        }
       },
       "entity": "garch",
+      "help": null,
       "highlight": false,
       "key": "garch/log_return/5/zero",
       "label": "GARCH(1,1)",
@@ -18301,6 +18539,7 @@
        }
       },
       "entity": "kalman",
+      "help": null,
       "highlight": false,
       "key": "kalman/log_return/5/naive",
       "label": "Kalman Filter",
@@ -18360,6 +18599,7 @@
        }
       },
       "entity": "kalman",
+      "help": null,
       "highlight": false,
       "key": "kalman/log_return/5/zero",
       "label": "Kalman Filter",
@@ -18419,6 +18659,7 @@
        }
       },
       "entity": "garch",
+      "help": null,
       "highlight": false,
       "key": "garch/log_return/10/naive",
       "label": "GARCH(1,1)",
@@ -18478,6 +18719,7 @@
        }
       },
       "entity": "garch",
+      "help": null,
       "highlight": false,
       "key": "garch/log_return/10/zero",
       "label": "GARCH(1,1)",
@@ -18537,6 +18779,7 @@
        }
       },
       "entity": "kalman",
+      "help": null,
       "highlight": false,
       "key": "kalman/log_return/10/naive",
       "label": "Kalman Filter",
@@ -18596,6 +18839,7 @@
        }
       },
       "entity": "kalman",
+      "help": null,
       "highlight": false,
       "key": "kalman/log_return/10/zero",
       "label": "Kalman Filter",
@@ -18655,6 +18899,7 @@
        }
       },
       "entity": "garch",
+      "help": null,
       "highlight": false,
       "key": "garch/price/1/naive",
       "label": "GARCH(1,1)",
@@ -18714,6 +18959,7 @@
        }
       },
       "entity": "kalman",
+      "help": null,
       "highlight": false,
       "key": "kalman/price/1/naive",
       "label": "Kalman Filter",
@@ -18773,6 +19019,7 @@
        }
       },
       "entity": "lstm",
+      "help": null,
       "highlight": false,
       "key": "lstm/price/1/naive",
       "label": "LSTM",
@@ -18832,6 +19079,7 @@
        }
       },
       "entity": "rnn",
+      "help": null,
       "highlight": false,
       "key": "rnn/price/1/naive",
       "label": "RNN",
@@ -18891,6 +19139,7 @@
        }
       },
       "entity": "garch",
+      "help": null,
       "highlight": false,
       "key": "garch/price/5/naive",
       "label": "GARCH(1,1)",
@@ -18950,6 +19199,7 @@
        }
       },
       "entity": "kalman",
+      "help": null,
       "highlight": false,
       "key": "kalman/price/5/naive",
       "label": "Kalman Filter",
@@ -19009,6 +19259,7 @@
        }
       },
       "entity": "garch",
+      "help": null,
       "highlight": false,
       "key": "garch/price/10/naive",
       "label": "GARCH(1,1)",
@@ -19068,6 +19319,7 @@
        }
       },
       "entity": "kalman",
+      "help": null,
       "highlight": false,
       "key": "kalman/price/10/naive",
       "label": "Kalman Filter",
@@ -19083,56 +19335,67 @@
     "columns": [
      {
       "align": "left",
+      "help": null,
       "key": "Target",
       "label": "Target"
      },
      {
       "align": "right",
+      "help": null,
       "key": "h",
       "label": "h"
      },
      {
       "align": "right",
+      "help": "The coverage the prediction interval is built for (95%).",
       "key": "Nominal",
       "label": "Nominal"
      },
      {
       "align": "right",
+      "help": "Number of days in the evaluation or backtest window.",
       "key": "Days",
       "label": "Days"
      },
      {
       "align": "right",
+      "help": "Share of days on which the actual value fell inside the prediction interval. Should be close to the nominal level.",
       "key": "Coverage",
       "label": "Coverage"
      },
      {
       "align": "right",
+      "help": "Days on which the actual value fell below the interval's lower bound.",
       "key": "Below",
       "label": "Below"
      },
      {
       "align": "right",
+      "help": "Days on which the actual value fell above the interval's upper bound.",
       "key": "Above",
       "label": "Above"
      },
      {
       "align": "right",
+      "help": "Average width of the prediction interval (upper \u2212 lower), in the target's units.",
       "key": "Mean width",
       "label": "Mean width"
      },
      {
       "align": "right",
+      "help": "Kupiec's likelihood-ratio statistic: how far the miss rate is from the nominal 5%. Above 3.84 rejects calibration at 5%.",
       "key": "Kupiec LR",
       "label": "Kupiec LR"
      },
      {
       "align": "right",
+      "help": "Chance of a result at least this extreme if there were no real difference. Below 0.05 counts as significant.",
       "key": "p-value",
       "label": "p-value"
      },
      {
       "align": "right",
+      "help": "Yes when Kupiec's test does not reject the nominal coverage at 5%: the interval is calibrated.",
       "key": "Coverage not rejected (5%)",
       "label": "Coverage not rejected (5%)"
      }
@@ -19198,6 +19461,7 @@
        }
       },
       "entity": "garch",
+      "help": null,
       "highlight": false,
       "key": "garch/log_return/1",
       "label": "GARCH(1,1)",
@@ -19262,6 +19526,7 @@
        }
       },
       "entity": "kalman",
+      "help": null,
       "highlight": false,
       "key": "kalman/log_return/1",
       "label": "Kalman Filter",
@@ -19326,6 +19591,7 @@
        }
       },
       "entity": "lstm",
+      "help": null,
       "highlight": false,
       "key": "lstm/log_return/1",
       "label": "LSTM",
@@ -19390,6 +19656,7 @@
        }
       },
       "entity": "rnn",
+      "help": null,
       "highlight": false,
       "key": "rnn/log_return/1",
       "label": "RNN",
@@ -19454,6 +19721,7 @@
        }
       },
       "entity": "garch",
+      "help": null,
       "highlight": false,
       "key": "garch/log_return/5",
       "label": "GARCH(1,1)",
@@ -19518,6 +19786,7 @@
        }
       },
       "entity": "kalman",
+      "help": null,
       "highlight": false,
       "key": "kalman/log_return/5",
       "label": "Kalman Filter",
@@ -19582,6 +19851,7 @@
        }
       },
       "entity": "garch",
+      "help": null,
       "highlight": false,
       "key": "garch/log_return/10",
       "label": "GARCH(1,1)",
@@ -19646,6 +19916,7 @@
        }
       },
       "entity": "kalman",
+      "help": null,
       "highlight": false,
       "key": "kalman/log_return/10",
       "label": "Kalman Filter",
@@ -19710,6 +19981,7 @@
        }
       },
       "entity": "garch",
+      "help": null,
       "highlight": false,
       "key": "garch/price/1",
       "label": "GARCH(1,1)",
@@ -19774,6 +20046,7 @@
        }
       },
       "entity": "kalman",
+      "help": null,
       "highlight": false,
       "key": "kalman/price/1",
       "label": "Kalman Filter",
@@ -19838,6 +20111,7 @@
        }
       },
       "entity": "lstm",
+      "help": null,
       "highlight": false,
       "key": "lstm/price/1",
       "label": "LSTM",
@@ -19902,6 +20176,7 @@
        }
       },
       "entity": "rnn",
+      "help": null,
       "highlight": false,
       "key": "rnn/price/1",
       "label": "RNN",
@@ -19966,6 +20241,7 @@
        }
       },
       "entity": "garch",
+      "help": null,
       "highlight": false,
       "key": "garch/price/5",
       "label": "GARCH(1,1)",
@@ -20030,6 +20306,7 @@
        }
       },
       "entity": "kalman",
+      "help": null,
       "highlight": false,
       "key": "kalman/price/5",
       "label": "Kalman Filter",
@@ -20094,6 +20371,7 @@
        }
       },
       "entity": "garch",
+      "help": null,
       "highlight": false,
       "key": "garch/price/10",
       "label": "GARCH(1,1)",
@@ -20158,6 +20436,7 @@
        }
       },
       "entity": "kalman",
+      "help": null,
       "highlight": false,
       "key": "kalman/price/10",
       "label": "Kalman Filter",
@@ -20173,46 +20452,55 @@
     "columns": [
      {
       "align": "left",
+      "help": null,
       "key": "Target",
       "label": "Target"
      },
      {
       "align": "right",
+      "help": null,
       "key": "h",
       "label": "h"
      },
      {
       "align": "right",
+      "help": "Net Sharpe ratio if trading were free.",
       "key": "Sharpe, no cost",
       "label": "Sharpe, no cost"
      },
      {
       "align": "right",
+      "help": "Net Sharpe ratio at the project's default cost of 0.1% per side.",
       "key": "Sharpe at 0.1%",
       "label": "Sharpe at 0.1%"
      },
      {
       "align": "right",
+      "help": "Buy-and-hold's net Sharpe ratio over the same days: the passive benchmark to beat.",
       "key": "B&H Sharpe",
       "label": "B&H Sharpe"
      },
      {
       "align": "right",
+      "help": "Yes when the strategy's net Sharpe is above buy-and-hold's at the default cost.",
       "key": "Beats B&H",
       "label": "Beats B&H"
      },
      {
       "align": "right",
+      "help": "Sum of all daily position changes. Going from long to short counts 2; buy-and-hold counts 2 (one entry, one exit). More turnover means more cost.",
       "key": "Turnover",
       "label": "Turnover"
      },
      {
       "align": "right",
+      "help": "Per-side cost at which the net Sharpe falls to zero. Empty when the strategy stays profitable up to 1% or loses before any cost.",
       "key": "Break-even cost",
       "label": "Break-even cost"
      },
      {
       "align": "left",
+      "help": null,
       "key": "Status",
       "label": "Status"
      }
@@ -20268,6 +20556,7 @@
        }
       },
       "entity": "garch",
+      "help": null,
       "highlight": false,
       "key": "garch/log_return/1",
       "label": "GARCH(1,1)",
@@ -20322,6 +20611,7 @@
        }
       },
       "entity": "kalman",
+      "help": null,
       "highlight": false,
       "key": "kalman/log_return/1",
       "label": "Kalman Filter",
@@ -20376,6 +20666,7 @@
        }
       },
       "entity": "lstm",
+      "help": null,
       "highlight": false,
       "key": "lstm/log_return/1",
       "label": "LSTM",
@@ -20430,6 +20721,7 @@
        }
       },
       "entity": "naive (baseline)",
+      "help": null,
       "highlight": false,
       "key": "naive/log_return/1",
       "label": "Naive (baseline)",
@@ -20484,6 +20776,7 @@
        }
       },
       "entity": "rnn",
+      "help": null,
       "highlight": false,
       "key": "rnn/log_return/1",
       "label": "RNN",
@@ -20538,6 +20831,7 @@
        }
       },
       "entity": "garch",
+      "help": null,
       "highlight": false,
       "key": "garch/log_return/5",
       "label": "GARCH(1,1)",
@@ -20592,6 +20886,7 @@
        }
       },
       "entity": "kalman",
+      "help": null,
       "highlight": false,
       "key": "kalman/log_return/5",
       "label": "Kalman Filter",
@@ -20646,6 +20941,7 @@
        }
       },
       "entity": "naive (baseline)",
+      "help": null,
       "highlight": false,
       "key": "naive/log_return/5",
       "label": "Naive (baseline)",
@@ -20700,6 +20996,7 @@
        }
       },
       "entity": "garch",
+      "help": null,
       "highlight": false,
       "key": "garch/log_return/10",
       "label": "GARCH(1,1)",
@@ -20754,6 +21051,7 @@
        }
       },
       "entity": "kalman",
+      "help": null,
       "highlight": false,
       "key": "kalman/log_return/10",
       "label": "Kalman Filter",
@@ -20808,6 +21106,7 @@
        }
       },
       "entity": "naive (baseline)",
+      "help": null,
       "highlight": false,
       "key": "naive/log_return/10",
       "label": "Naive (baseline)",
@@ -20862,6 +21161,7 @@
        }
       },
       "entity": "garch",
+      "help": null,
       "highlight": false,
       "key": "garch/price/1",
       "label": "GARCH(1,1)",
@@ -20916,6 +21216,7 @@
        }
       },
       "entity": "kalman",
+      "help": null,
       "highlight": false,
       "key": "kalman/price/1",
       "label": "Kalman Filter",
@@ -20970,6 +21271,7 @@
        }
       },
       "entity": "lstm",
+      "help": null,
       "highlight": false,
       "key": "lstm/price/1",
       "label": "LSTM",
@@ -21024,6 +21326,7 @@
        }
       },
       "entity": "naive (baseline)",
+      "help": null,
       "highlight": false,
       "key": "naive/price/1",
       "label": "Naive (baseline)",
@@ -21078,6 +21381,7 @@
        }
       },
       "entity": "rnn",
+      "help": null,
       "highlight": false,
       "key": "rnn/price/1",
       "label": "RNN",
@@ -21132,6 +21436,7 @@
        }
       },
       "entity": "garch",
+      "help": null,
       "highlight": false,
       "key": "garch/price/5",
       "label": "GARCH(1,1)",
@@ -21186,6 +21491,7 @@
        }
       },
       "entity": "kalman",
+      "help": null,
       "highlight": false,
       "key": "kalman/price/5",
       "label": "Kalman Filter",
@@ -21240,6 +21546,7 @@
        }
       },
       "entity": "naive (baseline)",
+      "help": null,
       "highlight": false,
       "key": "naive/price/5",
       "label": "Naive (baseline)",
@@ -21294,6 +21601,7 @@
        }
       },
       "entity": "garch",
+      "help": null,
       "highlight": false,
       "key": "garch/price/10",
       "label": "GARCH(1,1)",
@@ -21348,6 +21656,7 @@
        }
       },
       "entity": "kalman",
+      "help": null,
       "highlight": false,
       "key": "kalman/price/10",
       "label": "Kalman Filter",
@@ -21402,6 +21711,7 @@
        }
       },
       "entity": "naive (baseline)",
+      "help": null,
       "highlight": false,
       "key": "naive/price/10",
       "label": "Naive (baseline)",

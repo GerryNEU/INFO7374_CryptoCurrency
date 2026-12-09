@@ -1,6 +1,7 @@
 import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import type { Cell, Table } from '@/api/types'
+import { InfoTip } from '@/components/ui/InfoTip'
 import { cn } from '@/lib/cn'
 
 const TONE: Record<string, string> = { pos: 'text-pos', neg: 'text-neg', muted: 'text-muted' }
@@ -55,18 +56,21 @@ export function DataTable({ table, caption, sortable = false, dense = false, ren
                   aria-sort={active ? (sort!.dir === 1 ? 'ascending' : 'descending') : undefined}
                   className={cn(pad, 'text-xs font-medium whitespace-nowrap text-muted', c.align === 'right' ? 'text-right' : 'text-left')}
                 >
-                  {sortable ? (
-                    <button
-                      type="button"
-                      onClick={() => setSort(active ? { key: c.key, dir: sort!.dir === 1 ? -1 : 1 } : { key: c.key, dir: -1 })}
-                      className={cn('inline-flex items-center gap-1 hover:text-ink', c.align === 'right' && 'flex-row-reverse')}
-                    >
-                      {c.label}
-                      <Icon className={cn('size-3', active ? 'text-ink' : 'text-faint')} aria-hidden />
-                    </button>
-                  ) : (
-                    c.label
-                  )}
+                  <span className="inline-flex items-center gap-1">
+                    {sortable ? (
+                      <button
+                        type="button"
+                        onClick={() => setSort(active ? { key: c.key, dir: sort!.dir === 1 ? -1 : 1 } : { key: c.key, dir: -1 })}
+                        className={cn('inline-flex items-center gap-1 hover:text-ink', c.align === 'right' && 'flex-row-reverse')}
+                      >
+                        {c.label}
+                        <Icon className={cn('size-3', active ? 'text-ink' : 'text-faint')} aria-hidden />
+                      </button>
+                    ) : (
+                      c.label
+                    )}
+                    <InfoTip label={c.label} help={c.help} />
+                  </span>
                 </th>
               )
             })}
@@ -86,6 +90,7 @@ export function DataTable({ table, caption, sortable = false, dense = false, ren
                 <span className="flex items-center gap-2">
                   {r.highlight && <span aria-hidden className="inline-block size-1.5 rounded-full bg-accent" />}
                   {r.label}
+                  <InfoTip label={r.label} help={r.help} />
                   {r.highlight && <span className="sr-only">(highlighted)</span>}
                 </span>
                 {renderRowExtra?.(r.key)}

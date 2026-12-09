@@ -1,6 +1,6 @@
-import { ArrowDownRight, ArrowUpRight, CircleHelp, Minus } from 'lucide-react'
+import { ArrowDownRight, ArrowUpRight, Minus } from 'lucide-react'
 import type { Kpi } from '@/api/types'
-import { Tooltip } from '@/components/ui/Tooltip'
+import { InfoTip } from '@/components/ui/InfoTip'
 import { cn } from '@/lib/cn'
 import { CountUp } from './CountUp'
 
@@ -20,13 +20,7 @@ export function KpiCard({ kpi }: { kpi: Kpi; accent?: boolean }) {
     >
       <div className="flex items-center gap-1.5">
         <span className="eyebrow">{kpi.label}</span>
-        {kpi.help && (
-          <Tooltip content={kpi.help}>
-            <button type="button" aria-label={`About ${kpi.label}`} className="text-faint hover:text-muted">
-              <CircleHelp className="size-3.5" aria-hidden />
-            </button>
-          </Tooltip>
-        )}
+        <InfoTip label={kpi.label} help={kpi.help} />
       </div>
       <div className="num mt-2 text-[28px] leading-none font-semibold tracking-tight text-ink">
         <CountUp text={kpi.value.text} value={typeof kpi.value.value === 'number' ? kpi.value.value : null} />
